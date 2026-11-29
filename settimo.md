@@ -1632,17 +1632,3 @@ U.S. SETTIMO MILANESE                        0    3   0   0   3    2   13   -11 
 
 
 ```
-
-## COMUNICATO UFFICIALE N° 30 (2026-09-29)
-Pagina: https://www.crlombardia.it/documenti/33544/comunicato-ufficiale-n-30
-
-### Comunicato Ufficiale Nr. 30 del 29.09.26.pdf – riga 889
-```
- Gara Gior.                                                                Orig.       Var. Orig.
-30/09/2026   3A   OSSONA A.S.D.             MARCALLESE A.S.D.                          20:45   20:00
-                                                                                                       C.S."S.PERTINI" N.2 CORNAREDO VIA
-07/10/2026   3A   SETTIMO MILANESE          POL.D. U.S. CASSOLESE         30/09/2026   21:00   20:00
-                                                                                                       DELLO SPORT,70
-
-
-```

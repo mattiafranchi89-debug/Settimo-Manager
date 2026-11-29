@@ -413,49 +413,6 @@
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
     },
-    "33544": {
-      "id": "33544",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 30",
-      "number": 30,
-      "date": "2026-09-29",
-      "url": "https://www.crlombardia.it/documenti/33544/comunicato-ufficiale-n-30",
-      "backfill": true,
-      "files": [
-        {
-          "name": "Comunicato Ufficiale Nr. 30 del 29.09.26.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33544/6abbccd71f51f_Comunicato Ufficiale Nr. 30 del 29.09.26.pdf",
-          "pages_chars": 304181,
-          "settimo_mentions": 1,
-          "txt": "docs/33544/Comunicato_Ufficiale_Nr._30_del_29.09.26.txt",
-          "mentions": [
-            {
-              "line": 889,
-              "text": " Gara Gior.                                                                Orig.       Var. Orig.\n30/09/2026   3A   OSSONA A.S.D.             MARCALLESE A.S.D.                          20:45   20:00\n                                                                                                       C.S.\"S.PERTINI\" N.2 CORNAREDO VIA\n07/10/2026   3A   SETTIMO MILANESE          POL.D. U.S. CASSOLESE         30/09/2026   21:00   20:00\n                                                                                                       DELLO SPORT,70\n\n"
-            }
-          ]
-        },
-        {
-          "name": "Regolamenti Calcio 5 SerieD-U19-U17-U15.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33544/6abbccd723a43_Regolamenti Calcio 5 SerieD-U19-U17-U15.pdf",
-          "pages_chars": 67581,
-          "settimo_mentions": 0
-        },
-        {
-          "name": "Classifiche Coppe CU 30 del 29.09.26.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33544/6abbccd71cf23_Classifiche Coppe CU 30 del 29.09.26.pdf",
-          "pages_chars": 94186,
-          "settimo_mentions": 0,
-          "txt": "docs/33544/Classifiche_Coppe_CU_30_del_29.09.26.txt"
-        },
-        {
-          "name": "Maglie personalizzate CU30.zip",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33544/6abbccd75c8c3_Maglie personalizzate CU30.zip",
-          "skipped": "non è un PDF"
-        }
-      ],
-      "fetchedAt": "2026-10-17T08:13:59+00:00"
-    },
     "33551": {
       "id": "33551",
       "kind": "comunicato",
@@ -2407,7 +2364,7 @@
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-11-28T22:55:30+00:00",
+  "lastRun": "2026-11-29T07:11:31+00:00",
   "homepage": [
     "33855",
     "33850",
