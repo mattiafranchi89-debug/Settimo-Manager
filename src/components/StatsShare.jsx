@@ -16,7 +16,8 @@ export default function StatsShare({ rows, totals, matches, sortKey, club, onClo
   const [url, setUrl] = useState(null);
   const [error, setError] = useState('');
   const cols = useMemo(() => SHARE_COLUMNS.filter((c) => keys.includes(c.key)), [keys]);
-  const opts = { rows, cols, totals, teamName: [club.clubName || club.teamName, club.clubName && club.teamName].filter(Boolean).join(' · '), season: club.season, matches, sortKey };
+  // Il logo caricato dalla società (come nella barra in alto), altrimenti quello dell'app.
+  const opts = { rows, cols, totals, teamName: [club.clubName || club.teamName, club.clubName && club.teamName].filter(Boolean).join(' · '), season: club.season, matches, sortKey, logo: [club.logoUrl, '/logo.png'] };
 
   useEffect(() => {
     let alive = true, made = null;

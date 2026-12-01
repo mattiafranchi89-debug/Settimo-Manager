@@ -66,18 +66,34 @@ export function statsText({ rows = [], cols = SHARE_COLUMNS, totals, teamName = 
   ].join('\n');
 }
 
+/**
+ * Un'immagine da disegnare sul canvas. Da un altro sito (il logo caricato in
+ * Firebase Storage) si chiede con CORS: senza, il canvas resterebbe «sporco» e
+ * l'immagine non si potrebbe esportare; se il server non lo consente, null.
+ */
 const loadImage = (src) => new Promise((resolve) => {
   const img = new Image();
+  try { if (new URL(src, location.href).origin !== location.origin) img.crossOrigin = 'anonymous'; } catch { /* indirizzo relativo */ }
   img.onload = () => resolve(img);
   img.onerror = () => resolve(null);
   img.src = src;
 });
 
+/** Il primo logo che si riesce a usare: quello della società, poi quello dell'app. */
+async function firstImage(list) {
+  for (const src of list.filter(Boolean)) {
+    const img = await loadImage(src);
+    if (img) return img;
+  }
+  return null;
+}
+
 /**
  * L'immagine PNG: intestazione con logo e stagione, i totali di squadra e la
- * tabella nell'ordine scelto. `rows` già ordinate; restituisce un Blob.
+ * tabella nell'ordine scelto. `rows` già ordinate; `logo`: uno o più indirizzi,
+ * si usa il primo che si carica. Restituisce un Blob.
  */
-export async function drawStatsImage({ rows = [], cols = SHARE_COLUMNS, totals, teamName = '', season = '', matches = 0, sortKey, now = new Date(), logo = '/logo.png' }) {
+export async function drawStatsImage({ rows = [], cols = SHARE_COLUMNS, totals, teamName = '', season = '', matches = 0, sortKey, now = new Date(), logo = ['/logo.png'] }) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext && canvas.getContext('2d');
   if (!ctx) throw new Error('Questo browser non disegna immagini: usa «Copia testo».');
@@ -116,7 +132,7 @@ export async function drawStatsImage({ rows = [], cols = SHARE_COLUMNS, totals, 
   // Sfondo e intestazione rossa con il logo.
   ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = RED; ctx.fillRect(0, 0, W, HEAD);
-  const img = logo ? await loadImage(logo) : null;
+  const img = await firstImage([].concat(logo || []));
   const tx = img ? M + 84 : M;
   if (img) { box(M, 26, 72, 72, 36, '#FFFFFF'); ctx.drawImage(img, M + 4, 30, 64, 64); }
   text('STATISTICHE GIOCATORI', tx, 46, { font: `700 32px ${display}`, color: '#FFFFFF' });
