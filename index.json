@@ -2255,20 +2255,68 @@
         }
       ],
       "fetchedAt": "2026-11-27T14:19:06+00:00"
+    },
+    "33888": {
+      "id": "33888",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 55 CRL",
+      "number": 55,
+      "date": "2026-12-01",
+      "url": "https://www.crlombardia.it/documenti/33888/comunicato-ufficiale-n-55",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 55 del 01.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33888/6b0edd3030ecb_Comunicato Ufficiale Nr. 55 del 01.12.2026.pdf",
+          "pages_chars": 106405,
+          "settimo_mentions": 0,
+          "txt": "docs/33888/Comunicato_Ufficiale_Nr._55_del_01.12.2026.txt"
+        },
+        {
+          "name": "02_Classifiche C5 CU Nr. 55.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33888/6b0edd305574d_02_Classifiche C5 CU Nr. 55.pdf",
+          "pages_chars": 12816,
+          "settimo_mentions": 0,
+          "txt": "docs/33888/02_Classifiche_C5_CU_Nr._55.txt"
+        },
+        {
+          "name": "Maglie personalizzate CU55.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33888/6b0edd30653b5_Maglie personalizzate CU55.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-01T15:55:36+00:00"
+    },
+    "33886": {
+      "id": "33886",
+      "kind": "programma-gare",
+      "title": "Programma gare dal 1 al 3 Dicembre 2026 CRL",
+      "number": null,
+      "date": "2026-12-01",
+      "url": "https://www.crlombardia.it/news/33886/programma-gare-dal-1-al-3-dicembre-2026",
+      "files": [
+        {
+          "name": "Programma_Gare_01-03_Dicembre_2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33886/6b0e9cb2e6b2e_Programma_Gare_01-03_Dicembre_2026.pdf",
+          "pages_chars": 58684,
+          "settimo_mentions": 0,
+          "txt": "docs/33886/Programma_Gare_01-03_Dicembre_2026.txt"
+        }
+      ],
+      "fetchedAt": "2026-12-01T15:55:36+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-01T07:53:19+00:00",
+  "lastRun": "2026-12-01T15:55:36+00:00",
   "homepage": [
+    "33888",
     "33855",
     "33850",
     "33840",
     "33819",
-    "33813",
+    "33886",
     "33876",
     "33851",
-    "33839",
-    "33812"
+    "33839"
   ],
   "errors": [],
   "notRegional": [

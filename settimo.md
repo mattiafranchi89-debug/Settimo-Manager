@@ -1,5 +1,13 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 55 CRL (2026-12-01)
+Pagina: https://www.crlombardia.it/documenti/33888/comunicato-ufficiale-n-55
+Nessuna menzione del Settimo Milanese.
+
+## Programma gare dal 1 al 3 Dicembre 2026 CRL (2026-12-01)
+Pagina: https://www.crlombardia.it/news/33886/programma-gare-dal-1-al-3-dicembre-2026
+Nessuna menzione del Settimo Milanese.
+
 ## Programma gare dal 27 al 30 Novembre 2026 CRL (2026-11-27)
 Pagina: https://www.crlombardia.it/news/33876/programma-gare-dal-27-al-30-novembre-2026
 
