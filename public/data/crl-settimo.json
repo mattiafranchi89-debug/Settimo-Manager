@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-29T07:59:13+01:00",
-  "lastChecked": "2026-11-29T07:59:13+01:00",
+  "updatedAt": "2026-12-01T07:58:56+01:00",
+  "lastChecked": "2026-12-01T07:58:56+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -432,15 +432,5 @@
       "text": "Classifica dopo la 10ª giornata: Settimo Milanese 1° con 21 punti in 10 gare (6 vinte, 3 pareggiate, 1 persa), 24 gol fatti e 12 subiti; seguono Ausonia Academy e Partizan Bonola a 19, Buccinasco e Villa a 17."
     }
   ],
-  "avversari": [
-    {
-      "squadra": "IRIS 1914",
-      "partita": "Prima Categoria – 12ª giornata, 29/11/2026 ore 16:30, in casa",
-      "data": "2026-11-29",
-      "competizione": "campionato",
-      "aggiornato": "2026-11-29T07:59:13+01:00",
-      "squalificati": [],
-      "diffidati": []
-    }
-  ]
+  "avversari": []
 }
