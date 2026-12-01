@@ -15,6 +15,7 @@ import { useStaffDiscipline } from '../lib/staffDiscipline';
 import { StaffDiscipline } from '../components/Discipline';
 import StaffRefertiScan from '../components/StaffRefertiScan';
 import { REFERTO_ROLES } from '../lib/referto';
+import StatsShare from '../components/StatsShare';
 
 /* ============================== STATISTICHE ============================== */
 export function Statistiche() {
@@ -29,6 +30,9 @@ export function Statistiche() {
   const seesStaff = can(user?.role, 'players.read');
   const staffPeople = useStaffDiscipline({ club, enabled: seesStaff });
   const [scanOpen, setScanOpen] = useState(false);
+  // La tabella da mandare al gruppo: chi comunica con la squadra.
+  const canShare = can(user?.role, 'callup.share');
+  const [sharing, setSharing] = useState(false);
 
   const recalc = async () => {
     setBusy(true);
@@ -87,12 +91,16 @@ export function Statistiche() {
     yellow: s.yellow + r.cd.campionato.y, red: s.red + r.cd.campionato.r,
     yellowCup: s.yellowCup + r.cd.coppa.y, redCup: s.redCup + r.cd.coppa.r
   }), { goals: 0, minutes: 0, yellow: 0, red: 0, yellowCup: 0, redCup: 0 });
+  const matches = rows[0]?.officialMatches ?? rows[0]?.matchesPlayedTotal ?? 0;
 
   return (
     <>
       <div className="pagehead">
-        <div><h1>Statistiche</h1><p>{rows[0]?.officialMatches ?? rows[0]?.matchesPlayedTotal ?? 0} gare ufficiali chiuse · {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute</p></div>
-        {canRecalc && <Button size="sm" variant="secondary" onClick={recalc} disabled={busy}>↻ Ricalcola</Button>}
+        <div><h1>Statistiche</h1><p>{matches} gare ufficiali chiuse · {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute</p></div>
+        <div className="btnrow">
+          {canShare && rows.length > 0 && <Button size="sm" variant="secondary" onClick={() => setSharing(true)}>📤 Manda alla squadra</Button>}
+          {canRecalc && <Button size="sm" variant="secondary" onClick={recalc} disabled={busy}>↻ Ricalcola</Button>}
+        </div>
       </div>
 
       <div className="grid grid--kpi">
@@ -141,6 +149,7 @@ export function Statistiche() {
         </Card>
       )}
       {scanOpen && <StaffRefertiScan club={club} user={user} toast={toast} onClose={() => setScanOpen(false)} />}
+      {sharing && <StatsShare rows={rows} totals={totals} matches={matches} sortKey={sortBy} club={club} onClose={() => setSharing(false)} />}
     </>
   );
 }
