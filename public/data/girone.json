@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T23:29:47+00:00",
+  "generatedAt": "2026-12-01T15:55:48+00:00",
   "competition": "Prima Categoria girone A",
   "season": "2026/2027",
   "standing": {
@@ -1827,6 +1827,19 @@
       "ag": 3,
       "source": "Comunicato Ufficiale n. 54",
       "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
+    },
+    {
+      "competition": "Coppa Lombardia",
+      "girone": "3D",
+      "round": 1,
+      "leg": "A",
+      "date": "2026-11-25",
+      "home": "BUCCINASCO",
+      "away": "ZIBIDO S.GIACOMO A.S.D.",
+      "hg": 7,
+      "ag": 1,
+      "source": "Comunicato Ufficiale n. 55",
+      "url": "https://www.crlombardia.it/documenti/33888/comunicato-ufficiale-n-55"
     },
     {
       "competition": "Prima Categoria",
