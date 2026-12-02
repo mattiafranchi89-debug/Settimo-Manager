@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, useDoc, where, orderBy, limit } from '../lib/db';
 import { playerInsight } from '../lib/insights';
 import { Card, Kpi, Badge, Empty, Loading, Alert } from '../components/ui';
-import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers } from '../lib/format';
+import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers, seasonStart } from '../lib/format';
 import { earned, nextMilestone } from '../lib/milestones';
 import { copyText, callupFor } from '../lib/callup';
 import { Button, Kpi as K } from '../components/ui';
 import DisciplineRows from '../components/Discipline';
-import { suspendedIn } from '../lib/discipline';
+import { suspendedIn, compBucket } from '../lib/discipline';
 import { setDocument, serverTimestamp } from '../lib/db';
+import PlayerSeason from '../components/PlayerSeason';
+import { matchLog, trainingLog } from '../lib/playerLog';
 
 /** Cosa vede un giocatore di sé stesso: i suoi numeri, nient'altro. */
 export default function MiaPagina() {
@@ -17,11 +20,24 @@ export default function MiaPagina() {
   const { club } = useClub();
   const { data: me, loading } = useDoc('players', user?.playerId, !!user?.playerId);
   const { data: callups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(60)], []), !!user?.playerId);
-  // Solo la stagione: le convocazioni contate sono quelle di quest'anno.
-  const { data: matches } = useCollection('events', useMemo(() => [where('seasonId', '==', club.season), where('type', '==', 'match')], [club.season]), !!user?.playerId);
+  // Gli eventi della stagione (partite e sedute), letti come fa il ricalcolo
+  // delle statistiche: così il dettaglio torna con i totali della scheda.
+  const since = useMemo(() => seasonStart(club.season), [club.season]);
+  const { data: events, loading: eventsLoading } = useCollection('events', useMemo(() => [where('date', '>=', since), orderBy('date', 'asc')], [since]), !!user?.playerId);
   const { data: squad } = useCollection('players', useMemo(() => [where('active', '==', true)], []), !!user?.playerId);
   const { data: myVotes } = useCollection('votes', useMemo(() => [where('voterUid', '==', user?.uid || '-')], [user?.uid]), !!user?.playerId);
-  const { data: matchStats } = useCollection('matchStats', useMemo(() => [orderBy('date', 'desc'), limit(60)], []), !!user?.playerId);
+  const { data: matchStats, loading: sheetsLoading } = useCollection('matchStats', useMemo(() => [where('date', '>=', since)], [since]), !!user?.playerId);
+  // Le righe di presenza servono solo per le sedute vecchie senza riepilogo salvato.
+  // (quella di oggi non ancora segnata non conta: non ha righe comunque).
+  const today0 = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
+  const needRows = events.some((e) => e.type === 'training' && !e.attendanceSummary && toDate(e.date) < today0);
+  const { data: myRows, loading: rowsLoading } = useCollection('attendance', useMemo(() => [where('playerId', '==', user?.playerId || '-')], [user?.playerId]), !!user?.playerId && needRows);
+  const [params, setParams] = useSearchParams();
+  const view = params.get('vista') === 'partite' ? 'partite' : 'allenamenti';
+  const setView = (v) => setParams((p) => { const n = new URLSearchParams(p); n.set('vista', v); return n; }, { replace: true });
+  const matches = useMemo(() => events.filter((e) => e.type === 'match' && (!e.seasonId || e.seasonId === club.season)), [events, club.season]);
+  const myMatches = useMemo(() => (user?.playerId ? matchLog({ pid: user.playerId, events, sheets: matchStats, callups, season: club.season }) : []), [user?.playerId, events, matchStats, callups, club.season]);
+  const myTrainings = useMemo(() => (user?.playerId ? trainingLog({ pid: user.playerId, events, rows: myRows, season: club.season }) : []), [user?.playerId, events, myRows, club.season]);
 
   if (!user?.playerId) {
     return (
@@ -50,6 +66,12 @@ export default function MiaPagina() {
     const vals = squad.filter((p) => p.id !== me.id).map((p) => p.stats?.[k] || 0);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
   };
+  // Presenza della squadra agli allenamenti, senza di te: un dato collettivo.
+  const mates = squad.filter((p) => p.id !== me.id);
+  const matesTotal = mates.reduce((a, p) => a + (p.stats?.totalTrainings || 0), 0);
+  const teamPct = matesTotal ? Math.round((mates.reduce((a, p) => a + (p.stats?.trainingsAttended || 0), 0) / matesTotal) * 100) : null;
+  const officialCallups = myCallups.filter((m) => compBucket(m.competition) !== 'amichevole' && toDate(m.date) <= new Date()).length;
+
   const cmp = [
     ['Minuti', s.minutes || 0, avg('minutes')],
     ['Presenze', s.appearances || 0, avg('appearances')],
@@ -62,12 +84,12 @@ export default function MiaPagina() {
   const seasons = Object.entries(me.seasonHistory || {}).map(([k, v]) => [k.replace('-', '/'), v]).sort(([a], [b]) => b.localeCompare(a));
 
   // Voto del migliore in campo: sull'ultima gara chiusa entro tre giorni.
-  const lastClosed = matchStats
+  const lastClosed = [...matchStats]
     .filter((m) => m.closed && toDate(m.date) && Date.now() - toDate(m.date).getTime() < 3 * 86400000)
     .sort((a, b) => toDate(b.date) - toDate(a.date))[0];
   const onSheet = lastClosed ? [...(lastClosed.starters || []), ...(lastClosed.bench || [])].filter((id) => id !== me.id) : [];
   const myVote = lastClosed ? myVotes.find((v) => v.eventId === lastClosed.eventId) : null;
-  const published = matchStats.filter((m) => m.mvp?.playerId).sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 5);
+  const published = [...matchStats].filter((m) => m.mvp?.playerId).sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 5);
 
   return (
     <>
@@ -93,20 +115,8 @@ export default function MiaPagina() {
         <Kpi value={`${i.attended}/${i.totalTrainings}`} label="Allenamenti" />
       </div>
 
-      <Card title="La tua stagione">
-        <table className="data" style={{ minWidth: 0 }}>
-          <tbody>
-            <tr><th>Convocazioni</th><td>{myCallups.length}</td></tr>
-            <tr><th>Da titolare</th><td>{s.starts || 0}</td></tr>
-            <tr><th>Subentrato</th><td>{s.subs || 0}</td></tr>
-            {s.friendly?.appearances > 0 && (
-              <tr><th>Amichevoli</th><td>{s.friendly.appearances} {s.friendly.appearances === 1 ? 'presenza' : 'presenze'} · {s.friendly.minutes}′{s.friendly.goals ? ` · ${s.friendly.goals} gol` : ''}</td></tr>
-            )}
-            <tr><th>Ultima partita</th><td>{i.lastPlayed ? `${fmtDate(i.lastPlayed)} · ${i.lastMinutes}′` : 'nessuna'}</td></tr>
-            <tr><th>Presenza agli allenamenti</th><td>{i.attendancePct != null ? `${i.attendancePct}%` : '—'}</td></tr>
-          </tbody>
-        </table>
-      </Card>
+      <PlayerSeason view={view} onView={setView} matches={myMatches} trainings={myTrainings} teamPct={teamPct}
+        callups={officialCallups} loading={eventsLoading || sheetsLoading || (needRows && rowsLoading)} />
 
       {(i.trainingStreak >= 2 || i.startStreak >= 2) && (
         <Card title="Strisce aperte">

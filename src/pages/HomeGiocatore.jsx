@@ -8,6 +8,8 @@ import { mapsLink, callupFor } from '../lib/callup';
 import { playerInsight } from '../lib/insights';
 import PushCard from '../components/PushCard';
 import { suspendedIn } from '../lib/discipline';
+import { trainingLog } from '../lib/playerLog';
+import { SessionTile } from '../components/PlayerSeason';
 
 /**
  * La home di un giocatore risponde a tre domande, in quest'ordine:
@@ -46,6 +48,8 @@ export default function HomeGiocatore() {
 
   const insight = useMemo(() => (me ? playerInsight(me, club) : null), [me, club]);
   const s = me?.stats || {};
+  // Le ultime sedute segnate, dalle stesse letture della pagina (nessuna in più).
+  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, season: club.season }).slice(0, 8).reverse() : []), [pid, past, club.season]);
   const openMoney = [...myFines, ...myPayments].filter((r) => r.status !== 'saldato');
 
   const birthdays = useMemo(() => {
@@ -150,8 +154,16 @@ export default function HomeGiocatore() {
             <Kpi value={s.goals || 0} label="Gol" />
             <Kpi value={`${insight.attended}/${insight.totalTrainings}`} label="Allenamenti" />
           </div>
+          {lastSessions.length > 0 && (
+            <Card title="Ultimi allenamenti" action={<Badge tone="grey">{lastSessions.filter((r) => r.status === 'presente').length}/{lastSessions.length}</Badge>}>
+              <div className="ps-tiles ps-tiles--row" style={{ gridTemplateColumns: `repeat(${lastSessions.length}, minmax(0, 1fr))` }}>{lastSessions.map((r) => <SessionTile key={r.eventId} row={r} small />)}</div>
+              <p className="ps-note" style={{ marginTop: 8 }}>Dal più vecchio al più recente · ✓ presente · A assente · G giustificato · I infortunato</p>
+            </Card>
+          )}
           <div className="btnrow" style={{ marginTop: 10 }}>
-            <Button size="sm" variant="secondary" onClick={() => navigate('/io')}>Il mio profilo e i traguardi</Button>
+            <Button size="sm" variant="secondary" onClick={() => navigate('/io?vista=allenamenti')}>🏃 Tutte le sedute</Button>
+            <Button size="sm" variant="secondary" onClick={() => navigate('/io?vista=partite')}>⚽ Partita per partita</Button>
+            <Button size="sm" variant="ghost" onClick={() => navigate('/io')}>Profilo e traguardi</Button>
           </div>
 
           {me.injury?.active && (
