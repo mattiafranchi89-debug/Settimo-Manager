@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-11-28T00:40:27+00:00",
+  "generatedAt": "2026-12-02T08:50:07+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
-    {
-      "competition": "Prima Categoria",
-      "girone": "A",
-      "round": "8A",
-      "date": "2026-11-01",
-      "time": "14:30",
-      "home": true,
-      "opponent": "POLISPORTIVA OR.PA.S.",
-      "venue": "C.S.\"S.PERTINI\" - CAMPO N.1",
-      "city": "CORNAREDO",
-      "address": "VIA DELLO SPORT N.1",
-      "status": "",
-      "published": "2026-10-29",
-      "source": "Programma Gare dal 29 Ottobre al 02 Novembre 2026 CRL",
-      "url": "https://www.crlombardia.it/news/33730/programma-gare-dal-29-ottobre-al-02-novembre-2026"
-    },
     {
       "competition": "Prima Categoria",
       "girone": "A",
