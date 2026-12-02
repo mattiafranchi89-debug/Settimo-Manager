@@ -413,25 +413,6 @@
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
     },
-    "33575": {
-      "id": "33575",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 32",
-      "number": 32,
-      "date": "2026-10-02",
-      "url": "https://www.crlombardia.it/documenti/33575/comunicato-ufficiale-n-32",
-      "backfill": true,
-      "files": [
-        {
-          "name": "Comunicato Ufficiale Nr. 32 del 02.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33575/6abfb3530e4f3_Comunicato Ufficiale Nr. 32 del 02.10.2026.pdf",
-          "pages_chars": 18773,
-          "settimo_mentions": 0,
-          "txt": "docs/33575/Comunicato_Ufficiale_Nr._32_del_02.10.2026.txt"
-        }
-      ],
-      "fetchedAt": "2026-10-17T09:07:36+00:00"
-    },
     "33590": {
       "id": "33590",
       "kind": "comunicato",
@@ -2306,7 +2287,7 @@
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-01T23:08:12+00:00",
+  "lastRun": "2026-12-02T08:50:03+00:00",
   "homepage": [
     "33888",
     "33855",

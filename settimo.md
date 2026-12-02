@@ -1567,7 +1567,3 @@ A.C. OSSONA A.S.D.                                2    3   0   2   1   4    5   
 POL.D. U.S. CASSOLESE                             1    2   0   1   1   1    2    -1   0
 
 ```
-
-## COMUNICATO UFFICIALE N° 32 (2026-10-02)
-Pagina: https://www.crlombardia.it/documenti/33575/comunicato-ufficiale-n-32
-Nessuna menzione del Settimo Milanese.
