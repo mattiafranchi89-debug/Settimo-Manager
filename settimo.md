@@ -1,5 +1,63 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 56 CRL (2026-12-03)
+Pagina: https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56
+
+### Comunicato Ufficiale Nr. 56 del 03.12.2026.pdf – riga 1248
+```
+PRO PESCHIERA BORROMEO          - PARTIZAN BONOLA ASD             1-2        LOMAZZO CALCIO A.S.D.           - VIRTUS CALCIO CERMENATE         1-1
+QUINTO ROMANO A.S.D.            - FROG MILANO                     0-1        LUISAGO GRANDATE ASD            - CASSINA RIZZARDI                3-2
+SANGIULIANO CVS A R.L.          - POLISPORTIVA OR.PA.S.           2-1        MONTESOLARO G.S. A.S.D.         - TRIUGGESE                       1-0
+SETTIMO MILANESE                - IRIS 1914                       3-1        PRO LISSONE CALCIO              - CASTELLO CITTA DI CANTU         1-0
+VILLA S.S.D.R.L.                - BUCCINASCO                      3-2        ZETA MILANO F.C. ASD            - OLIMPIA CALCIO CADORAGO         2-0
+                                                                             (1) - disputata il 28/11/2026
+
+```
+
+### Comunicato Ufficiale Nr. 56 del 03.12.2026.pdf – riga 1526
+```
+CIORIA FRANCESCO           (POL. VILLIMPENTESE 1992)              LIBBRA ANDREA          (PRO PESCHIERA BORROMEO)
+VANACORE DOMENICO          (PRO PESCHIERA BORROMEO)               IACONO MATTEO          (QUINTO ROMANO A.S.D.)
+INCORONATO STEFANO         (QUINTO ROMANO A.S.D.)                 FARE ALESSANDRO        (SERENISSIMA 1918)
+PISCOPO GIOVANNI           (SESTO 2012 SSD A R.L.)                CORAZZA ALESSIO        (SETTIMO MILANESE)
+MONELLI MARCO              (TICINIA ROBECCHETTO)                  GARRI GIOVANNI         (TRADATE A.S.D.)
+
+
+```
+
+### Comunicato Ufficiale Nr. 56 del 03.12.2026.pdf – riga 1604
+```
+                           Squadra 1                   Squadra 2                                                      Impianto
+ Gara Gior.                                                                   Orig.       Var. Orig.
+                                                                                                          C.S. "REAL CAMP"N.1 E.A. TREZZANO SUL
+17/12/2026   12 A   SETTIMO MILANESE            BUCCINASCO                   29/11/2026   21:15   15:00
+                                                                                                          NAVIGLIO VIA DON CASALEGGI 4
+
+
+```
+
+### 02_Classifiche CU56 del 03.12.2026.pdf – riga 255
+```
+GIRONE A
+                         Squadra                 PT   G    V    N   P    GF GS DR PE
+A.S.D. AUSONIA ACADEMY                           25   12   7    4   1    28   15    13   0
+U.S. SETTIMO MILANESE                            24   12   7    3   2    28   15    13   0
+G.S. VILLA S.S.D.R.L.                            23   12   6    5   1    23   17     6   0
+PARTIZAN BONOLA ASD                              22   12   6    4   2    29   24     5   0
+POL. BUCCINASCO                                  20   12   5    5   2    22   15     7   0
+```
+
+### 02_Classifiche CU56 del 03.12.2026.pdf – riga 619
+```
+A.S.D. VIGHI 1967                            12   11   2    6    3   26   25     1   0
+U.S. QUINTO ROMANO A.S.D.                    11   11   3    2    6   18   32   -14   0
+POL. BUCCINASCO                               8   10   2    2    6   16   25    -9   0
+U.S. SETTIMO MILANESE                         8   11   2    2    7   15   37   -22   0
+SUPERGA G.S. A.S.D.                           1   12   0    1   11   14   59   -45   0
+
+
+```
+
 ## COMUNICATO UFFICIALE N° 55 CRL (2026-12-01)
 Pagina: https://www.crlombardia.it/documenti/33888/comunicato-ufficiale-n-55
 Nessuna menzione del Settimo Milanese.

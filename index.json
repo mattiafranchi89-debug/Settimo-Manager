@@ -2284,16 +2284,118 @@
         }
       ],
       "fetchedAt": "2026-12-01T15:55:36+00:00"
+    },
+    "33894": {
+      "id": "33894",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 56 CRL",
+      "number": 56,
+      "date": "2026-12-03",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 56 del 03.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9c64b75_Comunicato Ufficiale Nr. 56 del 03.12.2026.pdf",
+          "pages_chars": 407510,
+          "settimo_mentions": 3,
+          "txt": "docs/33894/Comunicato_Ufficiale_Nr._56_del_03.12.2026.txt",
+          "mentions": [
+            {
+              "line": 1248,
+              "text": "PRO PESCHIERA BORROMEO          - PARTIZAN BONOLA ASD             1-2        LOMAZZO CALCIO A.S.D.           - VIRTUS CALCIO CERMENATE         1-1\nQUINTO ROMANO A.S.D.            - FROG MILANO                     0-1        LUISAGO GRANDATE ASD            - CASSINA RIZZARDI                3-2\nSANGIULIANO CVS A R.L.          - POLISPORTIVA OR.PA.S.           2-1        MONTESOLARO G.S. A.S.D.         - TRIUGGESE                       1-0\nSETTIMO MILANESE                - IRIS 1914                       3-1        PRO LISSONE CALCIO              - CASTELLO CITTA DI CANTU         1-0\nVILLA S.S.D.R.L.                - BUCCINASCO                      3-2        ZETA MILANO F.C. ASD            - OLIMPIA CALCIO CADORAGO         2-0\n                                                                             (1) - disputata il 28/11/2026\n"
+            },
+            {
+              "line": 1526,
+              "text": "CIORIA FRANCESCO           (POL. VILLIMPENTESE 1992)              LIBBRA ANDREA          (PRO PESCHIERA BORROMEO)\nVANACORE DOMENICO          (PRO PESCHIERA BORROMEO)               IACONO MATTEO          (QUINTO ROMANO A.S.D.)\nINCORONATO STEFANO         (QUINTO ROMANO A.S.D.)                 FARE ALESSANDRO        (SERENISSIMA 1918)\nPISCOPO GIOVANNI           (SESTO 2012 SSD A R.L.)                CORAZZA ALESSIO        (SETTIMO MILANESE)\nMONELLI MARCO              (TICINIA ROBECCHETTO)                  GARRI GIOVANNI         (TRADATE A.S.D.)\n\n"
+            },
+            {
+              "line": 1604,
+              "text": "                           Squadra 1                   Squadra 2                                                      Impianto\n Gara Gior.                                                                   Orig.       Var. Orig.\n                                                                                                          C.S. \"REAL CAMP\"N.1 E.A. TREZZANO SUL\n17/12/2026   12 A   SETTIMO MILANESE            BUCCINASCO                   29/11/2026   21:15   15:00\n                                                                                                          NAVIGLIO VIA DON CASALEGGI 4\n\n"
+            }
+          ]
+        },
+        {
+          "name": "02_Classifiche CU56 del 03.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9c64d78_02_Classifiche CU56 del 03.12.2026.pdf",
+          "pages_chars": 153674,
+          "settimo_mentions": 2,
+          "txt": "docs/33894/02_Classifiche_CU56_del_03.12.2026.txt",
+          "mentions": [
+            {
+              "line": 255,
+              "text": "GIRONE A\n                         Squadra                 PT   G    V    N   P    GF GS DR PE\nA.S.D. AUSONIA ACADEMY                           25   12   7    4   1    28   15    13   0\nU.S. SETTIMO MILANESE                            24   12   7    3   2    28   15    13   0\nG.S. VILLA S.S.D.R.L.                            23   12   6    5   1    23   17     6   0\nPARTIZAN BONOLA ASD                              22   12   6    4   2    29   24     5   0\nPOL. BUCCINASCO                                  20   12   5    5   2    22   15     7   0"
+            },
+            {
+              "line": 619,
+              "text": "A.S.D. VIGHI 1967                            12   11   2    6    3   26   25     1   0\nU.S. QUINTO ROMANO A.S.D.                    11   11   3    2    6   18   32   -14   0\nPOL. BUCCINASCO                               8   10   2    2    6   16   25    -9   0\nU.S. SETTIMO MILANESE                         8   11   2    2    7   15   37   -22   0\nSUPERGA G.S. A.S.D.                           1   12   0    1   11   14   59   -45   0\n\n"
+            }
+          ]
+        },
+        {
+          "name": "03_Graduatoria_Unica_U18_Elite_agg03.12.26.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9cc87f0_03_Graduatoria_Unica_U18_Elite_agg03.12.26.pdf",
+          "pages_chars": 14157,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_Convocazione - C5 - (femminile) - (09-12-2026).pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9ccf2fb_04_Convocazione - C5 - (femminile) - (09-12-2026).pdf",
+          "pages_chars": 2533,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "01_SGS Circolare N°14 Stagione 2026-2027.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9cd034a_01_SGS Circolare  N°14 Stagione 2026-2027.pdf",
+          "pages_chars": 3289,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "02_Incontri informativi.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9cd7e9f_02_Incontri informativi.pdf",
+          "pages_chars": 74026,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "03_07.12.2026_Convocazioni SFT Montichiari.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9cd91e4_03_07.12.2026_Convocazioni SFT Montichiari.pdf",
+          "pages_chars": 4199,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_07.12.2026_Convocazioni SFT Trezzano.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9cde4d8_04_07.12.2026_Convocazioni SFT Trezzano.pdf",
+          "pages_chars": 4334,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "05_Calendario Torneo Magico e Debuttanti 12.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9ce7e73_05_Calendario Torneo Magico e Debuttanti 12.12.2026.pdf",
+          "pages_chars": 8434,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "06_Attivita S.G.S. dal 07.12.2026 al 13.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9ceea94_06_Attivita S.G.S. dal 07.12.2026 al 13.12.2026.pdf",
+          "pages_chars": 4073,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "Maglie Personalizzate CU56.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9ceeef3_Maglie Personalizzate CU56.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-03T19:02:10+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-03T13:16:29+00:00",
+  "lastRun": "2026-12-03T19:02:10+00:00",
   "homepage": [
+    "33894",
     "33888",
     "33855",
     "33850",
     "33840",
-    "33819",
     "33886",
     "33876",
     "33851",
