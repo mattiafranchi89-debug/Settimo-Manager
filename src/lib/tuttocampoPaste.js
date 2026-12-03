@@ -6,6 +6,7 @@
 // parser accettano sia righe intere sia celle sparse.
 
 import { teamSimilarity, sameTeam, parseResults, parseRoster, isoDay } from './scouting';
+import { parseTcStats } from './tuttocampoStats';
 
 const MONTHS = {
   gen: 1, gennaio: 1, feb: 2, febbraio: 2, mar: 3, marzo: 3, apr: 4, aprile: 4, mag: 5, maggio: 5, giu: 6, giugno: 6,
@@ -187,9 +188,21 @@ const ROSTER_HEAD = /^(portier[ei]|difensor[ei]|centrocampist[ia]|attaccant[ei]|
 
 /**
  * Tutto insieme: cosa si riconosce nel testo copiato da una pagina di Tuttocampo.
- * { standing, rows, results, players, found: ['classifica', 'risultati', 'rosa'] }
+ * { standing, rows, results, players, stats, found: ['classifica', 'risultati', 'rosa' | 'giocatori', 'statistiche'] }
+ * La pagina «Stats» ha un formato suo (tuttocampoStats.js): se il testo è
+ * quella pagina, il resto dei riconoscimenti non si applica.
  */
 export function parseTuttocampo(text = '', teamName = '', ref = new Date()) {
+  const tc = parseTcStats(text, teamName);
+  if (tc) {
+    // La pagina di un'altra squadra non entra nella scheda: lo si dice e basta.
+    if (!tc.teamOk) return { standing: null, rows: [], results: [], players: [], stats: null, found: [], statsPage: true, otherTeam: tc.pageTeam };
+    const today = isoDay(ref);
+    const results = tc.results.filter((r) => !r.date || r.date <= today);
+    const found = [tc.standing && 'classifica', results.length && 'risultati', tc.players.length && 'giocatori', tc.stats && 'statistiche'].filter(Boolean);
+    return { standing: tc.standing, rows: [], results, players: tc.players, stats: tc.stats, found, statsPage: true };
+  }
+
   const lines = text.split(/\r?\n/)
     .map((l) => normalizeDates(l.replace(WEEKDAYS, ' ').replace(/\s+/g, ' ').trim()))
     .filter(Boolean);
