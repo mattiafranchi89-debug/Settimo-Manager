@@ -404,6 +404,21 @@ export function mergeTcStats(base = {}, add = {}) {
   return out;
 }
 export const hasChartStats = (s = {}) => CHART_KEYS.some((k) => s?.[k] != null);
+/** Numeri dei riquadri (serie, rigori, età…): dal testo, o da una schermata della pagina vecchia. */
+const hasNumberStats = (s = {}) => Object.entries(s || {}).some(([k, v]) => !CHART_KEYS.includes(k) && v != null && !(Array.isArray(v) && !v.length));
+
+/**
+ * I numeri di Tuttocampo da salvare nella scheda: quelli già salvati più i
+ * nuovi (sui campi in comune il testo vince sulle schermate). Ogni data dice da
+ * quando valgono i suoi dati: `asOf` i numeri, `chartsAsOf` i grafici. Una sola
+ * schermata dei grafici non rende «di oggi» i numeri importati giorni prima.
+ */
+export function tcStatsPatch(current = {}, shotStats = null, textStats = null, day = '') {
+  const out = mergeTcStats(mergeTcStats(current || {}, shotStats), textStats);
+  if (hasNumberStats(textStats) || hasNumberStats(shotStats)) out.asOf = day;
+  if (hasChartStats(shotStats)) out.chartsAsOf = day;
+  return out;
+}
 
 /** Giocatori con i numeri di Tuttocampo, dai più impiegati: minuti, presenze, gol + assist. */
 export function keyPlayers(players = []) {

@@ -9,7 +9,7 @@ import {
   SCOUT_ROLES, scoutId, sameTeam, isoDay, parseRoster, mergeRoster, parseResults, mergeResults, sortResults,
   outcome, formOf, rosterSummary, sortRoster, playerAge, birthYearOf, headToHead, buildScoutInsights,
   shareText, crlForTeam, fmtDay, autoVisible, applyAuto, applyGirone, gironeRow, teamTitle, shortTeam, buildSuggestions, ourForm,
-  mergeTcStats, hasChartStats
+  mergeTcStats, hasChartStats, tcStatsPatch
 } from '../lib/scouting';
 import TcStatsCard, { tcStatsSummary } from '../components/TcStats';
 import { buildInsights, squadAlerts } from '../lib/insights';
@@ -395,8 +395,7 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
     if (parsed.players.length) { patch.players = mergeRoster(scout.players || [], parsed.players); parts.push(`${parsed.players.length} giocatori`); }
     if (stats) {
       // Si aggiunge a quanto già salvato: il testo non cancella i grafici letti prima, e viceversa.
-      patch.tcStats = { ...mergeTcStats(mergeTcStats(scout.tcStats || {}, shotStats), parsed.stats), asOf: day };
-      if (hasChartStats(shotStats)) patch.tcStats.chartsAsOf = day;
+      patch.tcStats = tcStatsPatch(scout.tcStats, shotStats, parsed.stats, day);
       parts.push('statistiche');
     }
     patch.tuttocampoAt = new Date().toISOString();

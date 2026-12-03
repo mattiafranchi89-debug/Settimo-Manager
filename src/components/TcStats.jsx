@@ -149,7 +149,7 @@ export default function TcStatsCard({ scout }) {
         )}
 
         <p className="ps-note">
-          Da Tuttocampo{s.asOf ? `, testo del ${s.asOf}` : ''}{s.chartsAsOf ? `, grafici del ${s.chartsAsOf}` : ''}. Dati inseriti dagli utenti del sito: possono essere incompleti (formazioni, marcatori, minuti).
+          Da Tuttocampo{s.asOf ? `, numeri del ${s.asOf}` : ''}{s.chartsAsOf ? `, grafici del ${s.chartsAsOf}` : ''}. Dati inseriti dagli utenti del sito: possono essere incompleti (formazioni, marcatori, minuti).
         </p>
       </div>
     </Card>
