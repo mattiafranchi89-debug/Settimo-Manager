@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19T19:28:21+00:00",
+  "generatedAt": "2026-12-03T19:02:32+00:00",
   "team": "SETTIMO MILANESE",
   "provvedimenti": [
     {
@@ -154,6 +154,23 @@
       "fino": null,
       "infrazione": 4,
       "diffida": true
+    },
+    {
+      "id": "cu56-campionato-2026-11-29-calciatore-corazza-alessio-squalifica1",
+      "doc": "Comunicato Ufficiale n. 56",
+      "numero": 56,
+      "pubblicato": "2026-12-03",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+      "competizione": "campionato",
+      "gara": "2026-11-29",
+      "nome": "CORAZZA ALESSIO",
+      "ruolo": "calciatore",
+      "titolo": "SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)",
+      "tipo": "squalifica",
+      "gare": 1,
+      "fino": null,
+      "infrazione": 5,
+      "diffida": false
     }
   ]
 }
