@@ -47,7 +47,7 @@ La matrice dei permessi vive in un solo file (`permissions.js`) e le regole Fire
 | `public/data/crl-settimo.json` | file statico | estratti dei comunicati CRL che citano la società (vedi sotto) |
 | `public/data/fixtures.json` | file statico | data, ora e campo ufficiali delle partite del Settimo dai programmi gare CRL (vedi sotto) |
 | `public/data/disciplina.json` | file statico | provvedimenti del Giudice Sportivo a carico del Settimo, staff compreso, dai comunicati CRL (vedi sotto) |
-| `scouting/{slug}` | scheda avversario | `standing`, `results[]`, `players[]`, `suspended[]`, `notes`, `tuttocampoUrl` |
+| `scouting/{slug}` | scheda avversario | `standing`, `results[]`, `players[]` (anche `assists`, `minutes`, `starts`, `mvp` da Tuttocampo), `suspended[]`, `notes`, `tuttocampoUrl`, `tcStats` (numeri della pagina «Stats») |
 | `documents`, `payments`, `fines` | — | scadenze e partite economiche |
 | `auditLogs/{id}` | log | append-only: pubblicazioni, forzature, cambi ruolo |
 
@@ -337,3 +337,36 @@ comunicato prima della gara. Il campo `availableFrom` fa comparire
 l'aggiornamento in Dashboard e nella scheda Avversari da quel giorno fino
 alla partita; i dati si sommano a quelli inseriti a mano e con «Salva nella
 scheda» diventano parte della scheda in Firestore.
+
+## Statistiche dell'avversario da Tuttocampo
+
+Avversari → «📋 Incolla da Tuttocampo» riconosce la pagina **«Stats»** della
+squadra (`src/lib/tuttocampoStats.js`). Sul telefono si tiene premuto sulla
+pagina, «Seleziona tutto», «Copia», e si incolla; va bene anche il testo
+copiato dal computer o «a celle». L'app non scarica nulla dal sito: Tuttocampo
+rifiuta le richieste automatiche, e si lavora sul testo copiato.
+
+- **Dal testo**:
+  - «In evidenza» e «La squadra in numeri»: classifica, media gol, serie più
+    lunghe, imbattibilità, rigori, età media, giocatori schierati;
+  - le partite elencate (vittorie più larghe, sconfitte più pesanti, partite
+    con più gol) entrano tra i risultati;
+  - le classifiche dei giocatori (marcatori, assist, minuti, presenze, MVP)
+    si uniscono alla rosa. Tuttocampo ne mostra i primi 5: per averli tutti si
+    tocca «Mostra tutti» prima di copiare.
+
+  Se la pagina è di un'altra squadra non entra nella scheda.
+- **Dai grafici** (sono immagini, nel testo non ci sono): si carica una
+  schermata nello stesso foglio. Claude legge «Casa e trasferta», «Gol per
+  tempo», «Gol per minuto» (sei fasce, fatti e subiti) e «Ripartizione dei
+  gol» (`worker/tuttocampo.js`).
+- **Nella pagina Avversari**:
+  - la scheda «📊 Numeri da Tuttocampo» con le date di testo e grafici;
+  - in «In sintesi» e nei «💡 Suggerimenti» i momenti della partita: in
+    quale fascia di minuti segnano e subiscono di più (almeno 4 gol e un
+    quarto del totale), il rifinitore (almeno 4 assist) e chi gioca sempre
+    da titolare.
+
+  Testo e schermate si possono caricare in momenti diversi: i dati si sommano,
+  e sui numeri in comune vale il testo.
+

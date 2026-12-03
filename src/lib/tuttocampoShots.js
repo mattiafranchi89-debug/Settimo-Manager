@@ -27,6 +27,13 @@ export async function readTuttocampoShots(files, team) {
 }
 
 const n = (v) => (Number.isFinite(v) ? v : null);
+// Gol per fascia: sei interi non negativi, altrimenti niente (una lettura a metà non serve).
+const six = (a) => (Array.isArray(a) && a.length === 6 && a.every((x) => Number.isInteger(x) && x >= 0) ? a : null);
+/** { for, against } quando almeno una delle due serie c'è; i numeri mancanti restano null. */
+const pair = (f, a) => {
+  const ok = (x) => Array.isArray(x) && x.some((v) => Number.isFinite(v));
+  return ok(f) || ok(a) ? { for: ok(f) ? f.map(n) : null, against: ok(a) ? a.map(n) : null } : null;
+};
 
 /**
  * Dalla risposta del worker ai campi della scheda. I risultati si tengono solo
@@ -61,8 +68,11 @@ export function shotsToScout(data = {}, team = '', ref = new Date()) {
     gsHome: n(s.gol_subiti_casa), gsAway: n(s.gol_subiti_trasferta),
     penalties: n(s.gol_su_rigore), yellow: n(s.ammonizioni), red: n(s.espulsioni), avgAge: n(s.eta_media),
     streakW: n(s.serie_vittorie), streakD: n(s.serie_pareggi), streakL: n(s.serie_sconfitte),
-    topScorers: (s.capocannonieri || []).filter((x) => x?.nome).map((x) => ({ name: x.nome, goals: n(x.gol) }))
+    topScorers: (s.capocannonieri || []).filter((x) => x?.nome).map((x) => ({ name: x.nome, goals: n(x.gol) })),
+    halves: pair([s.gol_fatti_primo_tempo, s.gol_fatti_secondo_tempo], [s.gol_subiti_primo_tempo, s.gol_subiti_secondo_tempo]),
+    bands: pair(six(s.gol_fatti_per_fascia), six(s.gol_subiti_per_fascia))
   } : null;
+  if (stats) Object.keys(stats).forEach((k) => { if (stats[k] == null) delete stats[k]; });
   const hasStats = stats && Object.entries(stats).some(([k, v]) => (k === 'topScorers' ? v.length : v != null));
 
   const found = [standing && 'classifica', results.length && 'risultati', hasStats && 'statistiche'].filter(Boolean);

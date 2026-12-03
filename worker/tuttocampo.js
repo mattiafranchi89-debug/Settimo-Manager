@@ -7,6 +7,13 @@
 // Niente campi «numero o null»: l'API ne accetta al massimo 16 con tipi multipli.
 // Un dato assente arriva come -1 (o stringa vuota) e diventa null in absentToNull.
 const INT = { type: 'integer', description: '-1 se non visibile' };
+// Le sei fasce del grafico «Gol per minuto». Lo schema non può fissare la
+// lunghezza dell'array (niente minItems/maxItems): la chiede il prompt e la
+// controlla l'app, che scarta un array di lunghezza diversa.
+const BANDS = (what) => ({
+  type: 'array', items: { type: 'integer' },
+  description: `Grafico «Gol per minuto», ${what}: esattamente 6 numeri, fasce 1-15', 16-30', 31-45'+, 46-60', 61-75', 76-90'+ in quest'ordine; array vuoto se il grafico non si vede`
+});
 
 const SCHEMA = {
   type: 'object',
@@ -44,7 +51,9 @@ const SCHEMA = {
         additionalProperties: false,
         required: [
           'punti_casa', 'punti_trasferta', 'gol_fatti_casa', 'gol_fatti_trasferta', 'gol_subiti_casa', 'gol_subiti_trasferta',
-          'gol_su_rigore', 'ammonizioni', 'espulsioni', 'eta_media', 'serie_vittorie', 'serie_pareggi', 'serie_sconfitte', 'capocannonieri'
+          'gol_su_rigore', 'ammonizioni', 'espulsioni', 'eta_media', 'serie_vittorie', 'serie_pareggi', 'serie_sconfitte', 'capocannonieri',
+          'gol_fatti_primo_tempo', 'gol_subiti_primo_tempo', 'gol_fatti_secondo_tempo', 'gol_subiti_secondo_tempo',
+          'gol_fatti_per_fascia', 'gol_subiti_per_fascia'
         ],
         properties: {
           punti_casa: INT, punti_trasferta: INT,
@@ -54,6 +63,12 @@ const SCHEMA = {
           serie_vittorie: { ...INT, description: 'Massimo di vittorie consecutive' },
           serie_pareggi: { ...INT, description: 'Massimo di pareggi consecutivi' },
           serie_sconfitte: { ...INT, description: 'Massimo di sconfitte consecutive' },
+          gol_fatti_primo_tempo: { ...INT, description: 'Grafico «Gol per tempo»: gol fatti nel 1° tempo, -1 se non visibile' },
+          gol_subiti_primo_tempo: { ...INT, description: 'Grafico «Gol per tempo»: gol subiti nel 1° tempo, -1 se non visibile' },
+          gol_fatti_secondo_tempo: { ...INT, description: 'Grafico «Gol per tempo»: gol fatti nel 2° tempo, -1 se non visibile' },
+          gol_subiti_secondo_tempo: { ...INT, description: 'Grafico «Gol per tempo»: gol subiti nel 2° tempo, -1 se non visibile' },
+          gol_fatti_per_fascia: BANDS('gol fatti'),
+          gol_subiti_per_fascia: BANDS('gol subiti'),
           capocannonieri: {
             type: 'array',
             items: {
@@ -89,7 +104,12 @@ const prompt = (team, today) => `Queste sono schermate dell'app Tuttocampo (calc
 Oggi è il ${today}: usalo per l'anno delle date scritte senza anno (es. «dom 18 ottobre»).
 
 Possono esserci:
-- la pagina «Statistiche» della squadra: riquadri (posizione attuale, punti, partite giocate, vittorie, pareggi, sconfitte, gol segnati, gol subiti, gol su rigore, età media, ammonizioni, espulsioni, capocannoniere) e grafici a torta con i numeri tra parentesi nelle etichette (punti, gol fatti e gol subiti in casa e in trasferta), più il grafico «Risultati consecutivi» (massimo di vittorie, pareggi e sconfitte consecutive, in quest'ordine). Questa pagina NON mostra il nome della squadra: attribuiscila a «${team}», ma se posizione o punti non coincidono con la sua riga in una classifica presente nelle altre schermate, scrivilo in "dubbi";
+- la pagina «Stats» (o «Statistiche») della squadra. Riquadri «La squadra in numeri»: posizione attuale, punti, partite giocate, vittorie, pareggi, sconfitte, gol segnati e subiti, massimo di vittorie, pareggi e sconfitte consecutive, gol su rigore, età media, ammonizioni, espulsioni, capocannoniere. Grafici a barre (leggi l'altezza di ogni barra sulla griglia dell'asse: sono numeri interi):
+  · «Casa e trasferta»: per Punti, Gol fatti e Gol subiti una barra Casa e una Trasferta;
+  · «Gol per tempo»: gol fatti e gol subiti nel 1° e nel 2° tempo;
+  · «Gol per minuto»: gol fatti e gol subiti in ognuna delle sei fasce 1-15', 16-30', 31-45'+, 46-60', 61-75', 76-90'+;
+  · «Ripartizione dei gol» (ciambella): giocatori e gol, da riportare in "capocannonieri".
+  Controlli: casa + trasferta danno i totali dei riquadri; le prime tre fasce sommano i gol del 1° tempo, le ultime tre quelli del 2°. I gol per tempo possono essere meno dei gol totali (partite senza minuti dei gol). Se una lettura non torna, scegli la più probabile e scrivilo in "dubbi". Nella versione più vecchia della pagina i dati di casa e trasferta sono in grafici a torta con i numeri tra parentesi nelle etichette e le serie massime nel grafico «Risultati consecutivi» (vittorie, pareggi, sconfitte in quest'ordine). La pagina può non mostrare il nome della squadra: attribuiscila a «${team}», ma se posizione o punti non coincidono con la sua riga in una classifica presente nelle altre schermate, scrivilo in "dubbi";
 - la classifica del girone, anche divisa in più schermate o nel formato «storia» a due colonne: prendi solo la riga di «${team}» (il nome può essere abbreviato o scritto in modo leggermente diverso). Attenzione alle colonne: PT punti, G giocate, V vinte, P PAREGGIATE, S sconfitte (perse), DR differenza reti; i gol fatti e subiti di solito non ci sono e restano null, a meno che non compaiano altrove. "squadre_nel_girone" è il numero di squadre solo se la classifica si vede tutta, altrimenti null;
 - i risultati di una giornata: tieni solo le partite di «${team}» già giocate, con la giornata indicata nella scheda selezionata;
 - altro (rosa, marcatori, pubblicità): segnalalo in "schermate" senza estrarre dati.

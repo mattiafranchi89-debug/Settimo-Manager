@@ -232,6 +232,10 @@ export function parseRoster(text = '', ref = new Date()) {
   return [...seen.values()];
 }
 
+// Campi di un giocatore che un'importazione può aggiornare (dalla rosa o dalle
+// classifiche della pagina «Stats» di Tuttocampo: assist, minuti, titolarità, MVP).
+const PLAYER_FIELDS = ['role', 'birthDate', 'birthYear', 'apps', 'goals', 'assists', 'minutes', 'starts', 'mvp', 'minPerGoal'];
+
 /** Unisce i giocatori importati a quelli già salvati: aggiorna i campi nuovi, non cancella le note. */
 export function mergeRoster(current = [], incoming = []) {
   const byKey = new Map(current.map((p) => [playerKey(p.name), { ...p }]));
@@ -239,7 +243,7 @@ export function mergeRoster(current = [], incoming = []) {
     const key = playerKey(p.name);
     const old = byKey.get(key);
     if (!old) { byKey.set(key, p); continue; }
-    for (const k of ['role', 'birthDate', 'birthYear', 'apps', 'goals']) if (p[k] != null && p[k] !== '') old[k] = p[k];
+    for (const k of PLAYER_FIELDS) if (p[k] != null && p[k] !== '') old[k] = p[k];
   }
   return [...byKey.values()];
 }
@@ -368,6 +372,58 @@ export function sortRoster(players = []) {
     (SCOUT_ROLES[a.role]?.order || 9) - (SCOUT_ROLES[b.role]?.order || 9) || (a.name || '').localeCompare(b.name || '', 'it'));
 }
 
+/* ---------------- numeri della pagina «Stats» di Tuttocampo ---------------- */
+
+/** Le sei fasce del grafico «Gol per minuto». */
+export const BAND_LABELS = ["1'-15'", "16'-30'", "31'-45'+", "46'-60'", "61'-75'", "76'-90'+"];
+const BAND_TEXT = ['tra il 1′ e il 15′', 'tra il 16′ e il 30′', 'tra il 31′ e la fine del primo tempo', 'tra il 46′ e il 60′', 'tra il 61′ e il 75′', 'dopo il 75′'];
+
+/**
+ * La fascia di minuti in cui si concentrano i gol, se è netta: almeno 4 gol e
+ * un quarto del totale, e nessun'altra fascia con lo stesso numero.
+ */
+export function peakBand(arr) {
+  if (!Array.isArray(arr) || arr.length !== 6 || arr.some((x) => !Number.isFinite(x))) return null;
+  const tot = arr.reduce((a, b) => a + b, 0);
+  const max = Math.max(...arr);
+  if (tot < 8 || max < 4 || max / tot < 0.25 || arr.filter((x) => x === max).length > 1) return null;
+  const i = arr.indexOf(max);
+  return { i, n: max, tot, text: BAND_TEXT[i] };
+}
+
+// Campi che arrivano dalle schermate dei grafici: il resto arriva anche dal testo.
+const CHART_KEYS = ['ptsHome', 'ptsAway', 'gfHome', 'gfAway', 'gsHome', 'gsAway', 'halves', 'bands'];
+
+/** Aggiunge a `base` i valori presenti in `add` (niente null né elenchi vuoti). */
+export function mergeTcStats(base = {}, add = {}) {
+  const out = { ...(base || {}) };
+  Object.entries(add || {}).forEach(([k, v]) => {
+    if (v == null || (Array.isArray(v) && !v.length)) return;
+    out[k] = v;
+  });
+  return out;
+}
+export const hasChartStats = (s = {}) => CHART_KEYS.some((k) => s?.[k] != null);
+
+/** Giocatori con i numeri di Tuttocampo, dai più impiegati: minuti, presenze, gol + assist. */
+export function keyPlayers(players = []) {
+  const v = (x) => Number(x) || 0;
+  return players
+    .filter((p) => [p.minutes, p.apps, p.goals, p.assists, p.mvp].some((x) => x != null && x !== ''))
+    .sort((a, b) => v(b.minutes) - v(a.minutes) || v(b.apps) - v(a.apps) || (v(b.goals) + v(b.assists)) - (v(a.goals) + v(a.assists)) || v(b.mvp) - v(a.mvp));
+}
+
+/** Il rifinitore: più assist (almeno 4). */
+export function assistMan(players = []) {
+  return [...players].filter((p) => Number(p.assists) >= 4).sort((a, b) => b.assists - a.assists || (b.goals || 0) - (a.goals || 0))[0] || null;
+}
+
+/** Sempre titolari: in campo dall'inizio in tutte le gare, o tutte tranne una. */
+export function everStarters(players = [], games = 0) {
+  if (games < 5) return [];
+  return players.filter((p) => Number(p.starts) >= games - 1).sort((a, b) => (SCOUT_ROLES[a.role]?.order || 9) - (SCOUT_ROLES[b.role]?.order || 9));
+}
+
 /* ---------------- precedenti dal nostro calendario ---------------- */
 
 export function headToHead(events = [], name = '') {
@@ -426,10 +482,32 @@ export function buildScoutInsights(scout = {}, { match, ref = new Date(), h2h = 
   if (match) {
     const theyHome = match.home === false;
     const split = formOf(results, 99, (r) => r.home === theyHome);
+    const tcs = scout.tcStats || {};
+    const [pts, gfx, gsx] = theyHome ? [tcs.ptsHome, tcs.gfHome, tcs.gsHome] : [tcs.ptsAway, tcs.gfAway, tcs.gsAway];
     if (split.played >= 2) {
       out.push({ tone: 'info', text: `${theyHome ? 'In casa' : 'In trasferta'}: ${split.v}V ${split.n}N ${split.p}P, ${split.gf} fatti e ${split.gs} subiti.` });
+    } else if (pts != null) {
+      out.push({ tone: 'info', text: `${theyHome ? 'In casa' : 'In trasferta'}: ${pts} punti${gfx != null ? `, ${gfx} gol fatti e ${gsx ?? '?'} subiti` : ''} (Tuttocampo).` });
     }
   }
+
+  // Dalla pagina «Stats» di Tuttocampo: quando segnano e subiscono, chi rifinisce, chi gioca sempre.
+  const tc = scout.tcStats || {};
+  const bandAgainst = peakBand(tc.bands?.against), bandFor = peakBand(tc.bands?.for);
+  if (bandAgainst) out.push({ tone: 'ok', text: `Subiscono di più ${bandAgainst.text}: ${bandAgainst.n} dei ${bandAgainst.tot} gol con il minuto registrato.` });
+  if (bandFor) out.push({ tone: 'warn', text: `Segnano di più ${bandFor.text}: ${bandFor.n} dei ${bandFor.tot} gol con il minuto registrato.` });
+  const [f1, f2] = tc.halves?.for || [];
+  if (Number.isFinite(f1) && Number.isFinite(f2) && f1 + f2 >= 8 && Math.max(f1, f2) >= 1.4 * Math.min(f1, f2)) {
+    out.push({ tone: 'info', text: `Segnano soprattutto nel ${f2 > f1 ? 'secondo' : 'primo'} tempo: ${Math.max(f1, f2)} gol contro ${Math.min(f1, f2)}.` });
+  }
+  const [a1, a2] = tc.halves?.against || [];
+  if (Number.isFinite(a1) && Number.isFinite(a2) && a1 + a2 >= 8 && Math.max(a1, a2) >= 1.4 * Math.min(a1, a2)) {
+    out.push({ tone: 'info', text: `Subiscono soprattutto nel ${a2 > a1 ? 'secondo' : 'primo'} tempo: ${Math.max(a1, a2)} gol contro ${Math.min(a1, a2)}.` });
+  }
+  const am = assistMan(scout.players || []);
+  if (am) out.push({ tone: 'warn', text: `Uomo assist: ${am.name}, ${am.assists} assist${am.goals ? ` e ${am.goals} gol` : ''}.` });
+  const fixedXI = everStarters(scout.players || [], g);
+  if (fixedXI.length) out.push({ tone: 'info', text: `Sempre titolari: ${fixedXI.map((p) => `${p.name}${p.role ? ` (${SCOUT_ROLES[p.role]?.short || p.role})` : ''}`).join(', ')}.` });
 
   const roster = rosterSummary(scout.players || [], ref);
   if (roster.withAge >= 5) {
@@ -695,6 +773,19 @@ export function buildSuggestions(scout = {}, { match, us = {} } = {}) {
     }
   }
 
+  // Momenti della partita dal grafico «Gol per minuto» di Tuttocampo.
+  const tc = scout.tcStats || {};
+  const ba = peakBand(tc.bands?.against);
+  if (ba) {
+    const [title, how] = ba.i <= 1 ? ['Partenza forte', 'aggredisci dal primo minuto'] : ba.i >= 4 ? ['Spingi fino alla fine', 'forze fresche e pressione nel finale'] : ['Alza il ritmo a cavallo dell\'intervallo', 'lì calano'];
+    out.push({ icon: '⏱️', title, text: `Subiscono ${ba.n} dei ${ba.tot} gol ${ba.text}: ${how}.` });
+  }
+  const bf = peakBand(tc.bands?.for);
+  if (bf) {
+    const when = bf.i <= 1 ? 'dal fischio d\'inizio' : bf.i >= 4 ? 'e cambi pronti nel finale' : 'a cavallo dell\'intervallo';
+    out.push({ icon: '⚠️', title: `Occhio ${bf.text}`, text: `Segnano ${bf.n} dei loro ${bf.tot} gol in quella fase: concentrazione ${when}.` });
+  }
+
   if (us.form && g >= 2) {
     const theirPpg = (Number(st.pts) || results.reduce((s, r) => s + (outcome(r) === 'V' ? 3 : outcome(r) === 'N' ? 1 : 0), 0)) / g;
     if (us.form.ppg - theirPpg >= 1.2) {
@@ -710,7 +801,9 @@ export function buildSuggestions(scout = {}, { match, us = {} } = {}) {
   if (top && teamGoals >= 3 && top.goals / teamGoals >= 0.4) {
     out.push({ icon: '👁️', title: `Marcatura su ${top.name}`, text: `Ha fatto ${top.goals} dei loro ${teamGoals} gol: limitarlo vuol dire spegnere il loro attacco.` });
   }
-  const keys = (scout.players || []).filter((p) => p.key && p !== top).slice(0, 2);
+  const am = assistMan(scout.players || []);
+  if (am && am !== top) out.push({ icon: '🎯', title: `Chiudi le linee di passaggio a ${am.name}`, text: `${am.assists} assist${am.goals ? ` e ${am.goals} gol` : ''}: è lui che rifinisce per gli attaccanti.` });
+  const keys = (scout.players || []).filter((p) => p.key && p !== top && p !== am).slice(0, 2);
   if (keys.length) out.push({ icon: '⭐', title: 'Da tenere d\'occhio', text: keys.map((p) => `${p.name}${p.note ? ` (${p.note})` : ''}`).join('; ') + '.' });
 
   // Nessun dato estremo: almeno il profilo, così si vede che i numeri ci sono.

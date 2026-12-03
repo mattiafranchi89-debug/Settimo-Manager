@@ -8,8 +8,10 @@ import { can } from '../lib/permissions';
 import {
   SCOUT_ROLES, scoutId, sameTeam, isoDay, parseRoster, mergeRoster, parseResults, mergeResults, sortResults,
   outcome, formOf, rosterSummary, sortRoster, playerAge, birthYearOf, headToHead, buildScoutInsights,
-  shareText, crlForTeam, fmtDay, autoVisible, applyAuto, applyGirone, gironeRow, teamTitle, shortTeam, buildSuggestions, ourForm
+  shareText, crlForTeam, fmtDay, autoVisible, applyAuto, applyGirone, gironeRow, teamTitle, shortTeam, buildSuggestions, ourForm,
+  mergeTcStats, hasChartStats
 } from '../lib/scouting';
+import TcStatsCard, { tcStatsSummary } from '../components/TcStats';
 import { buildInsights, squadAlerts } from '../lib/insights';
 import { compBucket } from '../lib/discipline';
 import { useAutoOpponent, useGirone, useCrl } from '../lib/crl';
@@ -207,6 +209,8 @@ export default function Avversari() {
             {tips.length > 0 && <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>Indicazioni ricavate dai numeri: la decisione resta al mister.</small>}
           </Card>
 
+          <TcStatsCard scout={scout} />
+
           <button className="grouphead grouphead--toggle" aria-expanded={details} onClick={() => setDetails((v) => !v)} style={{ marginTop: 8 }}>
             <span>{details ? '▾' : '▸'} Dettagli e modifica</span> <small>rosa, note, dati</small>
           </button>
@@ -371,10 +375,13 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
     setReading(false);
   };
 
-  // Dalle schermate e dal testo insieme: la classifica letta per ultima vince, risultati e rosa si sommano.
-  const st = fromShots?.standing || parsed.standing;
+  // Dalle schermate e dal testo insieme: risultati e giocatori si sommano. Il
+  // testo della pagina «Stats» è esatto: sui numeri in comune vince sulle
+  // schermate, che portano i grafici (casa/trasferta, gol per tempo e per minuto).
+  const st = parsed.statsPage ? parsed.standing || fromShots?.standing : fromShots?.standing || parsed.standing;
   const results = [...(fromShots?.results || []), ...parsed.results];
-  const stats = fromShots?.stats || null;
+  const shotStats = fromShots?.stats || null;
+  const stats = shotStats || parsed.stats ? mergeTcStats(mergeTcStats({}, shotStats), parsed.stats) : null;
   const found = [...new Set([...(fromShots?.found || []), ...parsed.found])];
 
   const apply = async () => {
@@ -386,7 +393,12 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
     if (st) { patch.standing = { ...(scout.standing || {}), ...Object.fromEntries(Object.entries(st).filter(([, v]) => v != null)), asOf: `Tuttocampo, ${day}` }; parts.push('classifica'); }
     if (results.length) { patch.results = mergeResults(scout.results || [], results); parts.push(`${results.length} risultati`); }
     if (parsed.players.length) { patch.players = mergeRoster(scout.players || [], parsed.players); parts.push(`${parsed.players.length} giocatori`); }
-    if (stats) { patch.tcStats = { ...stats, asOf: day }; parts.push('statistiche'); }
+    if (stats) {
+      // Si aggiunge a quanto già salvato: il testo non cancella i grafici letti prima, e viceversa.
+      patch.tcStats = { ...mergeTcStats(mergeTcStats(scout.tcStats || {}, shotStats), parsed.stats), asOf: day };
+      if (hasChartStats(shotStats)) patch.tcStats.chartsAsOf = day;
+      parts.push('statistiche');
+    }
     patch.tuttocampoAt = new Date().toISOString();
     await onSave(patch, `Da Tuttocampo: ${parts.join(', ')}`);
     setBusy(false);
@@ -395,9 +407,9 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
   return (
     <Sheet title="Incolla da Tuttocampo" onClose={onClose}>
       <ol style={{ fontSize: 13.5, color: 'var(--ink-soft)', paddingLeft: 18, margin: '0 0 10px' }}>
-        <li>Apri su Tuttocampo la pagina di <b>{name}</b>: statistiche, classifica, risultati o rosa.</li>
-        <li>Fai le <b>schermate</b>, oppure tieni premuto sul testo, «Seleziona tutto» e «Copia».</li>
-        <li>Torna qui: carica le schermate o incolla. L'app riconosce da sola cosa c'è.</li>
+        <li>Apri su Tuttocampo la pagina di <b>{name}</b>: «Stats», classifica, risultati o rosa.</li>
+        <li>Tieni premuto sul testo, «Seleziona tutto» e «Copia», oppure fai le <b>schermate</b>.</li>
+        <li>Torna qui: incolla o carica le schermate. L'app riconosce da sola cosa c'è.</li>
       </ol>
       <div className="btnrow" style={{ marginBottom: 10 }}>
         <Button size="sm" variant="secondary" as="a" href={url} target="_blank" rel="noopener noreferrer">Apri Tuttocampo ↗</Button>
@@ -438,16 +450,27 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
       <Field>
         <Textarea rows={shots.length ? 3 : 6} value={text} onChange={(e) => setText(e.target.value)} placeholder="…oppure incolla qui il testo copiato dalla pagina" />
       </Field>
+      {parsed.statsPage && !parsed.otherTeam && !hasChartStats(shotStats) && (
+        <Alert level="info">
+          Pagina «Stats» riconosciuta. I grafici (casa e trasferta, gol per tempo, gol per minuto) nel testo non ci sono: per aggiungerli fai una schermata dei grafici e caricala qui sopra.
+        </Alert>
+      )}
 
-      {(text.trim() || fromShots) && (found.length ? (
+      {parsed.otherTeam ? (
+        <Alert level="warn">
+          Questa è la pagina «Stats» di <b>{parsed.otherTeam}</b>, non di {name}: non la aggiungo. Apri su Tuttocampo la pagina di {name}, oppure scegli quella squadra in alto.
+        </Alert>
+      ) : (text.trim() || fromShots) && (found.length ? (
         <Alert level="ok">
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Trovato per {name}:</div>
           {st && <div style={{ fontSize: 13.5 }}>🏆 Classifica: {st.pos ?? '?'}°{st.of ? ` su ${st.of}` : ''}, {st.pts ?? '?'} punti in {st.g ?? '?'} gare ({st.v ?? '?'}V {st.n ?? '?'}N {st.p ?? '?'}P{st.gf != null || st.gs != null ? `, gol ${st.gf ?? '?'}:${st.gs ?? '?'}` : ''})</div>}
           {results.length > 0 && (
             <div style={{ fontSize: 13.5 }}>⚽ Risultati: {sortResults(results).slice(0, 6).map((r) => `${r.round ? `${r.round}ª ` : ''}${r.home ? 'vs' : '@'} ${r.against} ${r.gf}-${r.gs} (${outcome(r)})`).join(' · ')}{results.length > 6 ? ` e altri ${results.length - 6}` : ''}</div>
           )}
-          {stats && <div style={{ fontSize: 13.5 }}>📊 Statistiche: {statsLine(stats)}</div>}
-          {parsed.players.length > 0 && <div style={{ fontSize: 13.5 }}>👥 Rosa: {parsed.players.length} giocatori ({parsed.players.filter((p) => p.birthDate || p.birthYear).length} con età)</div>}
+          {stats && <div style={{ fontSize: 13.5 }}>📊 Statistiche: {tcStatsSummary(stats) || 'nessun numero leggibile'}</div>}
+          {parsed.players.length > 0 && (parsed.statsPage
+            ? <div style={{ fontSize: 13.5 }}>👥 Giocatori: {parsed.players.length} con presenze, minuti, gol, assist o MVP ({parsed.players.slice(0, 3).map((p) => p.name).join(', ')}…)</div>
+            : <div style={{ fontSize: 13.5 }}>👥 Rosa: {parsed.players.length} giocatori ({parsed.players.filter((p) => p.birthDate || p.birthYear).length} con età)</div>)}
         </Alert>
       ) : text.trim() && (
         <Alert level="warn">
@@ -465,22 +488,6 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
       </small>
     </Sheet>
   );
-}
-
-const fmtNum = (v) => String(v).replace('.', ',');
-
-/** «Casa 5 pt (gol 7:6) · Trasferta 5 pt (gol 8:3) · …»: solo i dati presenti. */
-function statsLine(s) {
-  const side = (label, pts, gf, gs) => (pts != null || gf != null
-    ? `${label} ${pts ?? '?'} pt${gf != null || gs != null ? ` (gol ${gf ?? '?'}:${gs ?? '?'})` : ''}` : null);
-  return [
-    side('Casa', s.ptsHome, s.gfHome, s.gsHome),
-    side('Trasferta', s.ptsAway, s.gfAway, s.gsAway),
-    (s.streakW != null || s.streakD != null || s.streakL != null)
-      && `serie massime ${s.streakW ?? '?'}V ${s.streakD ?? '?'}N ${s.streakL ?? '?'}P`,
-    s.topScorers?.length && `capocannoniere ${s.topScorers.map((x) => `${x.name}${x.goals != null ? ` (${x.goals})` : ''}`).join(', ')}`,
-    s.avgAge != null && `età media ${fmtNum(s.avgAge)}`
-  ].filter(Boolean).join(' · ');
 }
 
 function GironeCard({ girone, current, onPick }) {
@@ -745,12 +752,6 @@ function StandingCard({ scout, canWrite, onSave }) {
           <Kpi value={`${st.gf ?? 0}:${st.gs ?? 0}`} label="Gol fatti:subiti" />
         </div>
       ) : <Empty title="Classifica non inserita">La trovi su Tuttocampo o negli allegati del comunicato CRL del giovedì.</Empty>}
-      {scout.tcStats && (
-        <div style={{ fontSize: 13.5, marginTop: 10 }}>
-          {statsLine(scout.tcStats)}
-          <small style={{ display: 'block', color: 'var(--muted)' }}>Statistiche da Tuttocampo, {scout.tcStats.asOf}</small>
-        </div>
-      )}
 
       {open && (
         <Sheet title="Classifica" onClose={() => setOpen(false)}>
@@ -955,8 +956,11 @@ function RosterCard({ scout, canWrite, onSave, refDate }) {
                           <span className="prow__name">{p.name}{p.key ? ' ⭐' : ''}</span>
                           <span className="prow__meta">
                             {y && <span>classe {y}</span>}
-                            {p.apps != null && <span>{p.apps} pres.</span>}
+                            {p.apps != null && <span>{p.apps} pres.{p.starts != null && p.starts !== p.apps ? ` (${p.starts} tit.)` : ''}</span>}
+                            {p.minutes != null && <span>{p.minutes}′</span>}
                             {p.goals ? <span>{p.goals} gol</span> : null}
+                            {p.assists ? <span>{p.assists} assist</span> : null}
+                            {p.mvp ? <span>MVP ×{p.mvp}</span> : null}
                             {p.note && <span>{p.note}</span>}
                           </span>
                         </span>
