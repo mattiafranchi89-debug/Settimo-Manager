@@ -2386,16 +2386,129 @@
         }
       ],
       "fetchedAt": "2026-12-03T19:02:10+00:00"
+    },
+    "33918": {
+      "id": "33918",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 57 CRL",
+      "number": 57,
+      "date": "2026-12-04",
+      "url": "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 57 del 04.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a25862f_Comunicato Ufficiale Nr. 57 del 04.12.2026.pdf",
+          "pages_chars": 85389,
+          "settimo_mentions": 0,
+          "txt": "docs/33918/Comunicato_Ufficiale_Nr._57_del_04.12.2026.txt"
+        },
+        {
+          "name": "01_Coppa_PrimaCategoria_K1_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a275854_01_Coppa_PrimaCategoria_K1_Tabellone.pdf",
+          "pages_chars": 11945,
+          "settimo_mentions": 1,
+          "txt": "docs/33918/01_Coppa_PrimaCategoria_K1_Tabellone.txt",
+          "mentions": [
+            {
+              "line": 33,
+              "text": "G. 14 - FOOTBALL CLUB PARABIAGO\n                                                                                                      FOOTBALL CLUB PARABIAGO\n                                                        2-D\nG. 15 - SETTIMO MILANESE\n\n                                                        VELA MESERO\n"
+            }
+          ]
+        },
+        {
+          "name": "02_Coppa_SecondaCategoria_K2_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a27d5c5_02_Coppa_SecondaCategoria_K2_Tabellone.pdf",
+          "pages_chars": 34176,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "03_Coppa_TerzaCategoria_C3_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a28725b_03_Coppa_TerzaCategoria_C3_Tabellone.pdf",
+          "pages_chars": 26296,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_Coppa_U19_Elite_CG_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a290782_04_Coppa_U19_Elite_CG_Tabellone.pdf",
+          "pages_chars": 2046,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "05_Coppa_U19_Provinciale_CA_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a294e10_05_Coppa_U19_Provinciale_CA_Tabellone.pdf",
+          "pages_chars": 16200,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "06_Coppa_U17_Regionale_CL_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a29b219_06_Coppa_U17_Regionale_CL_Tabellone.pdf",
+          "pages_chars": 9560,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "07_Coppa_U15_Regionale_DL_Tabellone.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a2a20ae_07_Coppa_U15_Regionale_DL_Tabellone.pdf",
+          "pages_chars": 10291,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "Maglie personalizzate CU57.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33918/6b12d2a2a8343_Maglie personalizzate CU57.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-04T19:41:12+00:00"
+    },
+    "33915": {
+      "id": "33915",
+      "kind": "programma-gare",
+      "title": "Programma gare dal 4 al 10 Dicembre 2026 CRL",
+      "number": null,
+      "date": "2026-12-04",
+      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026",
+      "files": [
+        {
+          "name": "Programma_Gare_04-10_Dicembre_2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33915/6b129d02eea84_Programma_Gare_04-10_Dicembre_2026.pdf",
+          "pages_chars": 244155,
+          "settimo_mentions": 5,
+          "txt": "docs/33915/Programma_Gare_04-10_Dicembre_2026.txt",
+          "mentions": [
+            {
+              "line": 154,
+              "text": "CENTRO SCHUSTER A.S.D.      QUINTO ROMANO A.S.D.               CENTRO SCHUSTER- CAMPO A                         06/12/26     14:30     13A    MILANO                                         VIA MORELL S.J.PADRE LODOV.N.2\nFROG MILANO                 VILLA S.S.D.R.L.                   C.S. COMUNALE - CAMPO N.1                        06/12/26     14:30     13A    MILANO                                         VIA TERESA NOCE,5\nIRIS 1914                   NEVADA CALCIO                      COMUNALE\"FRANCO BETTINELLI\"E.                    06/12/26     14:30     13A    MILANO                                         VIA FARADAY,15\nPARTIZAN BONOLA ASD         SETTIMO MILANESE                   C.S.COMUNALE \"LA SPEZIA\"(E.A)                    06/12/26     17:00     13A    MILANO                                         VIA FAMAGOSTA,79\nPOLISPORTIVA DI NOVA        GARIBALDINA 1932                   C.S.COMUNALE CAMPO 1                             06/12/26     14:30     13A    NOVA MILANESE                                  VIA GIACOMO BRODOLINI,4\nPOLISPORTIVA OR.PA.S.       LEONE XIII SPORT                   C.S.BOVISASCA-CAMPO N.1(E.A.)                    06/12/26     14:30     13A    MILANO                                         VIA ASSIETTA,48\nPRO PESCHIERA BORROMEO      AUSONIA ACADEMY                    CAMPO COMUNALE DI LINATE                         06/12/26     14:30     13A    PESCHIERA BORROMEO FRAZ.LINATE                 VIA PASCOLI SNC"
+            },
+            {
+              "line": 392,
+              "text": "ROZZANO CALCIO SRL SSD      ACCADEMIA MILANESE                 C.S.COMUNALE -CAMPO N.2 (EA-D                    05/12/26     16:45     13A    ROZZANO                                        VIA MONTE AMIATA 34\nBUCCINASCO                  SUPERGA G.S. A.S.D.                C.S.\"GAETANO SCIREA\"N.1 (E.A)                    06/12/26     16:45     13A    BUCCINASCO                                     VIA GRAMSCI SNC\nORIONE                      FROG MILANO                        C.S.PARROCCHIALE (E.A.)                          06/12/26     15:00     13A    MILANO                                         VIA STROZZI 1\nVIGHI 1967                  FOOTBALL CLUB SEDRIANO             C.S.VIGHIGNOLO E.A.                              06/12/26     15:00     13A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.                        V\nGIRONE G                                                                                                          DATA       ORA                                                                                                 STATO GARA\n\n"
+            },
+            {
+              "line": 708,
+              "text": "SETTALESE                   SANGIULIANO CVS A R.L.             C.S.\"R.MARTINELLI\" (E.A)                         05/12/26     17:45     13A    SETTALA                                        VIA CAMPO SPORTIVO\nVIGE MILANO A.S.D.          FOLGORE U.S.D.                     C.S.\"CARASSAI\" CAMPO 2                           05/12/26     16:00     13A    MILANO                                         VIA S.ABBONDIO 4\nPOL. SAN BIAGIO A.S.D.      AQUILOTTI CELERES CALCIO           C.S. COMUNALE \"EDWARD BREDA\"                     06/12/26     14:30     13A    CODOGNO                                        VIA DUCA D'AOSTA\nVIGHIGNOLO                  VICTORIA MMVII A.S.D.              C.S.VIGHIGNOLO E.A.                              06/12/26     11:00     13A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.\nPOL. SAN BIAGIO A.S.D.      VIGHIGNOLO                         C.S. COMUNALE \"EDWARD BREDA\"                     08/12/26     14:30     11A    CODOGNO                                        VIA DUCA D'AOSTA                        V\nFOLGORE U.S.D.              UNION CALCIO BASSO PAVESE          CAMPO COMUNALE \"ROBERTO CAFFI                    09/12/26     19:00     11A    PAVIA                                          VIA GARDONA 44                          V\nGIRONE D                                                                                                          DATA       ORA                                                                                                  STATO GARA"
+            },
+            {
+              "line": 1425,
+              "text": "GIRONE A                                                                                                           DATA       ORA                                                                                                STATO GARA\n\n\nALCIONE MILANO SSD A RL     ROMANO BANCO C.S. ASD               C.S.COMUNALE (E.A)                               05/12/26     18:00     11A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13\nARSAGHESE            SQ.B   FOOTBALL CLUB SEDRIANO              C.S. COMUNALE \"C.SPERONI\" N.1                    05/12/26     16:30     11A    ARSAGO SEPRIO                                  VIA GABRIELE D'ANNUNZIO, 52           V\nBORGARELLO                  LEONE XIII SPORT                    C.S. COMUNALE \"TINO LIBERALI\"                    05/12/26     16:00     11A    BORGARELLO                                     VIA DEI MEZZANI,3\nAUSONIA 1931 S.C.A.R.L.     FIAMMA MONZA 1970 SQ.B              C.S.\"FORZA E CORAGGIO\"                           06/12/26     11:30     11A    MILANO                                         VIA GALLURA 8"
+            },
+            {
+              "line": 1702,
+              "text": "GIRONE 3C                                                                                          DATA       ORA                                                                                   STATO GARA\n\n\nVIGHIGNOLO                 POLISPORTIVA DI NOVA   C.S.VIGHIGNOLO E.A.                            05/12/26     14:30      1A    SETTIMO MILANESE FR.VIGHIGNOLO                VIA PACE S.N.C.            P\n\n\n"
+            }
+          ]
+        }
+      ],
+      "fetchedAt": "2026-12-04T19:41:12+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-04T05:33:16+00:00",
+  "lastRun": "2026-12-04T19:41:12+00:00",
   "homepage": [
+    "33918",
     "33894",
     "33888",
     "33855",
     "33850",
-    "33840",
+    "33915",
     "33886",
     "33876",
     "33851",

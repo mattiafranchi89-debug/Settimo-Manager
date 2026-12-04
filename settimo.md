@@ -1,5 +1,77 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 57 CRL (2026-12-04)
+Pagina: https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57
+
+### 01_Coppa_PrimaCategoria_K1_Tabellone.pdf – riga 33
+```
+G. 14 - FOOTBALL CLUB PARABIAGO
+                                                                                                      FOOTBALL CLUB PARABIAGO
+                                                        2-D
+G. 15 - SETTIMO MILANESE
+
+                                                        VELA MESERO
+
+```
+
+## Programma gare dal 4 al 10 Dicembre 2026 CRL (2026-12-04)
+Pagina: https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026
+
+### Programma_Gare_04-10_Dicembre_2026.pdf – riga 154
+```
+CENTRO SCHUSTER A.S.D.      QUINTO ROMANO A.S.D.               CENTRO SCHUSTER- CAMPO A                         06/12/26     14:30     13A    MILANO                                         VIA MORELL S.J.PADRE LODOV.N.2
+FROG MILANO                 VILLA S.S.D.R.L.                   C.S. COMUNALE - CAMPO N.1                        06/12/26     14:30     13A    MILANO                                         VIA TERESA NOCE,5
+IRIS 1914                   NEVADA CALCIO                      COMUNALE"FRANCO BETTINELLI"E.                    06/12/26     14:30     13A    MILANO                                         VIA FARADAY,15
+PARTIZAN BONOLA ASD         SETTIMO MILANESE                   C.S.COMUNALE "LA SPEZIA"(E.A)                    06/12/26     17:00     13A    MILANO                                         VIA FAMAGOSTA,79
+POLISPORTIVA DI NOVA        GARIBALDINA 1932                   C.S.COMUNALE CAMPO 1                             06/12/26     14:30     13A    NOVA MILANESE                                  VIA GIACOMO BRODOLINI,4
+POLISPORTIVA OR.PA.S.       LEONE XIII SPORT                   C.S.BOVISASCA-CAMPO N.1(E.A.)                    06/12/26     14:30     13A    MILANO                                         VIA ASSIETTA,48
+PRO PESCHIERA BORROMEO      AUSONIA ACADEMY                    CAMPO COMUNALE DI LINATE                         06/12/26     14:30     13A    PESCHIERA BORROMEO FRAZ.LINATE                 VIA PASCOLI SNC
+```
+
+### Programma_Gare_04-10_Dicembre_2026.pdf – riga 392
+```
+ROZZANO CALCIO SRL SSD      ACCADEMIA MILANESE                 C.S.COMUNALE -CAMPO N.2 (EA-D                    05/12/26     16:45     13A    ROZZANO                                        VIA MONTE AMIATA 34
+BUCCINASCO                  SUPERGA G.S. A.S.D.                C.S."GAETANO SCIREA"N.1 (E.A)                    06/12/26     16:45     13A    BUCCINASCO                                     VIA GRAMSCI SNC
+ORIONE                      FROG MILANO                        C.S.PARROCCHIALE (E.A.)                          06/12/26     15:00     13A    MILANO                                         VIA STROZZI 1
+VIGHI 1967                  FOOTBALL CLUB SEDRIANO             C.S.VIGHIGNOLO E.A.                              06/12/26     15:00     13A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.                        V
+GIRONE G                                                                                                          DATA       ORA                                                                                                 STATO GARA
+
+
+```
+
+### Programma_Gare_04-10_Dicembre_2026.pdf – riga 708
+```
+SETTALESE                   SANGIULIANO CVS A R.L.             C.S."R.MARTINELLI" (E.A)                         05/12/26     17:45     13A    SETTALA                                        VIA CAMPO SPORTIVO
+VIGE MILANO A.S.D.          FOLGORE U.S.D.                     C.S."CARASSAI" CAMPO 2                           05/12/26     16:00     13A    MILANO                                         VIA S.ABBONDIO 4
+POL. SAN BIAGIO A.S.D.      AQUILOTTI CELERES CALCIO           C.S. COMUNALE "EDWARD BREDA"                     06/12/26     14:30     13A    CODOGNO                                        VIA DUCA D'AOSTA
+VIGHIGNOLO                  VICTORIA MMVII A.S.D.              C.S.VIGHIGNOLO E.A.                              06/12/26     11:00     13A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.
+POL. SAN BIAGIO A.S.D.      VIGHIGNOLO                         C.S. COMUNALE "EDWARD BREDA"                     08/12/26     14:30     11A    CODOGNO                                        VIA DUCA D'AOSTA                        V
+FOLGORE U.S.D.              UNION CALCIO BASSO PAVESE          CAMPO COMUNALE "ROBERTO CAFFI                    09/12/26     19:00     11A    PAVIA                                          VIA GARDONA 44                          V
+GIRONE D                                                                                                          DATA       ORA                                                                                                  STATO GARA
+```
+
+### Programma_Gare_04-10_Dicembre_2026.pdf – riga 1425
+```
+GIRONE A                                                                                                           DATA       ORA                                                                                                STATO GARA
+
+
+ALCIONE MILANO SSD A RL     ROMANO BANCO C.S. ASD               C.S.COMUNALE (E.A)                               05/12/26     18:00     11A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13
+ARSAGHESE            SQ.B   FOOTBALL CLUB SEDRIANO              C.S. COMUNALE "C.SPERONI" N.1                    05/12/26     16:30     11A    ARSAGO SEPRIO                                  VIA GABRIELE D'ANNUNZIO, 52           V
+BORGARELLO                  LEONE XIII SPORT                    C.S. COMUNALE "TINO LIBERALI"                    05/12/26     16:00     11A    BORGARELLO                                     VIA DEI MEZZANI,3
+AUSONIA 1931 S.C.A.R.L.     FIAMMA MONZA 1970 SQ.B              C.S."FORZA E CORAGGIO"                           06/12/26     11:30     11A    MILANO                                         VIA GALLURA 8
+```
+
+### Programma_Gare_04-10_Dicembre_2026.pdf – riga 1702
+```
+GIRONE 3C                                                                                          DATA       ORA                                                                                   STATO GARA
+
+
+VIGHIGNOLO                 POLISPORTIVA DI NOVA   C.S.VIGHIGNOLO E.A.                            05/12/26     14:30      1A    SETTIMO MILANESE FR.VIGHIGNOLO                VIA PACE S.N.C.            P
+
+
+
+```
+
 ## COMUNICATO UFFICIALE N° 56 CRL (2026-12-03)
 Pagina: https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56
 
