@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T08:50:07+00:00",
+  "generatedAt": "2026-12-04T19:41:30+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
     {
@@ -65,6 +65,22 @@
       "published": "2026-11-27",
       "source": "Programma gare dal 27 al 30 Novembre 2026 CRL",
       "url": "https://www.crlombardia.it/news/33876/programma-gare-dal-27-al-30-novembre-2026"
+    },
+    {
+      "competition": "Prima Categoria",
+      "girone": "A",
+      "round": "13A",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "home": false,
+      "opponent": "PARTIZAN BONOLA ASD",
+      "venue": "C.S.COMUNALE \"LA SPEZIA\"(E.A)",
+      "city": "MILANO",
+      "address": "VIA FAMAGOSTA,79",
+      "status": "",
+      "published": "2026-12-04",
+      "source": "Programma gare dal 4 al 10 Dicembre 2026 CRL",
+      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026"
     }
   ]
 }
