@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-03T07:59:35+01:00",
-  "lastChecked": "2026-12-03T07:59:35+01:00",
+  "updatedAt": "2026-12-05T07:59:28+01:00",
+  "lastChecked": "2026-12-05T07:59:28+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -43,7 +43,10 @@
     "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54",
     "https://www.crlombardia.it/news/33876/programma-gare-dal-27-al-30-novembre-2026",
     "https://www.crlombardia.it/documenti/33888/comunicato-ufficiale-n-55",
-    "https://www.crlombardia.it/news/33886/programma-gare-dal-1-al-3-dicembre-2026"
+    "https://www.crlombardia.it/news/33886/programma-gare-dal-1-al-3-dicembre-2026",
+    "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+    "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026",
+    "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57"
   ],
   "items": [
     {
@@ -432,7 +435,70 @@
       "category": "Prima Categoria girone A",
       "type": "classifica",
       "text": "Classifica dopo la 10ª giornata: Settimo Milanese 1° con 21 punti in 10 gare (6 vinte, 3 pareggiate, 1 persa), 24 gol fatti e 12 subiti; seguono Ausonia Academy e Partizan Bonola a 19, Buccinasco e Villa a 17."
+    },
+    {
+      "id": "cu56-pc-iris",
+      "doc": "Comunicato Ufficiale n. 56",
+      "date": "2026-12-03",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+      "category": "Prima Categoria girone A",
+      "type": "risultato",
+      "text": "12ª giornata (29/11/2026): Settimo Milanese – Iris 1914 3-1, vittoria in casa."
+    },
+    {
+      "id": "cu56-giudice",
+      "doc": "Comunicato Ufficiale n. 56",
+      "date": "2026-12-03",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+      "category": "Giudice Sportivo",
+      "type": "sanzione",
+      "text": "Gare di Prima Categoria del 29 novembre: il calciatore Corazza Alessio è squalificato per una gara effettiva per recidività in ammonizione (V infrazione) e salterà la prossima partita di campionato. Nessun altro provvedimento per il Settimo Milanese.",
+      "squalifiche": [
+        {
+          "nome": "Corazza Alessio",
+          "giornate": 1,
+          "competizione": "campionato"
+        }
+      ]
+    },
+    {
+      "id": "cu56-pc-classifica",
+      "doc": "Comunicato Ufficiale n. 56",
+      "date": "2026-12-03",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
+      "category": "Prima Categoria girone A",
+      "type": "classifica",
+      "text": "Classifica dopo la 12ª giornata: Settimo Milanese 2° con 24 punti in 12 gare (7 vinte, 3 pareggiate, 2 perse), 28 gol fatti e 15 subiti; in testa Ausonia Academy con 25, seguono Villa a 23 e Partizan Bonola a 22."
+    },
+    {
+      "id": "pg0410-pc-partizan",
+      "doc": "Programma gare 04/12–10/12/2026",
+      "date": "2026-12-04",
+      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026",
+      "category": "Prima Categoria girone A",
+      "type": "calendario",
+      "text": "13ª giornata: Partizan Bonola – Settimo Milanese (in trasferta), domenica 06/12/2026 alle 17:00 al C.S. Comunale \"La Spezia\" (erba artificiale), via Famagosta 79, Milano."
     }
   ],
-  "avversari": []
+  "avversari": [
+    {
+      "squadra": "PARTIZAN BONOLA ASD",
+      "partita": "Prima Categoria – 13ª giornata, 06/12/2026 ore 17:00, in trasferta",
+      "data": "2026-12-06",
+      "competizione": "campionato",
+      "aggiornato": "2026-12-05T07:59:28+01:00",
+      "squalificati": [
+        {
+          "nome": "LIMITONE DAVIDE DONATO",
+          "ruolo": "calciatore",
+          "sanzione": "1 gara effettiva",
+          "competizione": "campionato",
+          "doc": "Comunicato Ufficiale n. 56",
+          "date": "2026-12-03",
+          "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
+        }
+      ],
+      "diffidati": []
+    }
+  ]
 }
