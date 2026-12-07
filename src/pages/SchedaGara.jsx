@@ -13,6 +13,7 @@ import { useAutosave, AutosaveBadge } from '../lib/autosave';
 import { callupFor } from '../lib/callup';
 import { GOAL_CAUSES, CAUSE_GROUPS, causeLabel } from '../lib/goalCauses';
 import { STAFF_ROLES, staffOptions, roleFromText } from '../lib/staffDiscipline';
+import MatchReportShare from '../components/MatchReportShare';
 
 /** JSON con le chiavi in ordine: Firestore non garantisce l'ordine dei campi. */
 const stableKey = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter((key) => x[key] !== undefined).map((key) => [key, x[key]])) : x));
@@ -55,6 +56,7 @@ export default function SchedaGara() {
   const [concededOpen, setConcededOpen] = useState(false);
   const [postNote, setPostNote] = useState('');
   const [referto, setReferto] = useState(null);
+  const [exporting, setExporting] = useState(false);
   const announceStats = useRef(false);
   const [reading, setReading] = useState(false);
 
@@ -220,6 +222,7 @@ export default function SchedaGara() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           {closed && <Badge tone="green">Chiusa</Badge>}
           {canWrite && <AutosaveBadge status={autosave} />}
+          <Button size="sm" variant="secondary" onClick={() => setExporting(true)}>📄 PDF</Button>
         </div>
       </div>
 
@@ -370,6 +373,15 @@ export default function SchedaGara() {
         <ConcededSheet events={events}
           onSave={(rows) => { rows.forEach((r) => patchEvent(r.id, { minute: r.minute === '' ? null : Number(r.minute), cause: r.cause || null })); setConcededOpen(false); toast('Gol subiti aggiornati'); }}
           onClose={() => setConcededOpen(false)} />
+      )}
+
+      {exporting && (
+        <MatchReportShare club={club} onClose={() => setExporting(false)}
+          data={{
+            match, lineup, starters, bench, events, duration, totals, byId, mvp: saved?.mvp || null, note: postNote,
+            // La panchina vera (formazione o convocazione): altrimenti «non entrati» sarebbe tutta la rosa.
+            benchKnown: !!(lineup?.bench?.length || callupFor(callups, id, { drafts: true })?.players?.length)
+          }} />
       )}
 
       {closing && (

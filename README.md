@@ -86,6 +86,14 @@ Due regole non negoziabili: i dati sanitari sono visibili solo a chi è autorizz
 5. **Giorno gara.** Formazione sul campo verticale → messaggio con i titolari per chi compila la distinta → scheda gara con gol, cartellini e cambi in tempo reale → «Chiudi gara» → statistiche aggiornate. I minuti si calcolano da soli: i titolari giocano fino al cambio, all'espulsione (anche per doppia ammonizione) o al fischio finale; chi entra conta dal minuto del cambio.
 6. **Statistiche alla squadra.** Statistiche → Giocatori → «📤 Manda alla squadra» (amministratore, allenatore, dirigente accompagnatore): la tabella nell'ordine scelto, con le colonne da tenere (presenze, minuti, gol, cartellini, allenamenti), diventa un'immagine col logo e i totali, da condividere su WhatsApp o scaricare, oppure un testo da incollare. Solo i numeri della tabella: nessun dato sanitario né contatto.
 7. **La stagione del giocatore nel dettaglio.** Nel profilo del giocatore («Il mio profilo», `/io`) la sezione «La tua stagione nel dettaglio» ha due viste (`/io?vista=allenamenti`, `/io?vista=partite`). **Allenamenti**: percentuale di presenza con la media dei compagni, ultime 10 sedute, striscia in corso e migliore, sedute per motivo (presente, giustificato, infortunato, assente), percentuale senza le sedute saltate per infortunio, mese per mese e tutte le sedute del mese con il motivo delle assenze. **Partite**: ogni gara di stagione con risultato, casa/trasferta, competizione, ruolo (titolare fino al minuto dell'uscita, entrato al minuto, in panchina, non convocato, scheda ancora aperta), minuti con la barra del tempo in campo, gol, assist e cartellini; campionato e coppa separati dalle amichevoli, come nelle statistiche. La home del giocatore mostra le ultime sedute e porta alle due viste. I numeri si calcolano con le stesse regole del ricalcolo (`src/lib/playerLog.js`) e tornano con i totali della scheda; si vedono solo i propri dati.
+8. **Scheda gara in PDF.** Scheda gara → «📄 PDF»: un PDF A4 da condividere dal telefono (WhatsApp, mail) o scaricare. Contiene:
+   - intestazione con il logo, risultato ed esito, data, competizione e giornata, campo, migliore in campo;
+   - numeri della gara (gol fatti e subiti, ammonizioni, espulsioni comprese le doppie ammonizioni, cambi, durata);
+   - formazione nell'ordine del modulo, con numero, ruolo, minuti, gol, assist, cartellini, uscite ed entrate;
+   - subentrati e panchina non entrata;
+   - cronologia con il punteggio dopo ogni gol.
+
+   Le cause dei gol si possono togliere; la nota post-gara entra solo se si spunta. Il file si scrive senza librerie (`src/lib/pdf.js`, font standard Helvetica con le larghezze in `src/lib/pdfFonts.js`). Pochi KB, testo selezionabile; una gara normale sta in una pagina.
 
 ---
 
