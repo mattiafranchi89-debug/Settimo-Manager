@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:59:28+01:00",
-  "lastChecked": "2026-12-05T07:59:28+01:00",
+  "updatedAt": "2026-12-07T08:01:00+01:00",
+  "lastChecked": "2026-12-07T08:01:00+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -480,25 +480,5 @@
       "text": "13ª giornata: Partizan Bonola – Settimo Milanese (in trasferta), domenica 06/12/2026 alle 17:00 al C.S. Comunale \"La Spezia\" (erba artificiale), via Famagosta 79, Milano."
     }
   ],
-  "avversari": [
-    {
-      "squadra": "PARTIZAN BONOLA ASD",
-      "partita": "Prima Categoria – 13ª giornata, 06/12/2026 ore 17:00, in trasferta",
-      "data": "2026-12-06",
-      "competizione": "campionato",
-      "aggiornato": "2026-12-05T07:59:28+01:00",
-      "squalificati": [
-        {
-          "nome": "LIMITONE DAVIDE DONATO",
-          "ruolo": "calciatore",
-          "sanzione": "1 gara effettiva",
-          "competizione": "campionato",
-          "doc": "Comunicato Ufficiale n. 56",
-          "date": "2026-12-03",
-          "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
-        }
-      ],
-      "diffidati": []
-    }
-  ]
+  "avversari": []
 }
