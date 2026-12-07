@@ -96,8 +96,10 @@ export function pendingSuspension({ hist }, per, played) {
 /**
  * Squalifica a giornate (dal comunicato): attiva finché, dopo la data del
  * comunicato, non si sono chiuse `games` gare di quella competizione.
+ * `served`: già scontata in una stagione chiusa (la tiene il cambio stagione).
  */
 export function activeSuspension(s, stats = {}) {
+  if (s?.served) return false;
   const played = (stats.compDates?.[s.comp] || []).filter((d) => d > (s.fromDate || '')).length;
   return played < (Number(s.games) || 1);
 }

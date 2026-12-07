@@ -87,10 +87,18 @@ export function parseDate(value, time = '') {
   return dt;
 }
 
-const money = (v) => {
-  const n = Number(String(v).replace(/[€\s]/g, '').replace(',', '.'));
+/**
+ * Importo in centesimi: «150», «150,50», «150.5», «€ 1.500», «1.500,50».
+ * Il punto seguito da gruppi di tre cifre separa le migliaia, come si scrive
+ * in Italia: prima «1.500» diventava 1,50 €. Null se non è un importo.
+ */
+export const parseMoney = (v) => {
+  let s = String(v).replace(/[€\s]/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s.replace(',', '.'));
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
 };
+const money = parseMoney;
 
 /* ------------------------------- schemas -------------------------------- */
 

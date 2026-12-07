@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 
 /**
@@ -6,6 +6,19 @@ import { db } from './firebase';
  * not in the player record, because the whole squad can read the roster.
  */
 export const docRef = (playerId) => doc(db, 'players', playerId, 'riservato', 'documento');
+
+/**
+ * Elimina il giocatore insieme al suo numero di documento. Firestore non
+ * cancella le sotto-raccolte con il documento: il numero restava nel database
+ * senza che nessuno potesse più vederlo o toglierlo. Le due cancellazioni
+ * vanno insieme, o nessuna delle due.
+ */
+export async function deletePlayer(playerId) {
+  const batch = writeBatch(db);
+  batch.delete(docRef(playerId));
+  batch.delete(doc(db, 'players', playerId));
+  await batch.commit();
+}
 
 export async function readDocumentNumber(playerId) {
   try {

@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { docRef as reservedRef } from './players';
 
 /** Deletes documents in chunks — Firestore batches cap at 500 operations. */
 async function deleteRefs(refs, updates = []) {
@@ -93,7 +94,9 @@ export async function deleteImportBatch(batchId, collectionName, opts = {}) {
     await deleteDoc(doc(db, 'imports', batchId));
     return total;
   }
-  const n = await deleteRefs(refs);
+  // Con un giocatore se ne va anche il suo numero di documento (sotto-raccolta a parte).
+  const reserved = collectionName === 'players' ? refs.map((r) => ['delete', reservedRef(r.id)]) : [];
+  const n = await deleteRefs(refs, reserved);
   await deleteDoc(doc(db, 'imports', batchId));
   return n;
 }
