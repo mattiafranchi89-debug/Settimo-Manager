@@ -79,8 +79,8 @@ Due regole non negoziabili: i dati sanitari sono visibili solo a chi è autorizz
 
 ## 4. Percorsi principali
 
-1. **Convocazione (il flusso centrale).** Partita → logistica precompilata dalla gara → selezione per reparto con la disponibilità accanto a ogni nome → controlli sulla lista → messaggio WhatsApp → pubblicazione → conferme.
-2. **Disponibilità senza account.** Lo staff genera un link personale, lo manda su WhatsApp, il giocatore risponde in due tap. Le risposte rientrano nella dashboard con «Importa risposte dai link».
+1. **Convocazione (il flusso centrale).** Partita → logistica precompilata dalla gara → selezione per reparto con la disponibilità accanto a ogni nome → controlli sulla lista (infortunati, squalificati, diffidati, reparti scoperti) → messaggio WhatsApp → pubblicazione. Gli avvisi bloccanti si superano solo con la motivazione dell'allenatore, che resta nel registro; chi invia poi la stessa lista (il dirigente) non viene bloccato dagli avvisi già motivati.
+2. **Disponibilità della rosa.** Infortuni, squalifiche (dalle schede chiuse e dai comunicati CRL) e assenze della settimana compaiono accanto a ogni nome in convocazione e nella scheda Disponibilità di Andamento (vedi la sezione dedicata più sotto).
 3. **Allenamento.** Crea la seduta → «Segna tutti presenti» → correggi le eccezioni. Tre tap per una seduta.
 4. **Carico interno (sRPE).** Il mister salva le presenze → il preparatore atletico apre la seduta (Allenamenti, chip «RPE», o Statistiche → Carico) → durata della seduta e RPE 0–10 di ogni presente, minuti propri per chi è entrato tardi o uscito prima → TL = RPE × minuti. Si può salvare a metà: chi non ha risposto resta «voto mancante», e la Home del preparatore lo ricorda. Con «Importa elenco» i voti entrano in blocco: un elenco incollato (da Excel, Fogli, WhatsApp: nome, RPE, minuti, nota) o un file .xlsx/.csv, compreso il foglio del preparatore (si prendono le righe del giorno della seduta); i nomi si abbinano ai presenti (anche solo cognome o «Cognome N.»), gli omonimi e i nomi sconosciuti si scelgono a mano, gli assenti per il mister non entrano. Le righe riempiono il modulo: si controlla e si salva. Uno storico intero (il foglio del preparatore con più giorni, data in «Data» o «Giorno») si carica da Carico → «⬆ Importa»: ogni giorno va sulla seduta di quel giorno, solo dove il mister ha registrato le presenze, e nelle sedute già compilate si aggiornano solo i giocatori del file. In Carico c'è anche il «TL settimanale medio» del vecchio foglio (media per giocatore). Il tipo di file si riconosce dal contenuto (anche un Excel scaricato senza estensione); vanno bene anche le risposte di un modulo («Cognome Nome», «Valore RPE», «Giorno allenamento»: se un giocatore risponde due volte vale l'ultima). In Carico: settimana per seduta e per giocatore, andamento della «settimana tipo» e il file Excel con registro (stesse colonne del foglio del preparatore), sedute, giocatori e andamento. Dati in `trainingLoad/{eventId}`: li scrivono solo preparatore e amministratore, e solo su sedute con le presenze registrate; li legge anche l'allenatore.
 5. **Giorno gara.** Formazione sul campo verticale → messaggio con i titolari per chi compila la distinta → scheda gara con gol, cartellini e cambi in tempo reale → «Chiudi gara» → statistiche aggiornate. I minuti si calcolano da soli: i titolari giocano fino al cambio, all'espulsione (anche per doppia ammonizione) o al fischio finale; chi entra conta dal minuto del cambio.
@@ -99,26 +99,24 @@ Due regole non negoziabili: i dati sanitari sono visibili solo a chi è autorizz
 
 ## 5. Perimetro MVP
 
-Incluso e funzionante: autenticazione e ruoli, rosa precaricata, disponibilità (staff + link pubblici), allenamenti e presenze, convocazioni con controlli e versioning, messaggio WhatsApp, formazione con numeri di maglia e messaggio per la distinta, scheda gara con eventi e minutaggio, statistiche stagionali ricalcolabili, calendario, documenti, quote e multe, impostazioni con upload logo, dark mode, log delle azioni sensibili.
+Incluso e funzionante: autenticazione e ruoli, rosa precaricata, disponibilità della rosa, allenamenti e presenze, carico interno (sRPE), convocazioni con controlli e versioning, messaggio WhatsApp, formazione con numeri di maglia e messaggio per la distinta, scheda gara con eventi e minutaggio (anche in PDF), statistiche stagionali ricalcolabili, calendario, documenti, quote e multe, notifiche push (worker Cloudflare), impostazioni con upload logo, dark mode, log delle azioni sensibili.
 
 Fuori perimetro, consapevolmente:
 
 | Fuori | Perché | Come arrivarci |
 |---|---|---|
 | Invio automatico su WhatsApp | serve WhatsApp Business API e numero verificato | l'app genera il testo e apre la chat: l'invio è tuo |
-| PDF nativi | `window.print()` copre convocazione e report | `jspdf` + `html2canvas`, oppure una Cloud Function con Puppeteer |
-| Notifiche push | richiede FCM e service worker | FCM + `messaging.getToken()` |
-| Riconciliazione risposte lato server | richiede il piano Blaze | già scritta in `functions/index.js`, si attiva quando vuoi (vedi §8) |
+| Conferme dei convocati via link senza account | rimosse: i giocatori usano il proprio account | da riprogettare (token, regole Firestore, scadenza) se servisse di nuovo |
 
 ---
 
-## 6. Sicurezza dei link di conferma
+## 6. Sicurezza
 
-- Token da 24 byte casuali (`crypto.getRandomValues`) usato come id documento: non enumerabile, nessun id giocatore esposto.
-- Un token vale per **un** giocatore e **un** evento, scade dopo 10 giorni, è revocabile.
-- Le regole Firestore consentono al pubblico `get` sul singolo documento (mai `list`) e l'aggiornamento dei soli campi `response`, `note`, `respondedAt`, `responseSource`, solo se non revocato e non scaduto.
-- La pagina pubblica mostra nome, evento e orario: nessun contatto, nessun dato sanitario.
-- In produzione conviene aggiungere App Check e un rate limit sul dominio Hosting.
+- Ruoli in `users/{uid}.role`, scritti solo dall'amministratore; un account con `active: false` perde ogni accesso, anche i permessi del dirigente accompagnatore (documenti d'identità, documenti, eliminazione delle gare).
+- Il registro delle azioni (`auditLogs`) è in sola aggiunta e ognuno scrive solo a proprio nome.
+- Il voto del migliore in campo è uno per gara e per persona (documento «gara_utente»).
+- Le schede `players` sono leggibili da ogni account attivo, giocatori compresi: i campi sanitari (`injury`, `medicalNotes`, `medicalCertExpiry`) l'app li mostra solo allo staff, ma le regole non li isolano. Per isolarli vanno spostati in `players/{id}/medical/*`.
+- Dopo ogni modifica di `firestore.rules` o `storage.rules` le regole vanno pubblicate (console Firebase o `npm run deploy:rules`): il deploy del sito non le aggiorna.
 
 ---
 
@@ -154,19 +152,7 @@ Solo le regole: `npm run deploy:rules`.
 
 Le regole non partono con Cloudflare: dopo una modifica a `firestore.rules` o `storage.rules` vanno pubblicate a mano (`npm run deploy:rules`, oppure copiate nella console Firebase, sezioni Firestore → Regole e Storage → Regole).
 
-### Cloud Functions (facoltative)
-
-`functions/index.js` contiene due automazioni: la risposta a un link di conferma finisce subito in `availability` senza l'azione manuale «Importa risposte dai link», e ogni notte i link scaduti vengono revocati. Servono il piano Blaze e Node 20.
-
-```bash
-cd functions && npm install && cd ..
-# in firebase.json aggiungi:  "functions": { "source": "functions" }
-firebase deploy --only functions
-```
-
-Senza Functions l'app funziona uguale: cambia solo chi fa la sincronizzazione — tu con un tap, oppure il server da solo.
-
-Dopo il primo deploy, prova il percorso completo su telefono: link di conferma, convocazione, messaggio WhatsApp. È lì che l'app vive.
+Dopo il primo deploy, prova il percorso completo su telefono: convocazione, messaggio WhatsApp, scheda gara. È lì che l'app vive.
 
 ---
 

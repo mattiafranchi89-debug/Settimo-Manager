@@ -3,7 +3,7 @@ import { writeBatch, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, addDocument, setDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
+import { useCollection, useClub, addDocument, setDocument, updateDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
 import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, sortPlayers, toInputValue, toDate, seasonStart } from '../lib/format';
@@ -149,7 +149,25 @@ export default function Allenamenti() {
         </div>
       )}
 
-      {removing && (
+      {removing && (autoFuture(removing) ? (
+        // Una seduta futura del calendario automatico, eliminata, verrebbe
+        // ricreata il giorno dopo (si rigenera dopo l'ultima in calendario):
+        // si annulla, così resta il segno e non torna.
+        <ConfirmDialog
+          title="Annullare la seduta?"
+          destructive
+          confirmLabel="Annulla seduta"
+          message={`Allenamento del ${fmtShort(removing.date)}, creato dal calendario automatico: se lo elimino viene ricreato. Lo segno come annullato: resta in calendario barrato e i giocatori ricevono l'avviso. Si può ripristinare dalla seduta.`}
+          onConfirm={async () => {
+            try {
+              await updateDocument('events', removing.id, { cancelled: true, date: removing.date, updatedAt: serverTimestamp() });
+              await audit(user, 'training.cancel', removing.id, {});
+              toast('Seduta annullata');
+            } catch (e) { toast(errorText(e), 'error'); }
+          }}
+          onClose={() => setRemoving(null)}
+        />
+      ) : (
         <ConfirmDialog
           title="Eliminare la seduta?"
           destructive
@@ -164,7 +182,7 @@ export default function Allenamenti() {
           }}
           onClose={() => setRemoving(null)}
         />
-      )}
+      ))}
 
       {generating && (
         <GeneraSedute club={club} sessions={sessions} matches={matches} user={user} onClose={() => setGenerating(false)} />
@@ -235,6 +253,9 @@ function SessionForm({ club, onSave, onClose }) {
     </Sheet>
   );
 }
+
+/** Seduta futura creata dal calendario automatico (non ancora annullata). */
+export const autoFuture = (s, now = new Date()) => !!s?.auto && !s.cancelled && toDate(s.date) > now;
 
 export function Attendance({ session, players: squad, user, onClose }) {
   const toast = useToast();

@@ -33,16 +33,24 @@ export default function SchedaGara() {
   const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id)], [id]));
   const { data: votes } = useCollection('votes', useMemo(() => [where('eventId', '==', id)], [id]), canWrite);
 
+  // Un voto per persona: se ci sono più documenti dello stesso votante (scritti
+  // prima che le regole lo impedissero) conta l'ultimo.
+  const ballots = useMemo(() => {
+    const last = new Map();
+    const at = (v) => (v.at?.toMillis ? v.at.toMillis() : 0);
+    votes.forEach((v) => { const k = v.voterUid || v.id; if (!last.has(k) || at(v) >= at(last.get(k))) last.set(k, v); });
+    return [...last.values()];
+  }, [votes]);
   const tally = useMemo(() => {
     const t = {};
-    votes.forEach((v) => { t[v.playerId] = (t[v.playerId] || 0) + 1; });
+    ballots.forEach((v) => { t[v.playerId] = (t[v.playerId] || 0) + 1; });
     return Object.entries(t).sort((a, b) => b[1] - a[1]);
-  }, [votes]);
+  }, [ballots]);
 
   const publishMvp = async () => {
     if (!tally.length) return;
     const [playerId, n] = tally[0];
-    await updateDocument('matchStats', id, { mvp: { playerId, votes: n, voters: votes.length, publishedAt: serverTimestamp() } });
+    await updateDocument('matchStats', id, { mvp: { playerId, votes: n, voters: ballots.length, publishedAt: serverTimestamp() } });
     await audit(user, 'mvp.publish', id, { playerId, votes: n });
     toast('Migliore in campo pubblicato');
   };
@@ -294,7 +302,7 @@ export default function SchedaGara() {
       </Card>
 
       {canWrite && club.mvpEnabled !== false && closed && (
-        <Card title="Voto del migliore in campo" action={<Badge tone="grey">{votes.length} voti</Badge>}>
+        <Card title="Voto del migliore in campo" action={<Badge tone="grey">{ballots.length} voti</Badge>}>
           {tally.length === 0 ? <p><small>Nessun voto ancora. I giocatori votano dalla loro pagina nei tre giorni dopo la gara.</small></p> : (
             <>
               <div className="plist">

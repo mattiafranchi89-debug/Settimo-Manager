@@ -36,6 +36,9 @@ service cloud.firestore {
     function isTreasurer() { return active() && role() in ['admin','team_manager']; }
     // Carico interno (sRPE): lo compila il preparatore atletico.
     function isLoadWriter() { return active() && role() in ['admin','athletic_trainer']; }
+    // Il dirigente accompagnatore, solo con l'account attivo: un account
+    // disattivato non deve più vedere documenti d'identità né eliminare gare.
+    function isTeamManager() { return active() && role() == 'team_manager'; }
 
     // uid of the player record linked to the signed-in user, if any
     function myPlayerId() { return signedIn() ? profile().playerId : null; }
@@ -98,7 +101,7 @@ service cloud.firestore {
 
       // Identity document number: never readable by team-mates.
       match /riservato/{docId} {
-        allow read, write: if isAdmin() || isHead() || role() == 'team_manager';
+        allow read, write: if isAdmin() || isHead() || isTeamManager();
       }
     }
 
@@ -106,7 +109,7 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if active();
       allow create, update: if isStaff();
-      allow delete: if isAdmin() || isHead() || role() == 'team_manager';
+      allow delete: if isAdmin() || isHead() || isTeamManager();
     }
 
     // ---------- training attendance ----------
@@ -178,7 +181,7 @@ service cloud.firestore {
     // ---------- documents ----------
     match /documents/{docId} {
       allow read: if isStaff() || isSelfPlayer(resource.data.playerId);
-      allow write: if isAdmin() || role() == 'team_manager';
+      allow write: if isAdmin() || isTeamManager();
     }
 
     // ---------- fees, payments, fines ----------
@@ -206,11 +209,14 @@ service cloud.firestore {
 
     // ---------- voto del migliore in campo ----------
     // Ognuno scrive solo il proprio voto e non può votarsi; il conteggio lo
-    // pubblica lo staff, così il voto resta segreto.
+    // pubblica lo staff, così il voto resta segreto. Un voto per gara e per
+    // persona: il documento si chiama «gara_utente», altrimenti si potevano
+    // aggiungere voti a piacere con documenti diversi.
     match /votes/{docId} {
       allow read: if isStaff() || (signedIn() && resource.data.voterUid == request.auth.uid);
       allow create, update: if active()
                             && request.resource.data.voterUid == request.auth.uid
+                            && docId == request.resource.data.eventId + '_' + request.auth.uid
                             && request.resource.data.playerId != myPlayerId();
       allow delete: if isStaff();
     }
@@ -225,9 +231,11 @@ service cloud.firestore {
 
     // ---------- audit log ----------
     // Append-only. Never editable, never deletable from the client.
+    // Ognuno scrive solo a proprio nome: senza il controllo un utente poteva
+    // registrare azioni attribuite ad altri (es. all'amministratore).
     match /auditLogs/{logId} {
       allow read: if isAdmin() || isHead();
-      allow create: if active();
+      allow create: if active() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if false;
     }
 

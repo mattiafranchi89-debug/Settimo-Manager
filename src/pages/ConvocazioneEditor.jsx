@@ -12,7 +12,7 @@ import {
 import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting
 } from '../lib/format';
-import { validateCallup, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
@@ -147,6 +147,11 @@ export default function ConvocazioneEditor() {
     [selectedPlayers, club.maxCallup, event?.competition, insights]
   );
   const blocking = warnings.filter((w) => w.level === 'error');
+  // Avvisi già motivati dall'allenatore su questa convocazione: chi la manda poi
+  // (il dirigente) non resta bloccato dagli stessi avvisi. Uno nuovo o diverso
+  // (altro giocatore, altro problema) torna a bloccare.
+  const stillOpen = openBlocking(blocking, existing);
+  const acknowledged = new Set(blocking.filter((w) => !stillOpen.includes(w)).map((w) => w.msg));
   const stats = summarise(selectedPlayers);
 
   const match = useMemo(() => ({
@@ -204,7 +209,7 @@ export default function ConvocazioneEditor() {
       ...(status === 'condivisa' ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
       // Passaggio di mano: il mister la prepara, il dirigente la manda al gruppo.
       ...(status === 'da_revisionare' ? { readyAt: serverTimestamp(), readyBy: user.uid, readyByName: user.name } : {}),
-      ...(overrideReason ? { overrideReason } : {})
+      ...(overrideReason ? { overrideReason, overrideWarnings: blocking.map((w) => w.msg) } : {})
     };
 
     const ref = existing ? doc(db, 'callups', existing.id) : doc(collection(db, 'callups'));
@@ -268,20 +273,21 @@ export default function ConvocazioneEditor() {
   /** Un solo gesto: condividere è anche pubblicare, avvisi compresi. */
   /** Ogni invio passa dagli stessi controlli, qualunque sia la destinazione. */
   const withChecks = (action) => () => {
-    if (blocking.length && canOverride) {
+    if (stillOpen.length && canOverride) {
       setConfirmDialog({
         title: 'Procedere con avvisi aperti?',
-        message: `Ci sono ${blocking.length} avvisi bloccanti. Puoi procedere solo motivando la scelta: la motivazione resta nel log e la responsabilità della lista è dell'allenatore.`,
+        message: `Ci sono ${stillOpen.length} avvisi bloccanti. Puoi procedere solo motivando la scelta: la motivazione resta nel log e la responsabilità della lista è dell'allenatore.`,
         requireReason: true,
         onConfirm: (r) => action(r)
       });
       return;
     }
-    if (blocking.length && !canOverride) {
+    if (stillOpen.length && !canOverride) {
       toast("Ci sono avvisi bloccanti: serve l'allenatore per procedere", 'error');
       return;
     }
-    action();
+    // Avvisi già motivati: la motivazione dell'allenatore resta e si riporta.
+    action(blocking.length ? existing?.overrideReason : undefined);
   };
 
   const shareAndPublish = withChecks(shareToGroup);
@@ -521,8 +527,9 @@ export default function ConvocazioneEditor() {
 
           {blocking.length > 0 && (
             <Card title="Avvisi bloccanti">
-              {blocking.map((w, i) => <Alert key={i} level="error">{w.msg}</Alert>)}
-              {!canOverride && <p><small>Solo l'allenatore può procedere motivando la scelta.</small></p>}
+              {blocking.map((w, i) => <Alert key={i} level={acknowledged.has(w.msg) ? 'warn' : 'error'}>{w.msg}{acknowledged.has(w.msg) ? ' (già motivato dall\'allenatore)' : ''}</Alert>)}
+              {stillOpen.length === 0 && existing?.overrideReason && <p><small>Motivazione dell'allenatore: «{existing.overrideReason}». Si può inviare.</small></p>}
+              {stillOpen.length > 0 && !canOverride && <p><small>Solo l'allenatore può procedere motivando la scelta.</small></p>}
             </Card>
           )}
         </>

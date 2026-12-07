@@ -29,10 +29,13 @@ const LOAD_WRITERS = ['admin', 'athletic_trainer'];
  * corrupt the season statistics.
  * Lo storico delle versioni di una convocazione è in sola aggiunta: resta,
  * senza la convocazione. Chi non può eliminare una convocazione la annulla.
- * Se la gara aveva una scheda chiusa, le statistiche si ricalcolano senza.
+ * Se la gara aveva una scheda chiusa, o la seduta le presenze, le statistiche
+ * si ricalcolano senza.
  */
 export async function deleteEventCascade(eventId, { role, season } = {}) {
   const refs = [...(await idsWhere('attendance', 'eventId', eventId))];
+  // Presenze tolte: cambiano allenamenti fatti e sedute totali dei giocatori.
+  const hadAttendance = refs.length > 0;
   const updates = [];
 
   const callups = await getDocs(query(collection(db, 'callups'), where('eventId', '==', eventId)));
@@ -58,7 +61,7 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
   const n = await deleteRefs(refs, updates);
 
   let statsRefreshed = false;
-  if (closedSheet) {
+  if (closedSheet || hadAttendance) {
     try {
       const { refreshStats } = await import('./stats');
       const players = (await getDocs(query(collection(db, 'players'), where('active', '==', true)))).docs.map((d) => ({ id: d.id, ...d.data() }));

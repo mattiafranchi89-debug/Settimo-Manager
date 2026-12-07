@@ -7,6 +7,11 @@ import { fmtShort, capitalize, toDate } from '../lib/format';
 import { errorText } from '../pages/Rosa';
 import { rowsFromFile, entriesFromRows, planHistory } from '../lib/srpeImport';
 
+// Sedute per salvataggio. Ogni seduta fa controllare a Firestore l'allenamento
+// corrispondente (le presenze del mister) e un salvataggio unico ne ammette al
+// massimo 20: con una stagione intera (19 sedute o più) veniva rifiutato tutto.
+export const STORICO_CHUNK = 15;
+
 const WHY = {
   noattendance: 'presenze non ancora registrate dal mister: si importa dopo',
   nosession: 'nessun allenamento in calendario quel giorno',
@@ -47,14 +52,19 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
 
   const save = async () => {
     setBusy(true);
+    let saved = 0;
     try {
-      const batch = writeBatch(db);
-      ready.forEach((p) => batch.set(doc(db, 'trainingLoad', p.session.id), {
-        eventId: p.session.id, date: toDate(p.session.date), seasonId: club.season || '',
-        minutes: p.doc.minutes, players: p.doc.players,
-        updatedBy: user.uid, updatedByName: user.name || '', updatedAt: serverTimestamp()
-      }));
-      await batch.commit();
+      for (let i = 0; i < ready.length; i += STORICO_CHUNK) {
+        const part = ready.slice(i, i + STORICO_CHUNK);
+        const batch = writeBatch(db);
+        part.forEach((p) => batch.set(doc(db, 'trainingLoad', p.session.id), {
+          eventId: p.session.id, date: toDate(p.session.date), seasonId: club.season || '',
+          minutes: p.doc.minutes, players: p.doc.players,
+          updatedBy: user.uid, updatedByName: user.name || '', updatedAt: serverTimestamp()
+        }));
+        await batch.commit();
+        saved += part.length;
+      }
       const votes = ready.reduce((a, p) => a + p.ok, 0);
       toast(`Storico importato: ${ready.length} ${ready.length === 1 ? 'seduta' : 'sedute'}, ${votes} voti`);
       audit(user, 'load.import', 'trainingLoad', { file, sedute: ready.length, voti: votes }).catch(() => {});
@@ -62,7 +72,8 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
       onClose();
       return;
     } catch (e) {
-      toast(errorText(e), 'error');
+      // A metà: le sedute già salvate restano; riprovando si riscrivono uguali, senza doppioni.
+      toast(saved ? `Salvate ${saved} sedute su ${ready.length}, poi errore: ${errorText(e)}. Riprova l'importazione.` : errorText(e), 'error');
     }
     setBusy(false);
   };
