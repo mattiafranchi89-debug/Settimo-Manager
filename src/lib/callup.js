@@ -59,6 +59,16 @@ export function validateCallup({ selected, maxCallup, competition = '', insights
   return w;
 }
 
+/**
+ * Avvisi bloccanti ancora da motivare: quelli che l'allenatore ha già motivato
+ * su questa convocazione (`overrideWarnings` con `overrideReason`) non bloccano
+ * più chi la invia. Uno nuovo o diverso (altro giocatore, altro problema) sì.
+ */
+export function openBlocking(blocking = [], existing = null) {
+  const ok = new Set(existing?.overrideReason ? existing.overrideWarnings || [] : []);
+  return blocking.filter((w) => !ok.has(w.msg));
+}
+
 export function summarise(selected) {
   const g = byGroup(selected);
   return {

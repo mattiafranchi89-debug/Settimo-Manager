@@ -34,6 +34,10 @@ export function describeWrite(op, path, id, data = {}) {
       if (d.scoreHome != null && d.scoreAway != null && !d.opponent) {
         return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/partite', audience: 'all' };
       }
+      // Annullata o ripristinata: si dice, invece di un generico «aggiornato».
+      if (op === 'update' && typeof d.cancelled === 'boolean' && !d.opponent) {
+        return { tag: `training-${id}`, title: d.cancelled ? 'Allenamento annullato' : 'Allenamento ripristinato', body: when(d.date) || 'Controlla il calendario', url: '/calendario', audience: 'training' };
+      }
       if (training || (op === 'update' && !d.opponent)) {
         // «training»: tutti, preparatore atletico compreso (gli altri avvisi non gli arrivano).
         return { tag: `training-${op}`, title: op === 'add' ? 'Nuovo allenamento' : 'Allenamento aggiornato', body: [when(d.date), d.venue].filter(Boolean).join(' · ') || 'Controlla il calendario', url: '/calendario', audience: 'training',

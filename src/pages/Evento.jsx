@@ -194,7 +194,7 @@ function Training({ ev }) {
           <div className="btnrow" style={{ marginTop: 10 }}>
             {!ev.cancelled && <Button size="sm" variant="secondary" onClick={() => setMoving((v) => !v)}>Sposta</Button>}
             <Button size="sm" variant={ev.cancelled ? 'secondary' : 'ghost'}
-              onClick={() => update({ cancelled: !ev.cancelled }, ev.cancelled ? 'Seduta ripristinata' : 'Seduta annullata')}>
+              onClick={() => update({ cancelled: !ev.cancelled, date: ev.date }, ev.cancelled ? 'Seduta ripristinata' : 'Seduta annullata')}>
               {ev.cancelled ? 'Ripristina' : 'Annulla seduta'}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => navigate('/allenamenti')}>Avvisa il gruppo</Button>

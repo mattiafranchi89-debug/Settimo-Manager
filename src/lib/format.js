@@ -67,11 +67,16 @@ export const fmtShort = (v) => (toDate(v) ? dt({ weekday: 'short', day: '2-digit
 
 export const capitalize = (s = '') => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function age(birthDate) {
+/**
+ * Anni compiuti alla data `ref`: si conta sul calendario, non con anni medi da
+ * 365,25 giorni (che il giorno del compleanno davano un anno in meno).
+ */
+export function age(birthDate, ref = new Date()) {
   const d = toDate(birthDate);
-  if (!d) return '—';
-  const diff = Date.now() - d.getTime();
-  return Math.floor(diff / 31557600000);
+  if (!d || Number.isNaN(d.getTime())) return '—';
+  let a = ref.getFullYear() - d.getFullYear();
+  if (ref.getMonth() < d.getMonth() || (ref.getMonth() === d.getMonth() && ref.getDate() < d.getDate())) a--;
+  return a;
 }
 
 export function surnameFirst(fullName = '') {
