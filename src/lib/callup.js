@@ -144,6 +144,25 @@ function byShirtNumber(rows) {
  * L'ordine è quello del portale LND, che chiede i tesserati per numero di
  * maglia crescente: si compila leggendo dall'alto in basso, senza cercare.
  */
+/**
+ * I numeri dei soli giocatori in formazione (titolari e panchina). Chi esce
+ * dalla convocazione tiene il suo numero nel documento salvato: senza questo
+ * filtro risultava un doppione invisibile e il referto poteva abbinare quel
+ * numero a lui invece che a chi ha giocato. `ids` null: nessun filtro.
+ */
+export function lineupNumbers(numbers = {}, ids = null) {
+  if (!ids) return numbers || {};
+  const keep = new Set(ids);
+  return Object.fromEntries(Object.entries(numbers || {}).filter(([id, n]) => keep.has(id) && n));
+}
+
+/** Numeri dati a più giocatori («7» e «07» sono lo stesso numero). */
+export function duplicateNumbers(numbers = {}) {
+  const by = {};
+  Object.values(numbers || {}).forEach((n) => { if (n) (by[String(Number(n))] ||= []).push(n); });
+  return new Set(Object.values(by).filter((list) => list.length > 1).flat());
+}
+
 export function buildLineupMessage({ club, match, module, slots, byId, bench, captain, vice, numbers = {} }) {
   const row = (p, label) => ({ id: p.id, name: p.fullName, label, number: numbers[p.id] || '' });
   const fascia = (id) => (captain === id ? ' — C' : vice === id ? ' — VC' : '');

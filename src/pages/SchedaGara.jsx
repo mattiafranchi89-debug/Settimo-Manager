@@ -644,7 +644,7 @@ const KIND = { sostituzione: '🔁 Sostituzione', gialla: '🟨 Ammonizione', ro
 /** Controllo dei dati letti: ogni riga si conferma, si corregge o si esclude. */
 function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onClose }) {
   const [side, setSide] = useState(() => ourSide(data, club.clubName, match));
-  const byNumber = useMemo(() => playersByNumber(lineup?.numbers), [lineup]);
+  const byNumber = useMemo(() => playersByNumber(lineup?.numbers, [...(lineup?.starters || []), ...(lineup?.bench || [])]), [lineup]);
   const staff = useMemo(() => staffOptions(club), [club]);
   const [items, setItems] = useState(() => proposals(data, ourSide(data, club.clubName, match), byNumber, staffOptions(club)));
   const [include, setInclude] = useState({});

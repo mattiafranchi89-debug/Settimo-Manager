@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, addDocument, updateDocument, serverTimestamp, audit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Badge, Sheet, Empty, Loading, useToast, Alert, ConfirmDialog } from '../components/ui';
-import { deleteOne } from '../lib/remove';
-import { readDocumentNumber, saveDocumentNumber } from '../lib/players';
+import { readDocumentNumber, saveDocumentNumber, deletePlayer } from '../lib/players';
 import { buildInsights } from '../lib/insights';
 import { useClub } from '../lib/db';
 import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, toInputValue, toDate } from '../lib/format';
@@ -291,9 +290,9 @@ export default function Rosa() {
 
       {removing && (
         <ConfirmDialog title="Eliminare il giocatore?" destructive confirmLabel="Elimina definitivamente"
-          message={`${removing.fullName} sparisce dalla rosa insieme a presenze, statistiche e storico. Se ha giocato anche una sola partita, usa "Archivia": resta fuori dalle liste ma conserva i dati.`}
+          message={`${removing.fullName} sparisce dalla rosa insieme alle sue statistiche e al numero di documento. Presenze, schede gara, quote e multe già registrate restano, senza più il nome. Se ha giocato anche una sola partita o ha movimenti in cassa, usa "Archivia": resta fuori dalle liste ma conserva i dati.`}
           onConfirm={async () => {
-            try { await deleteOne('players', removing.id); await audit(user, 'player.delete', removing.id, { name: removing.fullName }); toast('Giocatore eliminato'); }
+            try { await deletePlayer(removing.id); await audit(user, 'player.delete', removing.id, { name: removing.fullName }); toast('Giocatore eliminato'); }
             catch (e) { toast(errorText(e), 'error'); }
           }}
           onClose={() => setRemoving(null)} />

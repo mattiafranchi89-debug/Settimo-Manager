@@ -21,10 +21,16 @@ export function ourSide(data, clubName, match) {
   return match?.home === false ? 'ospitata' : 'ospitante';
 }
 
-/** Numeri di maglia della gara (formazione salvata) → id giocatore. */
-export function playersByNumber(numbers = {}) {
+/**
+ * Numeri di maglia della gara (formazione salvata) → id giocatore. `ids`
+ * (facoltativo): titolari e panchina della formazione. Il documento può
+ * tenere il numero di chi poi è uscito dalla convocazione: senza filtro, lo
+ * stesso numero poteva finire a lui invece che a chi ha giocato.
+ */
+export function playersByNumber(numbers = {}, ids = null) {
+  const keep = ids?.length ? new Set(ids) : null;
   const out = {};
-  Object.entries(numbers).forEach(([pid, n]) => { if (n) out[String(Number(n))] = pid; });
+  Object.entries(numbers || {}).forEach(([pid, n]) => { if (n && (!keep || keep.has(pid))) out[String(Number(n))] = pid; });
   return out;
 }
 

@@ -101,7 +101,7 @@ function disciplineByMatch(official, sheetOf, players, club) {
         if (counted > 0 && thresholdAfter(list, counted) - counted === 1) diffidati.add(pid);
       });
       players.forEach((p) => (p.suspensions || []).forEach((s) => {
-        if ((s.comp || 'campionato') !== bucket || !s.fromDate || !(days[i] > s.fromDate)) return;
+        if (s.served || (s.comp || 'campionato') !== bucket || !s.fromDate || !(days[i] > s.fromDate)) return;
         const served = days.slice(0, i).filter((d) => d > s.fromDate).length;
         if (served < (Number(s.games) || 1)) suspended.add(p.id);
       }));

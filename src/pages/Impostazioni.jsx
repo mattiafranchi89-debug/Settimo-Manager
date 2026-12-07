@@ -9,7 +9,9 @@ import { refreshStats } from '../lib/stats';
 import { parseThresholds, LEAGUE_THRESHOLDS } from '../lib/discipline';
 import { CLUB_STAFF } from '../lib/staffDiscipline';
 import { ConfirmDialog } from '../components/ui';
-import { fmtDateTime, toDate } from '../lib/format';
+import { dayIso } from '../lib/format';
+import { BACKUP_COLLECTIONS, backupRows } from '../lib/backup';
+import { rolloverPatch } from '../lib/season';
 import { errorText } from './Rosa';
 import { storage } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
@@ -40,23 +42,28 @@ export default function Impostazioni() {
   const [rolling, setRolling] = useState(false);
 
   /**
-   * Cambio stagione: aggiorna l'etichetta, azzera i contatori dei giocatori e
-   * chiude le squalifiche. Partite, presenze e schede gara restano dove sono,
-   * con la loro stagione, come archivio.
+   * Cambio stagione: storico e squalifiche da scontare nella scheda di ognuno,
+   * contatori della nuova stagione, e solo alla fine l'etichetta. In
+   * quest'ordine, se un passaggio non riesce si può ripetere: prima l'etichetta
+   * cambiava subito e il pulsante restava bloccato a metà lavoro. Le
+   * squalifiche non scontate restano (il residuo si sconta nella nuova
+   * stagione); partite, presenze e schede gara restano con la loro stagione.
    */
   const startSeason = async () => {
     setRolling(true);
+    const next = newSeason.trim();
+    const from = club.season;
     try {
-      await setDocument('config', 'club', { season: newSeason.trim(), updatedAt: serverTimestamp() });
-      await setDocument('config', 'branding', { season: newSeason.trim() });
-      // Storico: i numeri della stagione che chiude restano nella scheda di ognuno.
-      await Promise.all(players.map((p) => updateDocument('players', p.id, {
-        suspended: false,
-        [`seasonHistory.${club.season.replace('/', '-')}`]: p.stats || {}
-      })));
-      await refreshStats(players, newSeason.trim());
-      await audit(user, 'season.start', newSeason.trim(), { from: club.season, players: players.length });
-      toast(`Stagione ${newSeason.trim()} avviata: contatori azzerati`);
+      const day = dayIso(new Date());
+      await Promise.all(players.map((p) => {
+        const patch = rolloverPatch(p, club, from, day);
+        return patch ? updateDocument('players', p.id, patch) : null;
+      }));
+      await refreshStats(players, next);
+      await setDocument('config', 'club', { season: next, updatedAt: serverTimestamp() });
+      await setDocument('config', 'branding', { season: next });
+      await audit(user, 'season.start', next, { from, players: players.length });
+      toast(`Stagione ${next} avviata: contatori azzerati`);
       setNewSeason('');
     } catch (e) { toast(errorText(e), 'error'); }
     setRolling(false);
@@ -105,31 +112,25 @@ export default function Impostazioni() {
    */
   const exportAll = async () => {
     setExporting('in corso');
-    const flat = (v) => {
-      const d = toDate(v);
-      if (d instanceof Date && !isNaN(d)) return fmtDateTime(d);
-      if (v && typeof v === 'object') return JSON.stringify(v);
-      return v ?? '';
-    };
-    try {
-      for (const name of ['players', 'events', 'callups', 'attendance', 'matchStats', 'payments', 'fines', 'documents', 'lineups', 'users']) {
+    const day = dayIso(new Date());
+    const failed = [];
+    let files = 0;
+    // Una raccolta che non si legge non ferma le altre: si dice alla fine quale manca.
+    for (const name of BACKUP_COLLECTIONS) {
+      try {
         const snap = await getDocs(collection(db, name));
         if (snap.empty) continue;
-        const rows = snap.docs.map((d) => {
-          const data = d.data();
-          const out = { id: d.id };
-          Object.keys(data).forEach((k) => { out[k] = flat(data[k]); });
-          return out;
-        });
-        const headers = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-        downloadCsv(`${name}-${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-        await new Promise((r) => setTimeout(r, 400)); // browsers throttle rapid downloads
+        const { headers, rows } = backupRows(snap.docs.map((d) => ({ id: d.id, data: d.data() })));
+        downloadCsv(`${name}-${day}.csv`, headers, rows);
+        files++;
+        await new Promise((r) => { setTimeout(r, 400); }); // browsers throttle rapid downloads
+      } catch {
+        failed.push(name);
       }
-      await audit(user, 'backup.export', 'all', {});
-      toast('Esportazione completata: controlla i download');
-    } catch (e) {
-      toast(errorText(e), 'error');
     }
+    try { await audit(user, 'backup.export', 'all', { files, failed }); } catch { /* il backup è già scaricato */ }
+    if (failed.length) toast(`Esportati ${files} file; non letti: ${failed.join(', ')}. Riprova più tardi.`, 'error');
+    else toast(`Esportazione completata: ${files} file, controlla i download`);
     setExporting('');
   };
 
@@ -369,7 +370,7 @@ export default function Impostazioni() {
         </Button>
         {rolling === 'ask' && (
           <ConfirmDialog title={`Avviare la stagione ${newSeason.trim()}?`} destructive confirmLabel="Avvia"
-            message="I contatori di tutti i giocatori tornano a zero e le squalifiche vengono chiuse. Le partite e le presenze della stagione attuale non vengono toccate. Hai fatto il backup?"
+            message="I contatori di tutti i giocatori tornano a zero e le diffide si azzerano. Le squalifiche non ancora scontate restano: il residuo si sconta nella nuova stagione. Le partite e le presenze della stagione attuale non vengono toccate. Hai fatto il backup?"
             onConfirm={startSeason} onClose={() => setRolling(false)} />
         )}
       </Card>
@@ -379,7 +380,7 @@ export default function Impostazioni() {
         <Button variant="secondary" onClick={exportAll} disabled={!!exporting}>
           {exporting ? 'Esporto…' : '⬇ Esporta tutto in CSV'}
         </Button>
-        <p><small>Il browser chiederà di consentire download multipli: accetta.</small></p>
+        <p><small>Il browser chiederà di consentire download multipli: accetta. Importi in centesimi (15000 = 150 €), date e ore italiane.</small></p>
       </Card>
 
       <Card title="Utenti e ruoli">

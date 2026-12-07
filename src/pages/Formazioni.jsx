@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, replaceFields, serverTimestamp, where, limit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Badge, Empty, Loading, useToast, Alert, Textarea, Sheet } from '../components/ui';
-import { buildLineupMessage, copyText, shareMessage, whatsappLink, callupFor } from '../lib/callup';
+import { buildLineupMessage, copyText, shareMessage, whatsappLink, callupFor, lineupNumbers, duplicateNumbers } from '../lib/callup';
 import { errorText } from './Rosa';
 import { can, isClassicUx } from '../lib/permissions';
 import { fmtShort, sortPlayers, shortName, toDate } from '../lib/format';
@@ -25,7 +25,7 @@ export default function Formazioni() {
   const eventsQ = useMemo(() => [where('type', '==', 'match'), limit(120)], []);
   const { data: allEvents, loading } = useCollection('events', eventsQ);
   const matches = useMemo(() => byDateDesc(allEvents), [allEvents]);
-  const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
+  const { data: players, loading: playersLoading } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
   const { data: callups } = useCollection('callups');
 
   const [params] = useSearchParams();
@@ -92,6 +92,9 @@ export default function Formazioni() {
   const slotList = MODULES[module] || MODULES['4-3-1-2'];
   const starters = Object.values(slots).filter(Boolean);
   const bench = pool.filter((p) => !starters.includes(p.id));
+  // Chi è in formazione adesso: i numeri degli altri (usciti dalla convocazione)
+  // non contano per i doppioni né per i numeri liberi. Rosa in arrivo: nessun filtro.
+  const lineupIds = playersLoading ? null : [...starters, ...bench.map((p) => p.id)];
   const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
   // Una formazione salvata prima di cambiare la convocazione può tenere in campo
   // chi non è più convocato: va segnalato, non tolto in silenzio.
@@ -113,7 +116,7 @@ export default function Formazioni() {
 
   /** Primo numero libero, così non si devono ricordare quelli già dati. */
   const freeNumber = (preferred) => {
-    const taken = new Set(Object.values(numbers).map(Number).filter(Boolean));
+    const taken = new Set(Object.values(lineupNumbers(numbers, lineupIds)).map(Number).filter(Boolean));
     if (preferred && !taken.has(preferred)) return String(preferred);
     for (let i = 1; i <= 99; i++) if (!taken.has(i)) return String(i);
     return '';
@@ -128,12 +131,8 @@ export default function Formazioni() {
     });
   };
 
-  /** Numeri usati da più di un giocatore: in distinta verrebbero respinti. */
-  const duplicates = useMemo(() => {
-    const seen = {}, dup = new Set();
-    Object.entries(numbers).forEach(([id, n]) => { if (seen[n]) dup.add(n); seen[n] = id; });
-    return dup;
-  }, [numbers]);
+  /** Numeri usati da più giocatori in formazione: in distinta verrebbero respinti. */
+  const duplicates = duplicateNumbers(lineupNumbers(numbers, lineupIds));
 
   /**
    * Numerazione classica: 1 al portiere, poi i titolari nell'ordine del modulo
