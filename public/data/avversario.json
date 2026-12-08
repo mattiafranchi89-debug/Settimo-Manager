@@ -1,118 +1,109 @@
 {
-  "generatedAt": "2026-11-27T08:05:00+01:00",
-  "availableFrom": "2026-11-24",
+  "generatedAt": "2026-12-08T08:00:00+01:00",
+  "availableFrom": "2026-12-08",
   "lastMatch": {
-    "date": "2026-11-22",
-    "opponent": "Centro Schuster",
+    "date": "2026-12-06",
+    "opponent": "Partizan Bonola",
     "home": false,
-    "score": "1-2",
-    "competition": "Prima Categoria girone A – 11ª giornata"
+    "score": "",
+    "competition": "Prima Categoria girone A – 13ª giornata"
   },
   "next": {
-    "opponent": "Iris 1914",
-    "date": "2026-11-29",
-    "time": "16:30",
+    "opponent": "Pro Peschiera Borromeo",
+    "date": "2026-12-13",
+    "time": "14:30",
     "home": true,
-    "venue": "C.S. \"Quinto Romano\" – Campo n. 1 (erba artificiale), Milano",
-    "address": "Via Vittorio De Sica 14, Milano",
-    "competition": "Prima Categoria girone A – 12ª giornata"
+    "venue": "C.S. \"S. Pertini\" – Campo n. 1, Cornaredo (da confermare)",
+    "address": "Via dello Sport 1, Cornaredo",
+    "competition": "Prima Categoria girone A – 14ª giornata"
   },
   "standing": {
-    "pos": 13,
+    "pos": 11,
     "of": 16,
-    "pts": 10,
-    "g": 11,
-    "v": 3,
-    "n": 1,
-    "p": 7,
-    "gf": 13,
-    "gs": 23,
-    "asOf": "Comunicato Ufficiale n. 54 del 26/11/2026"
+    "pts": 12,
+    "g": 12,
+    "v": 2,
+    "n": 6,
+    "p": 4,
+    "gf": 21,
+    "gs": 24,
+    "asOf": "Comunicato Ufficiale n. 56 del 03/12/2026"
   },
   "results": [
     {
-      "date": "2026-11-22",
+      "date": "2026-11-29",
       "home": true,
-      "against": "Pro Peschiera Borromeo",
+      "against": "Partizan Bonola",
+      "gf": 1,
+      "gs": 2,
+      "competition": ""
+    },
+    {
+      "date": "2026-11-22",
+      "home": false,
+      "against": "Iris 1914",
       "gf": 2,
       "gs": 2,
       "competition": ""
     },
     {
       "date": "2026-11-15",
-      "home": false,
-      "against": "Partizan Bonola",
-      "gf": 1,
-      "gs": 3,
-      "competition": ""
-    },
-    {
-      "date": "2026-11-08",
-      "home": true,
-      "against": "Ausonia Academy",
-      "gf": 0,
-      "gs": 1,
-      "competition": ""
-    },
-    {
-      "date": "2026-11-01",
       "home": true,
       "against": "Centro Schuster",
-      "gf": 1,
-      "gs": 2,
-      "competition": ""
-    },
-    {
-      "date": "2026-10-25",
-      "home": false,
-      "against": "Frog Milano",
       "gf": 0,
       "gs": 4,
       "competition": ""
     },
     {
-      "date": "2026-10-18",
+      "date": "2026-11-08",
+      "home": false,
+      "against": "Frog Milano",
+      "gf": 0,
+      "gs": 0,
+      "competition": ""
+    },
+    {
+      "date": "2026-11-01",
       "home": true,
       "against": "Buccinasco",
       "gf": 1,
-      "gs": 2,
+      "gs": 1,
       "competition": ""
     }
   ],
-  "suspended": [],
-  "notes": "Gara variata (CU 54 del 26/11): Settimo–Iris 1914 si gioca domenica 29/11 alle 16:30 (non 14:30) al C.S. \"Quinto Romano\" di Milano, via Vittorio De Sica 14, campo in erba artificiale. L'Iris è 13° con 10 punti (3V-1N-7P, 13 gol fatti e 23 subiti, differenza -10): dopo 5 sconfitte di fila ha fermato sul 2-2 la Pro Peschiera Borromeo, ma resta senza vittorie dall'11/10; noi siamo 2° a 21, a -1 dall'Ausonia, dopo il 2-1 subito al Centro Schuster. Il Giudice Sportivo dell'11ª giornata (CU 54) non riporta squalifiche né diffide per l'Iris 1914 né per il Settimo: nessun indisponibile noto per loro; il Programma gare del 27–30/11 non è ancora in cache.",
+  "suspended": [
+    "Libbra Andrea – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi",
+    "Vanacore Domenico – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi"
+  ],
+  "notes": "Avversario e giornata ricavati dalla sequenza del calendario (14ª giornata, presumibilmente domenica 13/12): il Programma gare ufficiale non è ancora in cache, quindi orario, campo e casa/trasferta sono stimati (in casa a Cornaredo, 14:30) e vanno confermati. La Pro Peschiera è 11ª con 12 punti (2V-6N-4P, 21-24) dopo la 12ª: una sola vittoria fuori dalle ultime 5, 4 pareggi su 12 e difesa fragile (0-4 in casa con il Centro Schuster); il 6/12 ospitava l'Ausonia capolista. Il risultato ufficiale della 13ª (Partizan Bonola–Settimo e Pro Peschiera–Ausonia) e il Giudice Sportivo del 6/12 non sono ancora pubblicati: da ricontrollare per nuove squalifiche.",
   "sources": [
     {
-      "label": "Comunicato Ufficiale n. 54 del 26/11/2026 (gara variata, Iris 1914–Pro Peschiera Borromeo 2-2, Giudice Sportivo 11ª giornata)",
+      "label": "Comunicato Ufficiale n. 56 del 03/12/2026 (risultati 12ª giornata, Giudice Sportivo: Libbra e Vanacore squalificati)",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
+    },
+    {
+      "label": "Comunicato Ufficiale n. 56 – Classifiche",
+      "url": "https://www.crlombardia.it/storage/uploads/files/33894/6b117b9c64d78_02_Classifiche CU56 del 03.12.2026.pdf"
+    },
+    {
+      "label": "Comunicato Ufficiale n. 54 (Iris 1914–Pro Peschiera Borromeo 2-2)",
       "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
     },
     {
-      "label": "Comunicato Ufficiale n. 54 – Classifiche",
-      "url": "https://www.crlombardia.it/storage/uploads/files/33855/6b0847d1758dc_02_Classifiche CU54 del 26.11.2026.pdf"
+      "label": "Programma gare 4–10 dicembre (Partizan Bonola–Settimo e Pro Peschiera–Ausonia, 13ª giornata)",
+      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026"
     },
     {
-      "label": "Comunicato Ufficiale n. 51 (Partizan Bonola–Iris 1914 3-1)",
+      "label": "Comunicato Ufficiale n. 51 (Pro Peschiera Borromeo–Centro Schuster 0-4)",
       "url": "https://www.crlombardia.it/documenti/33819/comunicato-ufficiale-n-51"
     },
     {
-      "label": "Comunicato Ufficiale n. 48 (Iris 1914–Ausonia Academy 0-1)",
+      "label": "Comunicato Ufficiale n. 48 (Frog Milano–Pro Peschiera Borromeo 0-0)",
       "url": "https://www.crlombardia.it/documenti/33781/comunicato-ufficiale-n-48"
     },
     {
-      "label": "Comunicato Ufficiale n. 45 (Iris 1914–Centro Schuster 1-2, squalifica Loja Cabezas)",
+      "label": "Comunicato Ufficiale n. 45 (Pro Peschiera Borromeo–Buccinasco 1-1)",
       "url": "https://www.crlombardia.it/documenti/33746/comunicato-ufficiale-n-45"
-    },
-    {
-      "label": "Comunicato Ufficiale n. 43 (Frog Milano–Iris 1914 4-0, squalifica Monterosso)",
-      "url": "https://www.crlombardia.it/documenti/33714/comunicato-ufficiale-n-43"
-    },
-    {
-      "label": "Comunicato Ufficiale n. 41 (Iris 1914–Buccinasco 1-2, diffida Loja Cabezas)",
-      "url": "https://www.crlombardia.it/documenti/33673/comunicato-ufficiale-n-41"
-    },
-    {
-      "label": "Programma gare 20–23 novembre (Iris 1914–Pro Peschiera Borromeo, 11ª giornata)",
-      "url": "https://www.crlombardia.it/news/33839/programma-gare-dal-20-al-23-novembre-2026"
     }
   ]
 }
