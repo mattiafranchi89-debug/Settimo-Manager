@@ -271,42 +271,6 @@
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
     },
-    "33623": {
-      "id": "33623",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 35 CRL",
-      "number": 35,
-      "date": "2026-10-09",
-      "url": "https://www.crlombardia.it/documenti/33623/comunicato-ufficiale-n-35",
-      "files": [
-        {
-          "name": "Comunicato Ufficiale Nr. 35 del 09.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33623/6ac9012752468_Comunicato Ufficiale Nr. 35 del 09.10.2026.pdf",
-          "pages_chars": 31495,
-          "settimo_mentions": 4,
-          "txt": "docs/33623/Comunicato_Ufficiale_Nr._35_del_09.10.2026.txt",
-          "mentions": [
-            {
-              "line": 148,
-              "text": "Si comunicano le Società vincenti i gironi il primo turno:\n\n Gir.    Società qualificata\n   15     SETTIMO MILANESE\n\n\n"
-            },
-            {
-              "line": 158,
-              "text": "         Girone                                                                                  Girone\n                             Società ospitante                        Società ospitata\n          casa                                                                                   ospite\n               15                   SETTIMO MILANESE         -   VELA MESERO                     16\n\n\n"
-            },
-            {
-              "line": 218,
-              "text": "Si trascrivono qui di seguito i risultati ufficiali delle gare disputate\n\n              GIRONE 15 - 3 Giornata - A\nSETTIMO MILANESE         - POL.D. U.S. CASSOLESE      2-1\n\n\n"
-            },
-            {
-              "line": 251,
-              "text": "\nGIRONE 15\n                              Squadra                                      PT   G   V   N    P    GF GS DR PE\nU.S. SETTIMO MILANESE                                                      7    3   2   1    0     7    5    2   0\nU.S. MARCALLESE A.S.D.                                                     6    3   2   0    1     5    4    1   0\nA.C. OSSONA A.S.D.                                                         2    3   0   2    1     4    5   -1   0\nPOL.D. U.S. CASSOLESE                                                      1    3   0   1    2     2    4   -2   0"
-            }
-          ]
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
     "33653": {
       "id": "33653",
       "kind": "programma-gare",
@@ -361,54 +325,6 @@
           "pages_chars": 25143,
           "settimo_mentions": 0,
           "txt": "docs/33630/ProgGare_13_Ott_15_Ott_26.txt"
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
-    "33619": {
-      "id": "33619",
-      "kind": "programma-gare",
-      "title": "Programma gare dal 09 al 12 Ottobre 2026 CRL",
-      "number": null,
-      "date": "2026-10-09",
-      "url": "https://www.crlombardia.it/news/33619/programma-gare-dal-09-al-12-ottobre-2026",
-      "files": [
-        {
-          "name": "ProgGare_09_Ott_12_Ott_26.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33619/6ac8be0d5a8fb_ProgGare_09_Ott_12_Ott_26.pdf",
-          "pages_chars": 226711,
-          "settimo_mentions": 7,
-          "txt": "docs/33619/ProgGare_09_Ott_12_Ott_26.txt",
-          "mentions": [
-            {
-              "line": 119,
-              "text": "GARLASCO 1976 ASD           ORIONE                                  STADIO COMUNALE \"MARCO GARDA\"                        11/10/2026    15:30 5A    GARLASCO                                 VIA S.BIAGIO 38\nPAVIA SSD                   LOCATE C.S. A.S.D.                      C.S.COMUNALE - CAMPO N.2                             11/10/2026    15:30 5A    PAVIA                                    VIA STAFFORINI,1\nROSATESE                    SIZIANO LANTERNA                        C.S. COMUNALE \"LINO DE AMICI\"                        11/10/2026    15:30 5A    ROSATE                                   VIA GIACOMO LEOPARDI,3\nVIGHIGNOLO                  PONTEVECCHIO                            C.S.VIGHIGNOLO E.A.                                  11/10/2026    14:30 5A    SETTIMO MILANESE FR.VIGHIGNOLO           VIA PACE S.N.C.\nVISCONTEA PAVESE U.S.D.     ROBBIO LIBERTAS                         STADIO COMUNALE \"ZECCONE\"                            11/10/2026    15:30 5A    ZECCONE                                  VIA TORRE CIVICA,3\nGIRONE F                                                                                                            DATA              ORA                                                                                           STATO GARA\n"
-            },
-            {
-              "line": 151,
-              "text": "BUCCINASCO                 CENTRO SCHUSTER A.S.D.                   C.S.\"GAETANO SCIREA\"N.1 (E.A)                        11/10/2026    15:30 5A    BUCCINASCO                               VIA GRAMSCI SNC\nFROG MILANO                AUSONIA ACADEMY                          C.S. COMUNALE - CAMPO N.1                            11/10/2026    15:30 5A    MILANO                                   VIA TERESA NOCE,5\nGARIBALDINA 1932           PRO PESCHIERA BORROMEO                   CAMPO \"G.MASSOLA\"N.1                                 11/10/2026    15:30 5A    MILANO                                   VIA DON MINZONI 4\nLEONE XIII SPORT           SETTIMO MILANESE                         C.S.\"LEONE XIII\"- CAMPO 1(E.A                        11/10/2026    14:30 5A    MILANO                                   VIA ROSSETTI 4\nPOLISPORTIVA DI NOVA       PARTIZAN BONOLA ASD                      C.S.COMUNALE CAMPO 1                                 11/10/2026    15:30 5A    NOVA MILANESE                            VIA GIACOMO BRODOLINI,4\nPOLISPORTIVA OR.PA.S.      IRIS 1914                                C.S.BOVISASCA-CAMPO N.1(E.A.)                        11/10/2026    14:30 5A    MILANO                                   VIA ASSIETTA,48\nSANGIULIANO CVS A R.L.     NEVADA CALCIO                            C.S.COMUNALE N.1                                     11/10/2026    15:30 5A    SAN GIULIANO MILANESE-SESTO U.           VIA TOSCANA 1 SESTO ULTERIANO"
-            },
-            {
-              "line": 383,
-              "text": "SUPERGA G.S. A.S.D.         QUINTO ROMANO A.S.D.                    C.S.\"PIETRO BUSCAGLIA\" N.1                          10/10/2026     15:00 5A    VIGEVANO                                 VIA LONGO SNC\nVICTORIA MMVII A.S.D.       ACCADEMIA MILANESE                      CAMPO SPORTIVO COMUNALE                             10/10/2026     15:00 5A    NOVIGLIO                                 VIA LEONARDO DA VINCI 2/2\nBUCCINASCO                  ORIONE                                  C.S.\"GAETANO SCIREA\"N.1 (E.A)                        11/10/2026    17:45 5A    BUCCINASCO                               VIA GRAMSCI SNC\nSETTIMO MILANESE            FROG MILANO                             C.S.\"S.PERTINI\" - CAMPO N.1                          11/10/2026     11:00 5A   CORNAREDO                                VIA DELLO SPORT N.1                       V\nVIGHI 1967                  ROZZANO CALCIO SRL SSD                  C.S.VIGHIGNOLO E.A.                                  11/10/2026    17:30 5A    SETTIMO MILANESE FR.VIGHIGNOLO           VIA PACE S.N.C.\nGIRONE G                                                                                                            DATA              ORA                                                                                          STATO GARA\n\n"
-            },
-            {
-              "line": 782,
-              "text": "GIRONE A                                                                                                            DATA              ORA                                                                                           STATO GARA\n\n\nSEGURO A.S.D.               LEON S.S.D A R.L.                       C.S.COMUNALE (E.A)                                  10/10/2026     17:30 5A    SETTIMO MILANESE LOC. SEGURO             VIA SANDRO PERTINI 13\nALDINI S.S.D.AR.L.          ACCADEMIA INTERNAZIONALE                C.S.ALDINI-RADICE(E.A)                               11/10/2026    11:30 5A    MILANO                                   VIA ORSINI 78/84\nCASATESE MERATE A.S.D.      AUSONIA 1931 S.C.A.R.L.                 C.S.COMUNALE N.2 (E.A)                               11/10/2026    11:30 5A    CASATENOVO FRAZ. ROGOREDO                VIA VOLTA\nCIMIANO CALCIO S.S.D. ARL   VILLA S.S.D.R.L.                        CAMPO \"M.CASADEI\" CAMPO \"A\"                          11/10/2026    11:30 5A    MILANO                                   VIA DON CALABRIA 16"
-            },
-            {
-              "line": 926,
-              "text": "PRO SESTO 1913 SSD S.R.L.   ACCADEMIA INTERNAZIONALE                CAMPO \"BREDA\"B-(E.A)                                 11/10/2026    09:30 5A    SESTO SAN GIOVANNI/PARCO NORD            VIA XX SETTEMBRE, 162(DEROGA)\nSANT ANGELO                 SANGIULIANO CVS A R.L.                  C.S.COMUNALE (E.A)                                   11/10/2026    14:30 5A    CASTIRAGA VIDARDO                        PIAZZA DELLO SPORT\nSEDRIANO                    CIMIANO CALCIO S.S.D. ARL               CENTRO SPORTIVO COMUNALE 2 E.                        11/10/2026    11:30 5A    SEDRIANO                                 VIA CAMPO SPORTIVO,12\nSEGURO A.S.D.               SS FRANCO SCARIONI 1925                 C.S.COMUNALE (E.A)                                   11/10/2026     11:00 5A   SETTIMO MILANESE LOC. SEGURO             VIA SANDRO PERTINI 13\nGIRONE C                                                                                                            DATA              ORA                                                                                           STATO GARA\n\n"
-            },
-            {
-              "line": 1085,
-              "text": "ENOTRIA 1908 SSDARL         ALDINI S.S.D.AR.L.                       C.S.\"ENOTRIA - CAMPO B (E.A)                         11/10/2026     11:00 5A   MILANO                                   VIA C.CAZZANIGA 26\nMAZZO 80 A.C. SSD A RL      ACCADEMIA INTERNAZIONALE                 C.S.COMUNALE                                         11/10/2026    09:30 5A    RHO                                      VIA DE GASPERI SNC\nROZZANO CALCIO SRL SSD      RHODENSE S.S.D.A.R.L.                    C.S.COMUNALE -CAMPO N.2 (EA-D                        11/10/2026    09:30 5A    ROZZANO                                  VIA MONTE AMIATA 34\nSEGURO A.S.D.               SS FRANCO SCARIONI 1925                  C.S.COMUNALE (E.A)                                   11/10/2026    09:30 5A    SETTIMO MILANESE LOC. SEGURO             VIA SANDRO PERTINI 13\n\n\n"
-            },
-            {
-              "line": 1160,
-              "text": "\nACCADEMIA INTERNAZIONALE    PRO SESTO 1913 SSD S.R.L.               ACCAD.INTERNAZIONALE N.11(E.A                       10/10/2026     15:30 5A    MILANO                                   VIA CILEA,51\nCIMIANO CALCIO S.S.D. ARL   REAL MILANO SSD A RL                    CAMPO \"M.CASADEI\" CAMPO \"A\"                         10/10/2026     15:00 5A    MILANO                                   VIA DON CALABRIA 16\nSEGURO A.S.D.               CIRCOLO GIOVANILE BRESSO                C.S.COMUNALE (E.A)                                  10/10/2026     15:00 5A    SETTIMO MILANESE LOC. SEGURO             VIA SANDRO PERTINI 13\nSEMPIONE HALF 1919 SSDSRL   FOOTBALL CLUB SEDRIANO                  CAMPO \"R.ZOPPINI\"- E.A.                             10/10/2026     18:30 5A    MILANO                                   VIA ARTURO GRAF, 4                       V\nBARANZATESE 1948 POL.D.     AFFORESE G.S.D.                         COMUNALE \"G.RAFFIN\"- CAMPO 1                         11/10/2026    09:30 5A    BARANZATE                                VIA N.SAURO 160\nCLUB MILANO S.S.D. A R.L.   MAZZO 80 A.C. SSD A RL                  COMUNALE \"G.BRERA\"CAMPO1(E.A)                        11/10/2026    09:30 5A    PERO                                     VIA GIOVANNI XXIII°,6"
-            }
-          ]
         }
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
@@ -2288,7 +2204,7 @@
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-08T22:18:52+00:00",
+  "lastRun": "2026-12-09T02:52:56+00:00",
   "homepage": [
     "33918",
     "33894",
