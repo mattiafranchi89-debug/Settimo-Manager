@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-04T19:41:30+00:00",
+  "generatedAt": "2026-12-09T02:52:59+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
-    {
-      "competition": "Prima Categoria",
-      "girone": "A",
-      "round": "9A",
-      "date": "2026-11-08",
-      "time": "14:30",
-      "home": false,
-      "opponent": "BUCCINASCO",
-      "venue": "C.S.\"GAETANO SCIREA\"N.1 (E.A)",
-      "city": "BUCCINASCO",
-      "address": "VIA GRAMSCI SNC",
-      "status": "",
-      "published": "2026-11-05",
-      "source": "Programma Gare dal 05 al 09 Novembre 2026 CRL",
-      "url": "https://www.crlombardia.it/news/33756/programma-gare-dal-05-al-09-novembre-2026"
-    },
     {
       "competition": "Prima Categoria",
       "girone": "A",
