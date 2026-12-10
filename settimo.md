@@ -1,5 +1,96 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 58 CRL (2026-12-10)
+Pagina: https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58
+
+### Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf – riga 1313
+```
+CENTRO SCHUSTER A.S.D.         - QUINTO ROMANO A.S.D.             1-2        CASTELLO CITTA DI CANTU           - MONTESOLARO G.S. A.S.D.           4-4
+FROG MILANO                    - VILLA S.S.D.R.L.                 1-0        (1) GIUSSANO CALCIO A.S.D.        - BRIANTEA CALCIO A.S.D.            6-1
+IRIS 1914                      - NEVADA CALCIO                    0-2        ITALA A.S.D.                      - LOMAZZO CALCIO A.S.D.             1-1
+PARTIZAN BONOLA ASD            - SETTIMO MILANESE                 2-1        LA DOMINANTE                      - ZETA MILANO F.C. ASD              0-1
+POLISPORTIVA DI NOVA           - GARIBALDINA 1932                 2-0        OLIMPIA CALCIO CADORAGO           - LEO TEAM                          3-1
+POLISPORTIVA OR.PA.S.          - LEONE XIII SPORT                 1-0        TRIUGGESE                         - LUISAGO GRANDATE ASD              2-1
+PRO PESCHIERA BORROMEO         - AUSONIA ACADEMY                  0-4        VIRTUS CALCIO CERMENATE           - PRO LISSONE CALCIO                0-1
+```
+
+### Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf – riga 1508
+```
+
+AMMONIZIONE CON DIFFIDA (IV INFR)
+
+RIZZOTTI DIEGO            (GRUMULUS A.S.D.)                     PUGLIESE LUCA            (SETTIMO MILANESE)
+
+
+CALCIATORI ESPULSI
+```
+
+### Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf – riga 1621
+```
+                           (PARTIZAN BONOLA ASD)                   PANIZZA ANDREA       (POL. MANDELLO DEL LARIO)
+GIOVANNI
+BARA HAMADO                (POLISPORTIVA ORATORIO 2B)              SARTORI DAVIDE       (REAL CERTOSA A.S.D.)
+RAIMONDI LUCA              (REAL MELEGNANO 1928)                   LAMONACA JACOPO      (SETTIMO MILANESE)
+DIODATO MATTEO             (US ROVIZZA SIRMIONE ASD)               DE LUCA GIUSEPPE     (VALCERESIO A. AUDAX)
+LIBERALI ANDREA            (VIRTUS BINASCO A.S.D.)
+
+```
+
+### Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf – riga 1776
+```
+                            Squadra 1                    Squadra 2                                                      Impianto
+ Gara Gior.                                                                     Orig.       Var. Orig.
+                                                                                                            C.S. "REAL CAMP"N.1 E.A. TREZZANO SUL
+17/12/2026   12 A   SETTIMO MILANESE            BUCCINASCO                     29/11/2026   21:15   15:00
+                                                                                                            NAVIGLIO VIA DON CASALEGGI 4
+
+
+```
+
+### Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf – riga 1822
+```
+                            Squadra 1                    Squadra 2                                                      Impianto
+ Gara Gior.                                                                     Orig.       Var. Orig.
+12/12/2026   14 A   FOOTBALL CLUB SEDRIANO      FATIMATRACCIA                  13/12/2026   14:30   15:00
+12/12/2026   14 A   SETTIMO MILANESE            ORIONE                         13/12/2026   14:30   15:00
+13/12/2026   14 A   VIGHI 1967                  POL.D. U.S. CASSOLESE                       15:00   17:30
+19/12/2026   15 A   QUINTO ROMANO A.S.D.        CESANO BOSCONE IDROSTAR        20/12/2026   16:00   17:30
+
+```
+
+### 01_Classifiche C11_CU58.pdf – riga 256
+```
+                         Squadra                 PT   G    V    N   P    GF GS DR PE
+A.S.D. AUSONIA ACADEMY                           28   13   8    4   1    32   15    17   0
+PARTIZAN BONOLA ASD                              25   13   7    4   2    31   25     6   0
+U.S. SETTIMO MILANESE                            24   13   7    3   3    29   17    12   0
+A.C.D. FROG MILANO                               23   13   6    5   2    22   14     8   0
+G.S. VILLA S.S.D.R.L.                            23   13   6    5   2    23   18     5   0
+POL. BUCCINASCO                                  23   13   6    5   2    25   16     9   0
+```
+
+### 01_Classifiche C11_CU58.pdf – riga 618
+```
+A.S.D. FATIMATRACCIA                         14   12   4    2    6   22   26    -4   0
+U.S. QUINTO ROMANO A.S.D.                    14   12   4    2    6   21   33   -12   0
+POL. BUCCINASCO                              11   11   3    2    6   24   26    -2   0
+U.S. SETTIMO MILANESE                         8   11   2    2    7   15   37   -22   0
+SUPERGA G.S. A.S.D.                           1   13   0    1   12   15   67   -52   0
+
+
+```
+
+### 02_SGS_Incontri informativi.pdf – riga 283
+```
+14/12/2026   18:30                                                                                                                  Patria)
+                                                                                                                                                                   Tecnici/Istruttori,
+                                                                                              NUTRIZIONE E PERFORMANCE              DAVIDE SERPE e CRISTIAN
+                     VIGHIGNOLO            VIA PACE SNC - 20019 - SETTIMO MILANESE (MI)                                                                            Atleti/e, Dirigenti,
+                                                                                              NEL CALCIO GIOVANILE                  BORGHI
+14/12/2026   20:00                                                                                                                                                 Famiglie
+                                                                                                                                                                   Tecnici/Istruttori,
+```
+
 ## COMUNICATO UFFICIALE N° 57 CRL (2026-12-04)
 Pagina: https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57
 

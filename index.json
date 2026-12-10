@@ -2201,20 +2201,197 @@
         }
       ],
       "fetchedAt": "2026-12-04T19:41:12+00:00"
+    },
+    "33935": {
+      "id": "33935",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 58 CRL",
+      "number": 58,
+      "date": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca97e846b_Comunicato Ufficiale Nr. 58 del 10.12.2026.pdf",
+          "pages_chars": 392326,
+          "settimo_mentions": 5,
+          "txt": "docs/33935/Comunicato_Ufficiale_Nr._58_del_10.12.2026.txt",
+          "mentions": [
+            {
+              "line": 1313,
+              "text": "CENTRO SCHUSTER A.S.D.         - QUINTO ROMANO A.S.D.             1-2        CASTELLO CITTA DI CANTU           - MONTESOLARO G.S. A.S.D.           4-4\nFROG MILANO                    - VILLA S.S.D.R.L.                 1-0        (1) GIUSSANO CALCIO A.S.D.        - BRIANTEA CALCIO A.S.D.            6-1\nIRIS 1914                      - NEVADA CALCIO                    0-2        ITALA A.S.D.                      - LOMAZZO CALCIO A.S.D.             1-1\nPARTIZAN BONOLA ASD            - SETTIMO MILANESE                 2-1        LA DOMINANTE                      - ZETA MILANO F.C. ASD              0-1\nPOLISPORTIVA DI NOVA           - GARIBALDINA 1932                 2-0        OLIMPIA CALCIO CADORAGO           - LEO TEAM                          3-1\nPOLISPORTIVA OR.PA.S.          - LEONE XIII SPORT                 1-0        TRIUGGESE                         - LUISAGO GRANDATE ASD              2-1\nPRO PESCHIERA BORROMEO         - AUSONIA ACADEMY                  0-4        VIRTUS CALCIO CERMENATE           - PRO LISSONE CALCIO                0-1"
+            },
+            {
+              "line": 1508,
+              "text": "\nAMMONIZIONE CON DIFFIDA (IV INFR)\n\nRIZZOTTI DIEGO            (GRUMULUS A.S.D.)                     PUGLIESE LUCA            (SETTIMO MILANESE)\n\n\nCALCIATORI ESPULSI"
+            },
+            {
+              "line": 1621,
+              "text": "                           (PARTIZAN BONOLA ASD)                   PANIZZA ANDREA       (POL. MANDELLO DEL LARIO)\nGIOVANNI\nBARA HAMADO                (POLISPORTIVA ORATORIO 2B)              SARTORI DAVIDE       (REAL CERTOSA A.S.D.)\nRAIMONDI LUCA              (REAL MELEGNANO 1928)                   LAMONACA JACOPO      (SETTIMO MILANESE)\nDIODATO MATTEO             (US ROVIZZA SIRMIONE ASD)               DE LUCA GIUSEPPE     (VALCERESIO A. AUDAX)\nLIBERALI ANDREA            (VIRTUS BINASCO A.S.D.)\n"
+            },
+            {
+              "line": 1776,
+              "text": "                            Squadra 1                    Squadra 2                                                      Impianto\n Gara Gior.                                                                     Orig.       Var. Orig.\n                                                                                                            C.S. \"REAL CAMP\"N.1 E.A. TREZZANO SUL\n17/12/2026   12 A   SETTIMO MILANESE            BUCCINASCO                     29/11/2026   21:15   15:00\n                                                                                                            NAVIGLIO VIA DON CASALEGGI 4\n\n"
+            },
+            {
+              "line": 1822,
+              "text": "                            Squadra 1                    Squadra 2                                                      Impianto\n Gara Gior.                                                                     Orig.       Var. Orig.\n12/12/2026   14 A   FOOTBALL CLUB SEDRIANO      FATIMATRACCIA                  13/12/2026   14:30   15:00\n12/12/2026   14 A   SETTIMO MILANESE            ORIONE                         13/12/2026   14:30   15:00\n13/12/2026   14 A   VIGHI 1967                  POL.D. U.S. CASSOLESE                       15:00   17:30\n19/12/2026   15 A   QUINTO ROMANO A.S.D.        CESANO BOSCONE IDROSTAR        20/12/2026   16:00   17:30\n"
+            }
+          ]
+        },
+        {
+          "name": "01_Classifiche C11_CU58.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca980118d_01_Classifiche C11_CU58.pdf",
+          "pages_chars": 154288,
+          "settimo_mentions": 2,
+          "txt": "docs/33935/01_Classifiche_C11_CU58.txt",
+          "mentions": [
+            {
+              "line": 256,
+              "text": "                         Squadra                 PT   G    V    N   P    GF GS DR PE\nA.S.D. AUSONIA ACADEMY                           28   13   8    4   1    32   15    17   0\nPARTIZAN BONOLA ASD                              25   13   7    4   2    31   25     6   0\nU.S. SETTIMO MILANESE                            24   13   7    3   3    29   17    12   0\nA.C.D. FROG MILANO                               23   13   6    5   2    22   14     8   0\nG.S. VILLA S.S.D.R.L.                            23   13   6    5   2    23   18     5   0\nPOL. BUCCINASCO                                  23   13   6    5   2    25   16     9   0"
+            },
+            {
+              "line": 618,
+              "text": "A.S.D. FATIMATRACCIA                         14   12   4    2    6   22   26    -4   0\nU.S. QUINTO ROMANO A.S.D.                    14   12   4    2    6   21   33   -12   0\nPOL. BUCCINASCO                              11   11   3    2    6   24   26    -2   0\nU.S. SETTIMO MILANESE                         8   11   2    2    7   15   37   -22   0\nSUPERGA G.S. A.S.D.                           1   13   0    1   12   15   67   -52   0\n\n"
+            }
+          ]
+        },
+        {
+          "name": "02_Classifiche C5_CU58.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9807a0e_02_Classifiche C5_CU58.pdf",
+          "pages_chars": 12883,
+          "settimo_mentions": 0,
+          "txt": "docs/33935/02_Classifiche_C5_CU58.txt"
+        },
+        {
+          "name": "03_Graduatoria_Unica_U18_Elite_agg.10.12.26.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca981d540_03_Graduatoria_Unica_U18_Elite_agg.10.12.26.pdf",
+          "pages_chars": 14154,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_Convocati U16 per cu_ Lombardia.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9825664_04_Convocati U16 per cu_ Lombardia.pdf",
+          "pages_chars": 2947,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "05_Convocazione U19 17 dicembre 2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca982ce1e_05_Convocazione U19 17 dicembre 2026.pdf",
+          "pages_chars": 3002,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "06_Convocazione Rappresentativa U17 del 16 dicembre amichevole Juniores Baranzatese.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9833564_06_Convocazione Rappresentativa U17 del 16 dicembre  amichevole Juniores Baranzatese.pdf",
+          "pages_chars": 3009,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "07_Convocazione Rappresentativa U15 del 15 dicembre amichevole U15 Canegrate U16.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca983b0b7_07_Convocazione Rappresentativa U15 del 15 dicembre amichevole U15 Canegrate  U16.pdf",
+          "pages_chars": 3123,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "08_Convocazione 16 Dicembre 2026 Rappresentativa FEMMINILE.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9844db1_08_Convocazione 16 Dicembre 2026 Rappresentativa FEMMINILE.pdf",
+          "pages_chars": 3381,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "09_Convocazione - C5 - (under 19) - (15-12-2026).pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca984af2a_09_Convocazione - C5 - (under 19) - (15-12-2026).pdf",
+          "pages_chars": 2768,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "10_Convocazione - C5 - (under 17) - (15-12-2026).pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9852e27_10_Convocazione - C5 - (under 17) - (15-12-2026).pdf",
+          "pages_chars": 2655,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "11_Convocazione - C5 - (under 15) - (16-12-2026).pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca985a470_11_Convocazione - C5 - (under 15) - (16-12-2026).pdf",
+          "pages_chars": 2773,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "01_SGS_Circolare N°15 Stagione 2026-2027.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9861fad_01_SGS_Circolare  N°15 Stagione 2026-2027.pdf",
+          "pages_chars": 3273,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "02_SGS_Incontri informativi.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca986caaa_02_SGS_Incontri informativi.pdf",
+          "pages_chars": 77259,
+          "settimo_mentions": 1,
+          "txt": "docs/33935/02_SGS_Incontri_informativi.txt",
+          "mentions": [
+            {
+              "line": 283,
+              "text": "14/12/2026   18:30                                                                                                                  Patria)\n                                                                                                                                                                   Tecnici/Istruttori,\n                                                                                              NUTRIZIONE E PERFORMANCE              DAVIDE SERPE e CRISTIAN\n                     VIGHIGNOLO            VIA PACE SNC - 20019 - SETTIMO MILANESE (MI)                                                                            Atleti/e, Dirigenti,\n                                                                                              NEL CALCIO GIOVANILE                  BORGHI\n14/12/2026   20:00                                                                                                                                                 Famiglie\n                                                                                                                                                                   Tecnici/Istruttori,"
+            }
+          ]
+        },
+        {
+          "name": "03_SGS_14.12.2026_Convocazioni SFT Montichiari.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca986f213_03_SGS_14.12.2026_Convocazioni SFT Montichiari.pdf",
+          "pages_chars": 5003,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_SGS_14.12.2026_Convocazioni SFT Trezzano.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca9870709_04_SGS_14.12.2026_Convocazioni SFT Trezzano.pdf",
+          "pages_chars": 5035,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "05_SGS_Convocazione Raduno Longobarda 17 Dicembre 2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca98760b4_05_SGS_Convocazione Raduno Longobarda 17 Dicembre 2026.pdf",
+          "pages_chars": 2973,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "06_SGS_Convocazione Raduno Franciacorta 16 Dicembre 2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca987760a_06_SGS_Convocazione Raduno Franciacorta 16 Dicembre 2026.pdf",
+          "pages_chars": 4469,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "07_SGS_Attivita S.G.S. dal 14.12.2026 al 20.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca987d5a8_07_SGS_Attivita S.G.S. dal 14.12.2026 al 20.12.2026.pdf",
+          "pages_chars": 4844,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "08_SGS_Attivita S.G.S. Novembre 2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca987f200_08_SGS_Attivita S.G.S. Novembre 2026.pdf",
+          "pages_chars": 10341,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "Maglie personalizzate CU58.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca987fa75_Maglie personalizzate CU58.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-10T20:11:15+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-10T14:18:51+00:00",
+  "lastRun": "2026-12-10T20:11:15+00:00",
   "homepage": [
+    "33935",
     "33918",
     "33894",
     "33888",
     "33855",
-    "33850",
     "33915",
     "33886",
-    "33876",
-    "33851"
+    "33876"
   ],
   "errors": [],
   "notRegional": [
