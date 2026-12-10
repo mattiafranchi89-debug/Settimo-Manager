@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T19:02:32+00:00",
+  "generatedAt": "2026-12-10T20:11:53+00:00",
   "team": "SETTIMO MILANESE",
   "provvedimenti": [
     {
@@ -164,6 +164,40 @@
       "competizione": "campionato",
       "gara": "2026-11-29",
       "nome": "CORAZZA ALESSIO",
+      "ruolo": "calciatore",
+      "titolo": "SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)",
+      "tipo": "squalifica",
+      "gare": 1,
+      "fino": null,
+      "infrazione": 5,
+      "diffida": false
+    },
+    {
+      "id": "cu58-campionato-2026-12-06-allenatore-pugliese-luca-ammonizione4",
+      "doc": "Comunicato Ufficiale n. 58",
+      "numero": 58,
+      "pubblicato": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "competizione": "campionato",
+      "gara": "2026-12-06",
+      "nome": "PUGLIESE LUCA",
+      "ruolo": "allenatore",
+      "titolo": "AMMONIZIONE CON DIFFIDA (IV INFR)",
+      "tipo": "ammonizione",
+      "gare": null,
+      "fino": null,
+      "infrazione": 4,
+      "diffida": true
+    },
+    {
+      "id": "cu58-campionato-2026-12-06-calciatore-lamonaca-jacopo-squalifica1",
+      "doc": "Comunicato Ufficiale n. 58",
+      "numero": 58,
+      "pubblicato": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "competizione": "campionato",
+      "gara": "2026-12-06",
+      "nome": "LAMONACA JACOPO",
       "ruolo": "calciatore",
       "titolo": "SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)",
       "tipo": "squalifica",
