@@ -2431,16 +2431,51 @@
         }
       ],
       "fetchedAt": "2026-12-11T14:55:37+00:00"
+    },
+    "33959": {
+      "id": "33959",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 59 CRL",
+      "number": 59,
+      "date": "2026-12-11",
+      "url": "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 59 del 11.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33959/6b1c1b0b187ae_Comunicato Ufficiale Nr. 59 del 11.12.2026.pdf",
+          "pages_chars": 34136,
+          "settimo_mentions": 0,
+          "txt": "docs/33959/Comunicato_Ufficiale_Nr._59_del_11.12.2026.txt"
+        },
+        {
+          "name": "Regolamento Torneo delle Province Under 15 Femminile.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33959/6b1c1b0b2c3b6_Regolamento Torneo delle Province Under 15 Femminile.pdf",
+          "pages_chars": 15666,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "TORNEO DELLE PROVINCE 2027.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33959/6b1c1b0b368a3_TORNEO DELLE PROVINCE 2027.pdf",
+          "pages_chars": 10960,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "Maglia personalizzata CU59.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33959/6b1c1b0b401bf_Maglia personalizzata CU59.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-11T21:23:39+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-11T14:55:37+00:00",
+  "lastRun": "2026-12-11T21:23:39+00:00",
   "homepage": [
+    "33959",
     "33935",
     "33918",
     "33894",
     "33888",
-    "33855",
     "33952",
     "33915",
     "33886"
