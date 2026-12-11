@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T08:00:00+01:00",
+  "generatedAt": "2026-12-11T07:58:00+01:00",
   "availableFrom": "2026-12-08",
   "lastMatch": {
     "date": "2026-12-06",
     "opponent": "Partizan Bonola",
     "home": false,
-    "score": "",
+    "score": "1-2",
     "competition": "Prima Categoria girone A – 13ª giornata"
   },
   "next": {
@@ -18,18 +18,26 @@
     "competition": "Prima Categoria girone A – 14ª giornata"
   },
   "standing": {
-    "pos": 11,
+    "pos": 13,
     "of": 16,
     "pts": 12,
-    "g": 12,
+    "g": 13,
     "v": 2,
     "n": 6,
-    "p": 4,
+    "p": 5,
     "gf": 21,
-    "gs": 24,
-    "asOf": "Comunicato Ufficiale n. 56 del 03/12/2026"
+    "gs": 28,
+    "asOf": "Comunicato Ufficiale n. 58 del 10/12/2026"
   },
   "results": [
+    {
+      "date": "2026-12-06",
+      "home": true,
+      "against": "Ausonia Academy",
+      "gf": 0,
+      "gs": 4,
+      "competition": ""
+    },
     {
       "date": "2026-11-29",
       "home": true,
@@ -61,22 +69,23 @@
       "gf": 0,
       "gs": 0,
       "competition": ""
-    },
-    {
-      "date": "2026-11-01",
-      "home": true,
-      "against": "Buccinasco",
-      "gf": 1,
-      "gs": 1,
-      "competition": ""
     }
   ],
   "suspended": [
+    "Grisorio Francesco – 4 gare effettive per condotta irriguardosa verso l'arbitro (gara del 06/12, CU 58): salta la gara contro di noi",
     "Libbra Andrea – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi",
     "Vanacore Domenico – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi"
   ],
-  "notes": "Avversario e giornata ricavati dalla sequenza del calendario (14ª giornata, presumibilmente domenica 13/12): il Programma gare ufficiale non è ancora in cache, quindi orario, campo e casa/trasferta sono stimati (in casa a Cornaredo, 14:30) e vanno confermati. La Pro Peschiera è 11ª con 12 punti (2V-6N-4P, 21-24) dopo la 12ª: una sola vittoria fuori dalle ultime 5, 4 pareggi su 12 e difesa fragile (0-4 in casa con il Centro Schuster); il 6/12 ospitava l'Ausonia capolista. Il risultato ufficiale della 13ª (Partizan Bonola–Settimo e Pro Peschiera–Ausonia) e il Giudice Sportivo del 6/12 non sono ancora pubblicati: da ricontrollare per nuove squalifiche.",
+  "notes": "La Pro Peschiera arriva da 0-4 in casa con la capolista Ausonia ed è 13ª con 12 punti (2V-6N-5P, 21-28), senza vittorie nelle ultime 5 e con 10 gol subiti nelle ultime 3: sarà senza Grisorio Francesco (squalificato 4 gare). Noi veniamo dal ko 1-2 a Bonola e siamo 3° a 24 punti; Pugliese Luca è diffidato (CU 58). Il Programma gare dell'11–14 dicembre non è ancora in cache e il CU 58 non riporta variazioni per la gara: orario e campo (14:30, Cornaredo) restano da confermare.",
   "sources": [
+    {
+      "label": "Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata, Giudice Sportivo: Grisorio squalificato 4 gare)",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
+    },
+    {
+      "label": "Comunicato Ufficiale n. 58 – Classifiche",
+      "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca980118d_01_Classifiche C11_CU58.pdf"
+    },
     {
       "label": "Comunicato Ufficiale n. 56 del 03/12/2026 (risultati 12ª giornata, Giudice Sportivo: Libbra e Vanacore squalificati)",
       "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
