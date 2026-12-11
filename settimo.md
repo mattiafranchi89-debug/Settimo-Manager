@@ -1,5 +1,99 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## Programma gare dal 11 al 14 Dicembre 2026 CRL (2026-12-11)
+Pagina: https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 119
+```
+PAVIA SSD                   ACCADEMIA PAVESE            C.S.COMUNALE - CAMPO N.2                               13/12/26     14:30    14A    PAVIA                                          VIA STAFFORINI,1
+PONTEVECCHIO                UNION CALCIO BASSO PAVESE   C.S. COMUNALE "FAUSTO ROLLA"                           13/12/26     14:30    14A    MAGENTA LOC.PONTEVECCHIO                       VIA ISONZO
+ROBBIO LIBERTAS             CASTEGGIO 18 98 A.S.D.      C.S.COMUNALE N.1                                       13/12/26     14:30    14A    ROBBIO                                         VIA DELL'ARTIGIANATO
+VIGHIGNOLO                  ARCA                        C.S.VIGHIGNOLO E.A.                                    13/12/26     14:30    14A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.
+VISCONTEA PAVESE U.S.D.     SIZIANO LANTERNA            STADIO COMUNALE "ZECCONE"                              13/12/26     14:30    14A    ZECCONE                                        VIA TORRE CIVICA,3
+GIRONE F                                                                                                         DATA       ORA                                                                                             STATO GARA
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 154
+```
+POLISPORTIVA DI NOVA       AUSONIA ACADEMY             C.S.COMUNALE CAMPO 1                                   13/12/26     14:30    14A    NOVA MILANESE                                  VIA GIACOMO BRODOLINI,4
+QUINTO ROMANO A.S.D.       IRIS 1914                   C.S. "QUINTO ROMANO" N.1(E.A.                          13/12/26     14:30    14A    MILANO - QUINTO ROMANO                         VIA VITTORIO DE SICA,14
+SANGIULIANO CVS A R.L.     FROG MILANO                 C.S.COMUNALE N.1                                       13/12/26     14:30    14A    SAN GIULIANO MILANESE-SESTO U.                 VIA TOSCANA 1 SESTO ULTERIANO
+SETTIMO MILANESE           PRO PESCHIERA BORROMEO      C.S."S.PERTINI" - CAMPO N.1                            13/12/26     14:30    14A    CORNAREDO                                      VIA DELLO SPORT N.1
+VILLA S.S.D.R.L.           CENTRO SCHUSTER A.S.D.      C.S.COM. "G.MAURO" (E.A.)                              13/12/26     15:00    14A    MILANO                                         VIA USSI 18
+GIRONE B                                                                                                        DATA       ORA                                                                                                STATO GARA
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 362
+```
+FOOTBALL CLUB SEDRIANO      FATIMATRACCIA               C.S.COMUNALE"L.MAGISTRELLI"N.                          12/12/26     14:30    14A    BAREGGIO                                       VIA GIACOMO MATTEOTTI, 39             V
+FROG MILANO                 ORATORIANA VITTUONE ASD     C.S. COMUNALE - CAMPO N.1                              12/12/26     18:00    14A    MILANO                                         VIA TERESA NOCE,5
+QUINTO ROMANO A.S.D.        ROZZANO CALCIO SRL SSD      C.S. "QUINTO ROMANO" N.1(E.A.                          12/12/26     17:30    14A    MILANO - QUINTO ROMANO                         VIA VITTORIO DE SICA,14
+SETTIMO MILANESE            ORIONE                      C.S."S.PERTINI" - CAMPO N.1                            12/12/26     14:30    14A    CORNAREDO                                      VIA DELLO SPORT N.1                   V
+VICTORIA MMVII A.S.D.       BUCCINASCO                  CAMPO SPORTIVO COMUNALE                                12/12/26     15:00    14A    NOVIGLIO                                       VIA LEONARDO DA VINCI 2/2
+ACCADEMIA MILANESE          CESANO BOSCONE IDROSTAR     C.S.COMUNALE A.MORATTI N.1                             13/12/26     14:30    14A    VERMEZZO CON ZELO                              VIA ADA NEGRI, 9
+VIGHI 1967                  POL.D. U.S. CASSOLESE       C.S.VIGHIGNOLO E.A.                                    13/12/26     15:00    14A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.                       V
+
+
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 610
+```
+CASTANESE A.S.D.           OSL CALCIO GARBAGNATE ASD   C.S.COMUNALE "A.SACCHI" N.1                           12/12/26     15:00    14A    CASTANO PRIMO                                  VIA OLIMPIADI, SNC                 V
+SOLESE A.S.D.              ACCADEMIA BMV               C.S.COM.CASCINA D/SOLE CAMPO                          12/12/26     15:00    14A    BOLLATE FRAZ. CASCINA DEL SOLE                 VIA OSPITALETTO
+VELA MESERO                S.C. UNITED A.S.D.          C.S.COMUNALE (E.A.)                                   12/12/26     18:00    14A    MESERO                                         VIA VERDI,4
+VIGHI 1967                 FOOTBALL CLUB PARABIAGO     C.S.VIGHIGNOLO E.A.                                   12/12/26     18:00    14A    SETTIMO MILANESE FR.VIGHIGNOLO                 VIA PACE S.N.C.                    V
+
+
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 778
+```
+
+
+LEON S.S.D A R.L.           VILLA S.S.D.R.L.            C.S.COMUNALE N. 1 (E.A)                               12/12/26     18:00    14A    VIMERCATE                                      VIA DEGLI ATLETI,1
+SEGURO A.S.D.               ALDINI S.S.D.AR.L.          C.S.COMUNALE (E.A)                                    12/12/26     17:30    14A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13
+SS FRANCO SCARIONI 1925     AUSONIA 1931 S.C.A.R.L.     PICCOLO STADIO SCARIONI 2(E.A                         12/12/26     17:45    14A    MILANO                                         VIA TUCIDIDE 10
+ACCADEMIA PAVESE            ACCADEMY CALVAIRATE 1946    CAMPO COMUNALE N 1                                    13/12/26    09:30     14A    SANT'ALESSIO CON VIALONE                       VIA VIALONE SNC
+CIMIANO CALCIO S.S.D. ARL   ACCADEMIA INTERNAZIONALE    CAMPO "M.CASADEI" CAMPO "A"                           13/12/26     11:30    14A    MILANO                                         VIA DON CALABRIA 16
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 920
+```
+ENOTRIA 1908 SSDARL         SANGIULIANO CVS A R.L.      CENTRO SPORTIVO ENOTRIA A                             13/12/26     10:00    14A    MILANO                                         VIA C.CAZZANIGA, 26
+PRO SESTO 1913 SSD S.R.L.   SANT ANGELO                 CAMPO "BREDA"B-(E.A)                                  13/12/26    09:30     14A    SESTO SAN GIOVANNI/PARCO NORD                  VIA XX SETTEMBRE, 162(DEROGA)
+SEDRIANO                    ACCADEMIA PAVESE            CENTRO SPORTIVO COMUNALE 2 E.                         13/12/26     11:30    14A    SEDRIANO                                       VIA CAMPO SPORTIVO,12
+SEGURO A.S.D.               ALDINI S.S.D.AR.L.          C.S.COMUNALE (E.A)                                    13/12/26     11:00    14A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13
+SS FRANCO SCARIONI 1925     MAZZO 80 A.C. SSD A RL      PICCOLO STADIO SCARIONI 2(E.A                         13/12/26     11:45    14A    MILANO                                         VIA TUCIDIDE 10                         V
+GIRONE C                                                                                                        DATA       ORA                                                                                                 STATO GARA
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 1079
+```
+ENOTRIA 1908 SSDARL         VIGEVANO CALCIO 1921        C.S."ENOTRIA - CAMPO B (E.A)                           13/12/26     11:00    14A    MILANO                                         VIA C.CAZZANIGA 26
+MAZZO 80 A.C. SSD A RL      CENTRO SCHUSTER A.S.D.      C.S.COMUNALE E.A.                                      13/12/26    09:30     14A    RHO                                            VIA DE GASPERI SNC
+ROZZANO CALCIO SRL SSD      ACCADEMIA PAVESE            C.S.COMUNALE -CAMPO N.2 (EA-D                          13/12/26    09:30     14A    ROZZANO                                        VIA MONTE AMIATA 34
+SEGURO A.S.D.               CLUB MILANO S.S.D. A R.L.   C.S.COMUNALE (E.A)                                     13/12/26    09:30     14A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13
+
+
+
+```
+
+### Programma_Gare_11-14_Dicembre_2026.pdf – riga 1153
+```
+
+
+CIRCOLO GIOVANILE BRESSO    MAZZO 80 A.C. SSD A RL      C.S.COMUNALE A-(E.A)                                   12/12/26     14:30    14A    BRESSO                                         VIA GRAZIA DELEDDA SNC
+SEGURO A.S.D.               SEMPIONE HALF 1919 SSDSRL   C.S.COMUNALE (E.A)                                     12/12/26     15:00    14A    SETTIMO MILANESE LOC. SEGURO                   VIA SANDRO PERTINI 13
+ALDINI S.S.D.AR.L.          PRO SESTO 1913 SSD S.R.L.   C.S.ALDINI-RADICE(E.A)                                 13/12/26    09:30     14A    MILANO                                         VIA ORSINI 78/84
+BARANZATESE 1948 POL.D.     ACCADEMIA INTERNAZIONALE    COMUNALE "G.RAFFIN"- CAMPO 1                           13/12/26    09:30     14A    BARANZATE                                      VIA N.SAURO 160
+CENTRO SCHUSTER A.S.D.      AFFORESE G.S.D.             CENTRO SCHUSTER- CAMPO A                               13/12/26     09:45    14A    MILANO                                         VIA MORELL S.J.PADRE LODOV.N.2
+```
+
 ## COMUNICATO UFFICIALE N° 58 CRL (2026-12-10)
 Pagina: https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58
 
