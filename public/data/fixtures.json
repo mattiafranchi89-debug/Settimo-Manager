@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T02:52:59+00:00",
+  "generatedAt": "2026-12-11T14:55:42+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
     {
@@ -65,6 +65,22 @@
       "published": "2026-12-04",
       "source": "Programma gare dal 4 al 10 Dicembre 2026 CRL",
       "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026"
+    },
+    {
+      "competition": "Prima Categoria",
+      "girone": "A",
+      "round": "14A",
+      "date": "2026-12-13",
+      "time": "14:30",
+      "home": true,
+      "opponent": "PRO PESCHIERA BORROMEO",
+      "venue": "C.S.\"S.PERTINI\" - CAMPO N.1",
+      "city": "CORNAREDO",
+      "address": "VIA DELLO SPORT N.1",
+      "status": "",
+      "published": "2026-12-11",
+      "source": "Programma gare dal 11 al 14 Dicembre 2026 CRL",
+      "url": "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026"
     }
   ]
 }
