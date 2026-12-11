@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T08:01:00+01:00",
-  "lastChecked": "2026-12-07T08:01:00+01:00",
+  "updatedAt": "2026-12-11T08:05:00+01:00",
+  "lastChecked": "2026-12-11T08:05:00+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -46,7 +46,8 @@
     "https://www.crlombardia.it/news/33886/programma-gare-dal-1-al-3-dicembre-2026",
     "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
     "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026",
-    "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57"
+    "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57",
+    "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
   ],
   "items": [
     {
@@ -478,7 +479,61 @@
       "category": "Prima Categoria girone A",
       "type": "calendario",
       "text": "13ª giornata: Partizan Bonola – Settimo Milanese (in trasferta), domenica 06/12/2026 alle 17:00 al C.S. Comunale \"La Spezia\" (erba artificiale), via Famagosta 79, Milano."
+    },
+    {
+      "id": "cu58-pc-partizan",
+      "doc": "Comunicato Ufficiale n. 58",
+      "date": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "category": "Prima Categoria girone A",
+      "type": "risultato",
+      "text": "13ª giornata (06/12/2026): Partizan Bonola – Settimo Milanese 2-1, sconfitta in trasferta."
+    },
+    {
+      "id": "cu58-giudice",
+      "doc": "Comunicato Ufficiale n. 58",
+      "date": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "category": "Giudice Sportivo",
+      "type": "sanzione",
+      "text": "Gare di Prima Categoria del 6 dicembre: il calciatore Lamonaca Jacopo è squalificato per una gara effettiva per recidività in ammonizione (V infrazione) e salterà la prossima partita di campionato; l'allenatore Pugliese Luca riceve un'ammonizione con diffida (IV infrazione). Nessun altro provvedimento per il Settimo Milanese.",
+      "squalifiche": [
+        {
+          "nome": "Lamonaca Jacopo",
+          "giornate": 1,
+          "competizione": "campionato"
+        }
+      ]
+    },
+    {
+      "id": "cu58-pc-classifica",
+      "doc": "Comunicato Ufficiale n. 58",
+      "date": "2026-12-10",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+      "category": "Prima Categoria girone A",
+      "type": "classifica",
+      "text": "Classifica dopo la 13ª giornata: Settimo Milanese 3° con 24 punti in 13 gare (7 vinte, 3 pareggiate, 3 perse), 29 gol fatti e 17 subiti; in testa Ausonia Academy con 28, poi Partizan Bonola a 25; Frog Milano, Villa e Buccinasco a 23."
     }
   ],
-  "avversari": []
+  "avversari": [
+    {
+      "squadra": "PRO PESCHIERA BORROMEO",
+      "partita": "Prima Categoria – 14ª giornata, 13/12/2026 ore 14:30, in casa",
+      "data": "2026-12-13",
+      "competizione": "campionato",
+      "aggiornato": "2026-12-11T08:05:00+01:00",
+      "squalificati": [
+        {
+          "nome": "GRISORIO FRANCESCO",
+          "ruolo": "calciatore",
+          "sanzione": "4 gare effettive",
+          "competizione": "campionato",
+          "doc": "Comunicato Ufficiale n. 58",
+          "date": "2026-12-10",
+          "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
+        }
+      ],
+      "diffidati": []
+    }
+  ]
 }
