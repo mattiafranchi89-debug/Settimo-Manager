@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T07:58:00+01:00",
+  "generatedAt": "2026-12-12T07:59:00+01:00",
   "availableFrom": "2026-12-08",
   "lastMatch": {
     "date": "2026-12-06",
@@ -13,7 +13,7 @@
     "date": "2026-12-13",
     "time": "14:30",
     "home": true,
-    "venue": "C.S. \"S. Pertini\" – Campo n. 1, Cornaredo (da confermare)",
+    "venue": "C.S. \"S. Pertini\" – Campo n. 1, Cornaredo",
     "address": "Via dello Sport 1, Cornaredo",
     "competition": "Prima Categoria girone A – 14ª giornata"
   },
@@ -76,8 +76,16 @@
     "Libbra Andrea – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi",
     "Vanacore Domenico – 1 giornata per recidività in ammonizione (gara del 29/11, CU 56): scontata il 06/12, disponibile contro di noi"
   ],
-  "notes": "La Pro Peschiera arriva da 0-4 in casa con la capolista Ausonia ed è 13ª con 12 punti (2V-6N-5P, 21-28), senza vittorie nelle ultime 5 e con 10 gol subiti nelle ultime 3: sarà senza Grisorio Francesco (squalificato 4 gare). Noi veniamo dal ko 1-2 a Bonola e siamo 3° a 24 punti; Pugliese Luca è diffidato (CU 58). Il Programma gare dell'11–14 dicembre non è ancora in cache e il CU 58 non riporta variazioni per la gara: orario e campo (14:30, Cornaredo) restano da confermare.",
+  "notes": "La Pro Peschiera arriva da 0-4 in casa con la capolista Ausonia ed è 13ª con 12 punti (2V-6N-5P, 21-28), senza vittorie nelle ultime 5 e con 10 gol subiti nelle ultime 3: sarà senza Grisorio Francesco (squalificato 4 gare). Noi veniamo dal ko 1-2 a Bonola e siamo 3° a 24 punti; Pugliese Luca è diffidato (CU 58). Il Programma gare 11–14 dicembre conferma domenica 13/12 ore 14:30 al C.S. \"S. Pertini\" campo n. 1 di Cornaredo; il CU 59 dell'11/12 non contiene nuovi provvedimenti né variazioni per la Pro Peschiera o per la nostra gara.",
   "sources": [
+    {
+      "label": "Programma gare 11–14 dicembre (Settimo Milanese–Pro Peschiera Borromeo, 13/12 ore 14:30, Cornaredo)",
+      "url": "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026"
+    },
+    {
+      "label": "Comunicato Ufficiale n. 59 dell'11/12/2026 (nessun provvedimento per Pro Peschiera Borromeo)",
+      "url": "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59"
+    },
     {
       "label": "Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata, Giudice Sportivo: Grisorio squalificato 4 gare)",
       "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
@@ -99,10 +107,6 @@
       "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
     },
     {
-      "label": "Programma gare 4–10 dicembre (Partizan Bonola–Settimo e Pro Peschiera–Ausonia, 13ª giornata)",
-      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026"
-    },
-    {
       "label": "Comunicato Ufficiale n. 51 (Pro Peschiera Borromeo–Centro Schuster 0-4)",
       "url": "https://www.crlombardia.it/documenti/33819/comunicato-ufficiale-n-51"
     },
@@ -113,6 +117,10 @@
     {
       "label": "Comunicato Ufficiale n. 45 (Pro Peschiera Borromeo–Buccinasco 1-1)",
       "url": "https://www.crlombardia.it/documenti/33746/comunicato-ufficiale-n-45"
+    },
+    {
+      "label": "Programma gare 4–10 dicembre (Partizan Bonola–Settimo e Pro Peschiera–Ausonia, 13ª giornata)",
+      "url": "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026"
     }
   ]
 }
