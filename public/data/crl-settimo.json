@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-11T08:05:00+01:00",
-  "lastChecked": "2026-12-11T08:05:00+01:00",
+  "updatedAt": "2026-12-13T07:59:00+01:00",
+  "lastChecked": "2026-12-13T07:59:00+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -47,7 +47,9 @@
     "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56",
     "https://www.crlombardia.it/news/33915/programma-gare-dal-4-al-10-dicembre-2026",
     "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57",
-    "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
+    "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
+    "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026",
+    "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59"
   ],
   "items": [
     {
@@ -513,6 +515,15 @@
       "category": "Prima Categoria girone A",
       "type": "classifica",
       "text": "Classifica dopo la 13ª giornata: Settimo Milanese 3° con 24 punti in 13 gare (7 vinte, 3 pareggiate, 3 perse), 29 gol fatti e 17 subiti; in testa Ausonia Academy con 28, poi Partizan Bonola a 25; Frog Milano, Villa e Buccinasco a 23."
+    },
+    {
+      "id": "pg1114-pc-peschiera",
+      "doc": "Programma gare 11/12–14/12/2026",
+      "date": "2026-12-11",
+      "url": "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026",
+      "category": "Prima Categoria girone A",
+      "type": "calendario",
+      "text": "14ª giornata: Settimo Milanese – Pro Peschiera Borromeo (in casa), domenica 13/12/2026 alle 14:30 al C.S. \"S. Pertini\" – campo n. 1, via dello Sport 1, Cornaredo."
     }
   ],
   "avversari": [
@@ -521,7 +532,7 @@
       "partita": "Prima Categoria – 14ª giornata, 13/12/2026 ore 14:30, in casa",
       "data": "2026-12-13",
       "competizione": "campionato",
-      "aggiornato": "2026-12-11T08:05:00+01:00",
+      "aggiornato": "2026-12-13T07:59:00+01:00",
       "squalificati": [
         {
           "nome": "GRISORIO FRANCESCO",
