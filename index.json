@@ -214,63 +214,6 @@
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
     },
-    "33631": {
-      "id": "33631",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 36 CRL",
-      "number": 36,
-      "date": "2026-10-13",
-      "url": "https://www.crlombardia.it/documenti/33631/comunicato-ufficiale-n-36",
-      "files": [
-        {
-          "name": "Comunicato Ufficiale Nr. 36 del 13.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f575995_Comunicato Ufficiale Nr. 36 del 13.10.2026.pdf",
-          "pages_chars": 250900,
-          "settimo_mentions": 1,
-          "txt": "docs/33631/Comunicato_Ufficiale_Nr._36_del_13.10.2026.txt",
-          "mentions": [
-            {
-              "line": 1119,
-              "text": "BUCCINASCO                    - CENTRO SCHUSTER A.S.D.       2-2        ATLETICO SCHIAFFINO           - GIUSSANO CALCIO A.S.D.      1-2\nFROG MILANO                   - AUSONIA ACADEMY              2-5        CASSINA RIZZARDI              - LA DOMINANTE                2-1\nGARIBALDINA 1932              - PRO PESCHIERA BORROMEO       5-2        CASTELLO CITTA DI CANTU       - ITALA A.S.D.                3-1\nLEONE XIII SPORT              - SETTIMO MILANESE             0-4        LUISAGO GRANDATE ASD          - ZETA MILANO F.C. ASD        4-0\nPOLISPORTIVA DI NOVA          - PARTIZAN BONOLA ASD          3-3        MONTESOLARO G.S. A.S.D.       - LEO TEAM                    1-2\nPOLISPORTIVA OR.PA.S.         - IRIS 1914                    3-5        PRO LISSONE CALCIO            - LOMAZZO CALCIO A.S.D.       4-1\nSANGIULIANO CVS A R.L.        - NEVADA CALCIO                0-1        TRIUGGESE                     - OLIMPIA CALCIO CADORAGO     2-2"
-            }
-          ]
-        },
-        {
-          "name": "Classifiche_CR_CoppaItalia_Promozione_CU36.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f5e04c8_Classifiche_CR_CoppaItalia_Promozione_CU36.pdf",
-          "pages_chars": 75305,
-          "settimo_mentions": 0,
-          "txt": "docs/33631/Classifiche_CR_CoppaItalia_Promozione_CU36.txt"
-        },
-        {
-          "name": "Classifiche_K2_CoppaLombardia_2C_CU36.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f62224b_Classifiche_K2_CoppaLombardia_2C_CU36.pdf",
-          "pages_chars": 232072,
-          "settimo_mentions": 0,
-          "txt": "docs/33631/Classifiche_K2_CoppaLombardia_2C_CU36.txt"
-        },
-        {
-          "name": "Classifiche_C3_CoppaLombardia_3C_CU36.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f6459a9_Classifiche_C3_CoppaLombardia_3C_CU36.pdf",
-          "pages_chars": 190066,
-          "settimo_mentions": 0,
-          "txt": "docs/33631/Classifiche_C3_CoppaLombardia_3C_CU36.txt"
-        },
-        {
-          "name": "Classifiche_DL_CoppaLombardia_U15R_CU36.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f669c5f_Classifiche_DL_CoppaLombardia_U15R_CU36.pdf",
-          "pages_chars": 69668,
-          "settimo_mentions": 0,
-          "txt": "docs/33631/Classifiche_DL_CoppaLombardia_U15R_CU36.txt"
-        },
-        {
-          "name": "Maglie personalizzate CU 36.zip",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33631/6ace52f677003_Maglie personalizzate CU 36.zip",
-          "skipped": "non è un PDF"
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
     "33653": {
       "id": "33653",
       "kind": "programma-gare",
@@ -307,24 +250,6 @@
               "text": "GIRONE A                                                                                                              DATA              ORA                                                                                            STATO GARA\n\n\nALCIONE MILANO SSD A RL     BRESSO CALCIO S.R.L.                      C.S.COMUNALE (E.A)                                     17/10/26    18:00 4A    SETTIMO MILANESE LOC. SEGURO              VIA SANDRO PERTINI 13\nBORGARELLO                  FIAMMA MONZA 1970 SQ.B                    C.S. COMUNALE \"TINO LIBERALI\"                          17/10/26    16:00 4A    BORGARELLO                                VIA DEI MEZZANI,3\nCIRCOLO GIOVANILE BRESSO    WOMEN RIVANAZZANESE                       C.S.COMUNALE A-(E.A)                                   17/10/26    16:00 4A    BRESSO                                    VIA GRAZIA DELEDDA SNC\nLESMO SSD ARL               ARSAGHESE         SQ.B                    CAMPO SPORTIVO COMUNALE                                18/10/26    10:00 4A    CORREZZANA                                VIA PIERRE DE COUBERTIN"
             }
           ]
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
-    "33630": {
-      "id": "33630",
-      "kind": "programma-gare",
-      "title": "Programma gare dal 13 al 15 Ottobre 2026 CRL",
-      "number": null,
-      "date": "2026-10-13",
-      "url": "https://www.crlombardia.it/news/33630/programma-gare-dal-13-al-15-ottobre-2026",
-      "files": [
-        {
-          "name": "ProgGare_13_Ott_15_Ott_26.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33630/6ace0f128c970_ProgGare_13_Ott_15_Ott_26.pdf",
-          "pages_chars": 25143,
-          "settimo_mentions": 0,
-          "txt": "docs/33630/ProgGare_13_Ott_15_Ott_26.txt"
         }
       ],
       "fetchedAt": "2026-10-17T07:46:35+00:00"
@@ -2469,7 +2394,7 @@
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-12T20:04:17+00:00",
+  "lastRun": "2026-12-13T02:45:38+00:00",
   "homepage": [
     "33959",
     "33935",

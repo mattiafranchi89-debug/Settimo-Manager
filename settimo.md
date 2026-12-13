@@ -1635,21 +1635,3 @@ GIRONE G                                                                        
 
 
 ```
-
-## COMUNICATO UFFICIALE N° 36 CRL (2026-10-13)
-Pagina: https://www.crlombardia.it/documenti/33631/comunicato-ufficiale-n-36
-
-### Comunicato Ufficiale Nr. 36 del 13.10.2026.pdf – riga 1119
-```
-BUCCINASCO                    - CENTRO SCHUSTER A.S.D.       2-2        ATLETICO SCHIAFFINO           - GIUSSANO CALCIO A.S.D.      1-2
-FROG MILANO                   - AUSONIA ACADEMY              2-5        CASSINA RIZZARDI              - LA DOMINANTE                2-1
-GARIBALDINA 1932              - PRO PESCHIERA BORROMEO       5-2        CASTELLO CITTA DI CANTU       - ITALA A.S.D.                3-1
-LEONE XIII SPORT              - SETTIMO MILANESE             0-4        LUISAGO GRANDATE ASD          - ZETA MILANO F.C. ASD        4-0
-POLISPORTIVA DI NOVA          - PARTIZAN BONOLA ASD          3-3        MONTESOLARO G.S. A.S.D.       - LEO TEAM                    1-2
-POLISPORTIVA OR.PA.S.         - IRIS 1914                    3-5        PRO LISSONE CALCIO            - LOMAZZO CALCIO A.S.D.       4-1
-SANGIULIANO CVS A R.L.        - NEVADA CALCIO                0-1        TRIUGGESE                     - OLIMPIA CALCIO CADORAGO     2-2
-```
-
-## Programma gare dal 13 al 15 Ottobre 2026 CRL (2026-10-13)
-Pagina: https://www.crlombardia.it/news/33630/programma-gare-dal-13-al-15-ottobre-2026
-Nessuna menzione del Settimo Milanese.
