@@ -17,3 +17,12 @@
 # Il service worker va sempre riletto, altrimenti le correzioni non arrivano.
 /sw.js
   Cache-Control: no-cache
+
+# Sicurezza, per tutte le pagine: il sito non si lascia incorniciare da altri
+# siti (clickjacking sulla pagina di accesso), il browser non indovina il tipo
+# dei file e verso i link esterni (Maps, WhatsApp) parte solo l'indirizzo del
+# sito, mai la pagina aperta.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

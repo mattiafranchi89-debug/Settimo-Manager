@@ -13,6 +13,11 @@ import { fmtShort, sortPlayers, shortName, toDate } from '../lib/format';
 import { MODULES } from '../lib/modules';
 import { readFormazioneShot, rowsFromShot, planLineup } from '../lib/formazioneShot';
 import { GROUPS, groupOf } from '../lib/format';
+/** Chi ha già quel numero, in poco spazio: «CANESTR G.» (i gemelli Canestrini restano distinti). */
+const numberTag = (fullName = '') => {
+  const [surname = '', first = ''] = fullName.split(' ');
+  return `${surname.slice(0, 7)}${first ? ` ${first[0]}.` : ''}`;
+};
 /** Ordinamento in memoria: la query filtra per tipo, senza indici da creare. */
 const byDateDesc = (list) => [...list].sort((a, b) => (toDate(b.date)?.getTime() || 0) - (toDate(a.date)?.getTime() || 0));
 
@@ -653,7 +658,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
                     background: mine ? 'var(--red)' : owner ? 'var(--grey-50, #f3f3f3)' : 'var(--surface)',
                     color: mine ? '#fff' : owner ? 'var(--muted)' : 'var(--ink)' }}>
                   {n}
-                  {owner && <span style={{ display: 'block', fontSize: 9.5, fontWeight: 600 }}>{owner.fullName.split(' ')[0].slice(0, 8)}</span>}
+                  {owner && <span style={{ display: 'block', fontSize: 9.5, fontWeight: 600 }}>{numberTag(owner.fullName)}</span>}
                 </button>
               );
             })}

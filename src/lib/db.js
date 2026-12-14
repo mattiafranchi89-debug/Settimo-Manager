@@ -5,6 +5,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { notifyWrite } from './notify';
+import { useAuth } from './auth';
 
 export { where, orderBy, fbLimit as limit, serverTimestamp, increment, getDoc, getDocs, doc, collection };
 
@@ -64,17 +65,44 @@ export function useDoc(path, id, enabled = true) {
   return { data, loading };
 }
 
+// Chi può leggere config/club secondo firestore.rules (isStaff() o isTrainer()).
+const CONFIG_READERS = ['admin', 'head_coach', 'assistant_coach', 'gk_coach', 'team_manager', 'athletic_trainer'];
+
 /**
- * Staff read the full configuration; everyone else only gets the public
- * branding document, so names and logo still render correctly for them.
+ * Le impostazioni che servono anche a chi non legge config/club (giocatori,
+ * sola lettura, direttore sportivo): l'amministratore le copia in
+ * config/branding, che è pubblico. Mai numeri di telefono né link del gruppo.
+ */
+export const PUBLIC_SETTINGS = ['clubName', 'teamName', 'season', 'logoUrl', 'cassaScopo', 'cassaClassifica', 'mvpEnabled', 'tuttocampoId'];
+export const publicSettings = (club = {}) =>
+  Object.fromEntries(PUBLIC_SETTINGS.map((k) => [k, club[k] ?? DEFAULT_CLUB[k] ?? null]));
+
+/**
+ * Lo staff legge la configurazione completa; gli altri solo config/branding,
+ * con nome, logo e le impostazioni pubbliche. Prima tutti aprivano
+ * config/club: le regole la negano ai giocatori, che vedevano così i valori
+ * predefiniti (classifica della cassa e voto MVP anche se disattivati).
  */
 export function useClub() {
-  const { data, loading } = useDoc('config', 'club');
-  const { data: branding } = useDoc('config', 'branding');
+  const user = useAuth()?.user;
+  const full = !!user && user.active !== false && CONFIG_READERS.includes(user.role);
+  const { data, loading } = useDoc('config', 'club', full);
+  const { data: branding, loading: brandingLoading } = useDoc('config', 'branding');
   const club = useMemo(
     () => ({ ...DEFAULT_CLUB, ...(branding || {}), ...(data || {}) }),
     [data, branding]
   );
+
+  // L'amministratore tiene allineata la copia pubblica: una scrittura sola,
+  // quando cambia qualcosa (anche per le impostazioni salvate prima di questa versione).
+  const isAdmin = user?.role === 'admin' && full;
+  useEffect(() => {
+    if (!isAdmin || !data || brandingLoading) return;
+    const pub = publicSettings(club);
+    if (PUBLIC_SETTINGS.some((k) => (branding || {})[k] !== pub[k])) {
+      setDocument('config', 'branding', pub).catch(() => { /* riprova alla prossima apertura */ });
+    }
+  }, [isAdmin, data, branding, brandingLoading, club]);
 
   // Ricordati per la schermata di apertura, che parte prima di Firestore.
   useEffect(() => {
@@ -123,7 +151,9 @@ export const DEFAULT_CLUB = {
   cassaScopo: 'Cena di fine stagione',
   cassaClassifica: true,
   mvpEnabled: true,
-  groupLink: 'https://chat.whatsapp.com/JDptRinPVJ3G2SHYKQ6Ynd',
+  // Il link del gruppo è riservato: sta solo in config/club (Impostazioni).
+  // Scritto qui finiva nel codice pubblico del sito, leggibile senza accesso.
+  groupLink: '',
   closingLine: 'Forza Settimo! 🔴⚪',
   defaultModule: '4-3-1-2',
   tuttocampoId: 'bc1d2cc7-2af1-4ed3-bf50-b4c12bf0afaa',

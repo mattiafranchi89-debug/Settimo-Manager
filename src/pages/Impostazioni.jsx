@@ -15,7 +15,7 @@ import { rolloverPatch } from '../lib/season';
 import { errorText } from './Rosa';
 import { storage } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
-import { useClub, useCollection, setDocument, updateDocument, serverTimestamp, audit, DEFAULT_CLUB } from '../lib/db';
+import { useClub, useCollection, setDocument, updateDocument, serverTimestamp, audit, DEFAULT_CLUB, publicSettings } from '../lib/db';
 import PushCard, { TRAINER_PUSH } from '../components/PushCard';
 import { isStaff, TOOLS, can as canDo, isClassicUx, isTrainerView } from '../lib/permissions';
 import { useNavigate as useNav } from 'react-router-dom';
@@ -140,7 +140,8 @@ export default function Impostazioni() {
   const save = async () => {
     try {
     await setDocument('config', 'club', { ...form, maxCallup: Number(form.maxCallup) || 20, cardThresholds: parseThresholds(form.cardThresholds) || LEAGUE_THRESHOLDS, cupCardsPerSuspension: Number(form.cupCardsPerSuspension) || 2, updatedAt: serverTimestamp() });
-    await setDocument('config', 'branding', { clubName: form.clubName, season: form.season, logoUrl: form.logoUrl });
+    // Copia pubblica per giocatori e sola lettura (cassa, voto MVP, girone).
+    await setDocument('config', 'branding', publicSettings(form));
     await audit(user, 'club.update', 'config/club');
     toast('Configurazione salvata');
     } catch (e) { toast(errorText(e), 'error'); }
@@ -157,7 +158,7 @@ export default function Impostazioni() {
       const url = await getDownloadURL(r);
       setForm((f) => ({ ...f, logoUrl: url }));
       await setDocument('config', 'club', { logoUrl: url, updatedAt: serverTimestamp() });
-      await setDocument('config', 'branding', { clubName: form.clubName, season: form.season, logoUrl: url });
+      await setDocument('config', 'branding', publicSettings({ ...form, logoUrl: url }));
       toast('Logo aggiornato');
     } catch {
       toast('Caricamento non riuscito. Verifica le regole di Storage.', 'error');
@@ -303,8 +304,8 @@ export default function Impostazioni() {
         <Field label="Nome di chi riceve la convocazione" hint="Compare sul primo pulsante della convocazione. Vuoto: si usa il destinatario della distinta.">
           <Input value={form.convocazioneNome || ''} onChange={set('convocazioneNome')} placeholder="Mattia" />
         </Field>
-        <Field label="WhatsApp di chi riceve la convocazione" hint="Solo cifre con prefisso: 393333307032.">
-          <Input value={form.convocazionePhone || ''} onChange={set('convocazionePhone')} placeholder="393333307032" inputMode="numeric" />
+        <Field label="WhatsApp di chi riceve la convocazione" hint="Solo cifre con prefisso: 393331234567.">
+          <Input value={form.convocazionePhone || ''} onChange={set('convocazionePhone')} placeholder="393331234567" inputMode="numeric" />
         </Field>
         <Field label="Nome di chi compila la distinta" hint="Compare sul pulsante di invio, così sai a chi stai mandando.">
           <Input value={form.distintaNome || ''} onChange={set('distintaNome')} placeholder="Mattia" />
