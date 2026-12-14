@@ -660,6 +660,10 @@ export function applyAuto(scout = {}, auto) {
     const extra = auto.suspended.filter((s) => !have.some((h) => sameTeam(h.split(/[–-]/)[0], s.split(/[–-]/)[0])));
     out.suspended = [...have, ...extra];
   }
+  // Statistiche Tuttocampo e giocatori chiave dall'aggiornamento automatico:
+  // i valori automatici, più recenti, vincono sui campi in comune.
+  if (auto.tcStats) out.tcStats = mergeTcStats(scout.tcStats || {}, auto.tcStats);
+  if (auto.players?.length) out.players = mergeRoster(scout.players || [], auto.players);
   return out;
 }
 
