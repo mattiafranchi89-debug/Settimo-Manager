@@ -5,7 +5,7 @@ import { playerInsight } from '../lib/insights';
 import { suspendedIn, compBucket } from '../lib/discipline';
 import { Card, Kpi, Badge, Empty, Loading, Alert, Bars, Button } from '../components/ui';
 import { Link } from 'react-router-dom';
-import { fmtShort, fmtDate, toDate, sortPlayers, seasonStart } from '../lib/format';
+import { fmtShort, fmtDate, toDate, sortPlayers, seasonStart, shortName } from '../lib/format';
 import { can } from '../lib/permissions';
 import { ensureAttendanceSummaries } from '../lib/trainings';
 import { goalsByCause, setPieceBalance } from '../lib/goalCauses';
@@ -176,7 +176,7 @@ function Rotazione({ players, matchStats = [] }) {
         <Kpi value={total} label="Gare chiuse" />
       </div>
       <Card title="Minuti giocati su quelli disponibili">
-        <Bars rows={rows.map((r) => ({ label: r.p.fullName.split(' ')[0], value: r.pct, color: r.pct >= 70 ? 'var(--red)' : r.pct < 10 ? 'var(--orange)' : 'var(--ink-soft)' }))} max={100} unit="%" />
+        <Bars rows={rows.map((r) => ({ key: r.p.id, label: shortName(r.p.fullName), value: r.pct, color: r.pct >= 70 ? 'var(--red)' : r.pct < 10 ? 'var(--orange)' : 'var(--ink-soft)' }))} max={100} unit="%" labelWidth={124} />
         <p><small>Rosso: chi gioca quasi sempre. Arancione: chi quasi mai. È il quadro da avere in mente prima dei colloqui.</small></p>
       </Card>
     </>
@@ -312,9 +312,9 @@ function Disciplina({ players, club }) {
   if (!rows.length) return <Card><Empty title="Nessun cartellino" /></Card>;
   return (
     <Card title="Ammonizioni in campionato">
-      <Bars rows={rows.map((r) => ({ label: r.p.fullName.split(' ')[0], value: r.i.yellow, color: r.i.diffidaIn.includes('campionato') ? 'var(--orange)' : 'var(--ink-soft)' }))} />
+      <Bars rows={rows.map((r) => ({ key: r.p.id, label: shortName(r.p.fullName), value: r.i.yellow, color: r.i.diffidaIn.includes('campionato') ? 'var(--orange)' : 'var(--ink-soft)' }))} labelWidth={124} />
       <small style={{ display: 'block', marginTop: 6, color: 'var(--muted)' }}>
-        Coppa Lombardia a parte (non fa cumulo): {rows.filter((r) => r.i.cup.yellow || r.i.cup.red).map((r) => `${r.p.fullName.split(' ')[0]} ${r.i.cup.yellow}🟨${r.i.cup.red ? ` ${r.i.cup.red}🟥` : ''}`).join(' · ') || 'nessun cartellino'}.
+        Coppa Lombardia a parte (non fa cumulo): {rows.filter((r) => r.i.cup.yellow || r.i.cup.red).map((r) => `${shortName(r.p.fullName)} ${r.i.cup.yellow}🟨${r.i.cup.red ? ` ${r.i.cup.red}🟥` : ''}`).join(' · ') || 'nessun cartellino'}.
       </small>
       <div className="btnrow" style={{ marginTop: 10 }}>
         {rows.filter((r) => r.i.diffidaIn.length).map((r) => <Badge key={`d${r.p.id}`} tone="orange">{r.p.fullName} in diffida ({where(r.i.diffidaIn)})</Badge>)}
