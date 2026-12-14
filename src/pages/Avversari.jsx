@@ -225,7 +225,7 @@ export default function Avversari() {
                 </Button>
               </div>
               {autoHere && <AutoCard auto={autoHere} applied={autoApplied} canWrite={canWrite}
-                onApply={() => save({ standing: scout.standing || null, results: scout.results || [], suspended: scout.suspended || [], autoAppliedAt: autoHere.generatedAt }, 'Aggiornamento salvato nella scheda')} />}
+                onApply={() => save({ standing: scout.standing || null, results: scout.results || [], suspended: scout.suspended || [], tcStats: scout.tcStats || null, players: scout.players || [], autoAppliedAt: autoHere.generatedAt }, 'Aggiornamento salvato nella scheda')} />}
               <StandingCard scout={scout} canWrite={canWrite} onSave={save} />
               <FormCard scout={scout} canWrite={canWrite} onSave={save} refDate={now} />
               <RosterCard scout={scout} canWrite={canWrite} onSave={save} refDate={ref} />
