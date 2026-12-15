@@ -1,43 +1,35 @@
 {
-  "generatedAt": "2026-12-14T09:45:00+01:00",
-  "availableFrom": "2026-12-14",
+  "generatedAt": "2026-12-15T07:59:00+01:00",
+  "availableFrom": "2026-12-15",
   "lastMatch": {
     "date": "2026-12-13",
     "opponent": "Pro Peschiera Borromeo",
     "home": true,
-    "score": "3-0",
+    "score": "",
     "competition": "Prima Categoria girone A – 14ª giornata"
   },
   "next": {
-    "opponent": "Ausonia 1931",
+    "opponent": "Ausonia Academy",
     "date": "2026-12-20",
     "time": "14:30",
     "home": false,
-    "venue": "Centro Sportivo Ausonia 1931",
-    "address": "Milano",
+    "venue": "C.S. Ausonia 1931 (erba artificiale)",
+    "address": "Via Bonfadini 18 ang. Via Varsavia, Milano",
     "competition": "Prima Categoria girone A – 15ª giornata"
   },
   "standing": {
     "pos": 1,
     "of": 16,
-    "pts": 31,
-    "g": 14,
-    "v": 9,
+    "pts": 28,
+    "g": 13,
+    "v": 8,
     "n": 4,
     "p": 1,
-    "gf": 35,
-    "gs": 16,
-    "asOf": "Tuttocampo, provvisoria dopo la 14ª giornata"
+    "gf": 32,
+    "gs": 15,
+    "asOf": "Comunicato Ufficiale n. 58 del 10/12/2026"
   },
   "results": [
-    {
-      "date": "2026-12-13",
-      "home": true,
-      "against": "Iris 1914",
-      "gf": 3,
-      "gs": 1,
-      "competition": ""
-    },
     {
       "date": "2026-12-06",
       "home": false,
@@ -69,9 +61,60 @@
       "gf": 3,
       "gs": 1,
       "competition": ""
+    },
+    {
+      "date": "2026-11-08",
+      "home": false,
+      "against": "Iris 1914",
+      "gf": 1,
+      "gs": 0,
+      "competition": ""
+    },
+    {
+      "date": "2026-10-28",
+      "home": true,
+      "against": "Carugate Calcio (d.t.s.)",
+      "gf": 2,
+      "gs": 3,
+      "competition": "Coppa"
     }
   ],
   "suspended": [],
+  "notes": "Ausonia Academy (nei comunicati CRL; «Ausonia 1931» è il nome del campo) è capolista con 28 punti dopo la 13ª, miglior difesa del girone (15 subiti) e 6 vittorie di fila in campionato con appena 2 gol subiti nelle ultime 5; noi eravamo terzi a 24, quindi è lo scontro diretto per la vetta. Nei Giudici Sportivi di campionato dei CU 37-58 non risultano squalifiche né diffide per l'Ausonia; Ruscelli Antonio (4 gare) e Cherchi Luca (allenatore, 3 gare) sono stati squalificati in Coppa Lombardia (CU 44, gara del 28/10): sanzioni di coppa, da verificare se pesano sul campionato. Mancano ancora dalla cache CRL il comunicato con i risultati del 13/12 (nostro 14° turno e Ausonia–Iris 1914), la classifica aggiornata e il programma gare con la conferma di data e ora (20/12 alle 14:30 da confermare); le statistiche dettagliate (tcStats, players) sono quelle del 14/12 e non sono state ricontrollate.",
+  "sources": [
+    {
+      "label": "CRL – Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
+    },
+    {
+      "label": "CRL – Classifiche CU 58 (Prima Categoria girone A dopo la 13ª)",
+      "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca980118d_01_Classifiche C11_CU58.pdf"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 56 del 03/12/2026 (12ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 54 del 26/11/2026 (11ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 51 del 19/11/2026 (10ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33819/comunicato-ufficiale-n-51"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 48 del 12/11/2026 (9ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33781/comunicato-ufficiale-n-48"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 44 del 03/11/2026 (Coppa Lombardia, secondo turno)",
+      "url": "https://www.crlombardia.it/documenti/33743/comunicato-ufficiale-n-44"
+    },
+    {
+      "label": "CRL – Programma gare 16-19 ottobre 2026 (campo e indirizzo Ausonia Academy)",
+      "url": "https://www.crlombardia.it/news/33653/programma-gare-dal-16-al-19-ottobre-2026"
+    }
+  ],
   "tcStats": {
     "asOf": "2026-12-14",
     "chartsAsOf": "2026-12-14",
@@ -237,21 +280,6 @@
       "apps": 10,
       "starts": 10,
       "minutes": 860
-    }
-  ],
-  "notes": "Ausonia capolista con 31 punti (9V-4N-1P, 35-16), 7 vittorie consecutive e imbattuta da 11: la classifica progressiva dice 13ª alla 3ª giornata, poi salita continua, prima dalla 11ª, con 21 punti nelle ultime 7. Attacco da 2,5 gol a partita: il picco è tra 16' e 30' (9 gol), nei primi 15' non segna mai; primo tempo 16 gol, secondo 14. Difesa: 16 subiti, 8 in casa e 8 fuori; fasce deboli l'avvio (2 subiti nei primi 15') e il finale di primo tempo (3 tra 31' e 45'). In casa 14 punti e 18 gol, fuori 17 punti: rende più in trasferta, ma domenica gioca in casa. Uomini chiave: Inzerauto 9 gol in 786' e 4 MVP, De Bonis 5 gol e 5 assist, Gentile 5 gol; Marsanasco unico sempre presente (14 presenze). Squadra pulita: 2 ammonizioni e 2 espulsioni in stagione; rigori 1 a favore, 3 contro. Noi arriviamo dal 3-0 alla Pro Peschiera, terzi a 27 punti, a -4 da loro: scontro diretto per riaprire la corsa. Attenzione: gol per tempo e per minuto Tuttocampo sommano 30 fatti e 12 subiti contro totali 35 e 16 (contano solo i gol con minuto registrato). Squalificati da verificare sul prossimo comunicato CRL.",
-  "sources": [
-    {
-      "label": "Tuttocampo – Statistiche Ausonia 1931 (Prima Categoria girone A)",
-      "url": "https://www.tuttocampo.it/Lombardia/MI/PrimaCategoria/GironeA/Squadra/Ausonia1931/675726/Statistiche"
-    },
-    {
-      "label": "Tuttocampo – Ausonia 1931–Settimo Milanese, 15ª giornata, 20/12 ore 14:30",
-      "url": "https://www.tuttocampo.it/Lombardia/MI/PrimaCategoria/GironeA/Partita/15.1/ausonia-1931-settimo-milanese"
-    },
-    {
-      "label": "Tuttocampo – Risultati Prima Categoria girone A",
-      "url": "https://www.tuttocampo.it/Lombardia/MI/PrimaCategoria/GironeA/Risultati"
     }
   ]
 }
