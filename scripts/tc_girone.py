@@ -23,6 +23,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from html import unescape
@@ -41,9 +43,21 @@ MONTHS = {m: i + 1 for i, m in enumerate("gennaio febbraio marzo aprile maggio g
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "it-IT,it;q=0.9"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+    # I widget Tuttocampo a volte non rispondono ai runner GitHub (run
+    # fallite dopo ~40s, riuscite in ~10s): tre tentativi prima di arrendersi,
+    # così una risposta lenta non fa perdere l'aggiornamento della domenica.
+    last = None
+    for attempt in range(3):
+        if attempt:
+            time.sleep(10 * attempt)
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "it-IT,it;q=0.9"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = e
+            print(f"Tuttocampo: tentativo {attempt + 1} fallito ({e})", file=sys.stderr)
+    raise last
 
 
 def text(s):
