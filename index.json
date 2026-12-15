@@ -2284,16 +2284,69 @@
         }
       ],
       "fetchedAt": "2026-12-15T13:27:35+00:00"
+    },
+    "33967": {
+      "id": "33967",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 60 CRL",
+      "number": 60,
+      "date": "2026-12-15",
+      "url": "https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 60 del 15.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33967/6b2152132bf7b_Comunicato Ufficiale Nr. 60 del 15.12.2026.pdf",
+          "pages_chars": 52809,
+          "settimo_mentions": 0,
+          "txt": "docs/33967/Comunicato_Ufficiale_Nr._60_del_15.12.2026.txt"
+        },
+        {
+          "name": "01_Classifiche C5_CU60.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33967/6b21521346ffd_01_Classifiche C5_CU60.pdf",
+          "pages_chars": 12935,
+          "settimo_mentions": 0,
+          "txt": "docs/33967/01_Classifiche_C5_CU60.txt"
+        },
+        {
+          "name": "02_Naz_U17_Convocati CR LOMBARDIA.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33967/6b2152135598c_02_Naz_U17_Convocati CR LOMBARDIA.pdf",
+          "pages_chars": 2847,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "03_Programma Gare Coppe.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33967/6b2152135deb4_03_Programma Gare Coppe.pdf",
+          "pages_chars": 29555,
+          "settimo_mentions": 2,
+          "txt": "docs/33967/03_Programma_Gare_Coppe.txt",
+          "mentions": [
+            {
+              "line": 232,
+              "text": "\n\n\nVIGHIGNOLO                              C.O.B. 91                                 C.S.VIGHIGNOLO E.A.                              02/02/2027      20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO                    VIA PACE S.N.C.\nGIRONE O3                                                                                                                       DATA             ORA                                                                                                         STATO GARA\n\n"
+            },
+            {
+              "line": 330,
+              "text": "\n\n\nVIGHIGNOLO                               BARANZATESE 1948 POL.D.                 C.S.VIGHIGNOLO E.A.                                18/02/2027     20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO                VIA PACE S.N.C.\nGIRONE Q3                                                                                                                      DATA              ORA                                                                                                  STATO GARA\n\n"
+            }
+          ]
+        },
+        {
+          "name": "Maglie personalizzate CU60.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33967/6b2152136b6b7_Maglie personalizzate CU60.zip",
+          "skipped": "non è un PDF"
+        }
+      ],
+      "fetchedAt": "2026-12-15T19:27:52+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-15T13:27:35+00:00",
+  "lastRun": "2026-12-15T19:27:52+00:00",
   "homepage": [
+    "33967",
     "33959",
     "33935",
     "33918",
     "33894",
-    "33888",
     "33965",
     "33952"
   ],

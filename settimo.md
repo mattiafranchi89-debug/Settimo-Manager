@@ -1,5 +1,30 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 60 CRL (2026-12-15)
+Pagina: https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60
+
+### 03_Programma Gare Coppe.pdf – riga 232
+```
+
+
+
+VIGHIGNOLO                              C.O.B. 91                                 C.S.VIGHIGNOLO E.A.                              02/02/2027      20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO                    VIA PACE S.N.C.
+GIRONE O3                                                                                                                       DATA             ORA                                                                                                         STATO GARA
+
+
+```
+
+### 03_Programma Gare Coppe.pdf – riga 330
+```
+
+
+
+VIGHIGNOLO                               BARANZATESE 1948 POL.D.                 C.S.VIGHIGNOLO E.A.                                18/02/2027     20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO                VIA PACE S.N.C.
+GIRONE Q3                                                                                                                      DATA              ORA                                                                                                  STATO GARA
+
+
+```
+
 ## Programma gare dal 15 al 17 Dicembre 2026 CRL (2026-12-15)
 Pagina: https://www.crlombardia.it/news/33965/programma-gare-dal-15-al-17-dicembre-2026
 
