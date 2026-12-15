@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T07:59:00+01:00",
-  "lastChecked": "2026-12-13T07:59:00+01:00",
+  "updatedAt": "2026-12-15T08:05:00+01:00",
+  "lastChecked": "2026-12-15T08:05:00+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -526,25 +526,5 @@
       "text": "14ª giornata: Settimo Milanese – Pro Peschiera Borromeo (in casa), domenica 13/12/2026 alle 14:30 al C.S. \"S. Pertini\" – campo n. 1, via dello Sport 1, Cornaredo."
     }
   ],
-  "avversari": [
-    {
-      "squadra": "PRO PESCHIERA BORROMEO",
-      "partita": "Prima Categoria – 14ª giornata, 13/12/2026 ore 14:30, in casa",
-      "data": "2026-12-13",
-      "competizione": "campionato",
-      "aggiornato": "2026-12-13T07:59:00+01:00",
-      "squalificati": [
-        {
-          "nome": "GRISORIO FRANCESCO",
-          "ruolo": "calciatore",
-          "sanzione": "4 gare effettive",
-          "competizione": "campionato",
-          "doc": "Comunicato Ufficiale n. 58",
-          "date": "2026-12-10",
-          "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
-        }
-      ],
-      "diffidati": []
-    }
-  ]
+  "avversari": []
 }
