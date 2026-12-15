@@ -2260,18 +2260,42 @@
         }
       ],
       "fetchedAt": "2026-12-11T21:23:39+00:00"
+    },
+    "33965": {
+      "id": "33965",
+      "kind": "programma-gare",
+      "title": "Programma gare dal 15 al 17 Dicembre 2026 CRL",
+      "number": null,
+      "date": "2026-12-15",
+      "url": "https://www.crlombardia.it/news/33965/programma-gare-dal-15-al-17-dicembre-2026",
+      "files": [
+        {
+          "name": "Programma_Gare_15-17_Dicembre_2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/33965/6b212583825c3_Programma_Gare_15-17_Dicembre_2026.pdf",
+          "pages_chars": 21022,
+          "settimo_mentions": 1,
+          "txt": "docs/33965/Programma_Gare_15-17_Dicembre_2026.txt",
+          "mentions": [
+            {
+              "line": 49,
+              "text": "GIRONE F                                                                                              DATA       ORA                                                                                     STATO GARA\n\n\nSETTIMO MILANESE           BUCCINASCO         C.S. \"REAL CAMP\"N.1 E.A.                               17/12/26    21:15     12A   TREZZANO SUL NAVIGLIO                          VIA DON CASALEGGI 4          K\n\n\n"
+            }
+          ]
+        }
+      ],
+      "fetchedAt": "2026-12-15T13:27:35+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-15T08:31:53+00:00",
+  "lastRun": "2026-12-15T13:27:35+00:00",
   "homepage": [
     "33959",
     "33935",
     "33918",
     "33894",
     "33888",
-    "33952",
-    "33915"
+    "33965",
+    "33952"
   ],
   "errors": [],
   "notRegional": [

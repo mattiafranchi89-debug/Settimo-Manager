@@ -1,5 +1,19 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## Programma gare dal 15 al 17 Dicembre 2026 CRL (2026-12-15)
+Pagina: https://www.crlombardia.it/news/33965/programma-gare-dal-15-al-17-dicembre-2026
+
+### Programma_Gare_15-17_Dicembre_2026.pdf – riga 49
+```
+GIRONE F                                                                                              DATA       ORA                                                                                     STATO GARA
+
+
+SETTIMO MILANESE           BUCCINASCO         C.S. "REAL CAMP"N.1 E.A.                               17/12/26    21:15     12A   TREZZANO SUL NAVIGLIO                          VIA DON CASALEGGI 4          K
+
+
+
+```
+
 ## COMUNICATO UFFICIALE N° 59 CRL (2026-12-11)
 Pagina: https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59
 Nessuna menzione del Settimo Milanese.
