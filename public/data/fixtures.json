@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-11T14:55:42+00:00",
+  "generatedAt": "2026-12-16T00:44:12+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
-    {
-      "competition": "Prima Categoria",
-      "girone": "A",
-      "round": "10A",
-      "date": "2026-11-15",
-      "time": "14:30",
-      "home": true,
-      "opponent": "FROG MILANO",
-      "venue": "C.S.\"S.PERTINI\" - CAMPO N.1",
-      "city": "CORNAREDO",
-      "address": "VIA DELLO SPORT N.1",
-      "status": "",
-      "published": "2026-11-13",
-      "source": "Programma Gare dal 13 al 16 Novembre 2026 CRL",
-      "url": "https://www.crlombardia.it/news/33804/programma-gare-dal-13-al-16-novembre-2026"
-    },
     {
       "competition": "Prima Categoria",
       "girone": "A",
