@@ -1,128 +1,5 @@
 {
   "docs": {
-    "33661": {
-      "id": "33661",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 39 CRL",
-      "number": 39,
-      "date": "2026-10-16",
-      "url": "https://www.crlombardia.it/documenti/33661/comunicato-ufficiale-n-39",
-      "files": [
-        {
-          "name": "a) CU_n__157_A_FIGC_-_Norme_Procedurali_per_le_assemblee_della_Lega_Nazionale_Dilettanti.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf79e5cd_a) CU_n__157_A_FIGC_-_Norme_Procedurali_per_le_assemblee_della_Lega_Nazionale_Dilettanti.pdf",
-          "pages_chars": 134960,
-          "settimo_mentions": 0
-        },
-        {
-          "name": "Comunicato Ufficiale Nr. 39 del 16.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25c5e39909_Comunicato Ufficiale Nr. 39 del 16.10.2026.pdf",
-          "pages_chars": 28699,
-          "settimo_mentions": 0,
-          "txt": "docs/33661/Comunicato_Ufficiale_Nr._39_del_16.10.2026.txt"
-        },
-        {
-          "name": "b) Comunicato LND n. 130 e FIGC n. 5 del 09.10.2026 - Convocazione Assemblea Federale Elettiva.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf7c18e8_b) Comunicato LND n. 130 e FIGC n. 5 del 09.10.2026 - Convocazione Assemblea Federale Elettiva.pdf",
-          "pages_chars": 39599,
-          "settimo_mentions": 0
-        },
-        {
-          "name": "c) Elenco aventi diritto voto al 16.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf7d9561_c) Elenco aventi diritto voto al 16.10.2026.pdf",
-          "pages_chars": 38482,
-          "settimo_mentions": 1,
-          "txt": "docs/33661/c_Elenco_aventi_diritto_voto_al_16.10.2026.txt",
-          "mentions": [
-            {
-              "line": 440,
-              "text": "822    49030 SESTESE CALCIO              869    67533 TALAMONESE A.S.D.\n823   935813 SESTO 2012 SSD A R.L.       870   675121 TAVERNOLA\n824    73422 SETTALESE                   871   930599 TEAM OUT A.S.D.\n825    78762 SETTIMO MILANESE            872    51880 TERNATESE CALCIO ASD\n826   964087 SILVANO PIETRA A.S.D.       873    51960 TERRAZZANO\n827    73987 SIRTORESE                   874    73307 TICINIA ROBECCHETTO\n828    62138 SIZIANO LANTERNA            875    52210 TIRANESE A.S.D."
-            }
-          ]
-        },
-        {
-          "name": "d) Modulo A) - Delega di rappresentanza extra-societaria.docx",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf7ed1a4_d) Modulo A) - Delega di rappresentanza extra-societaria.docx",
-          "skipped": "non è un PDF"
-        },
-        {
-          "name": "e) Modulo B) - delega intrasocietaria.docx",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf80f05f_e) Modulo B) - delega intrasocietaria.docx",
-          "skipped": "non è un PDF"
-        },
-        {
-          "name": "f) Elenco non aventi diritto voto al 16.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf81f040_f) Elenco non aventi diritto voto al 16.10.2026.pdf",
-          "pages_chars": 8510,
-          "settimo_mentions": 0
-        },
-        {
-          "name": "g) Vademecum modifica recapiti telefonici e indirizzi e-mail Anagrafe Federale.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33661/6ad25bf8279a4_g) Vademecum modifica recapiti telefonici e indirizzi e-mail Anagrafe Federale.pdf",
-          "pages_chars": 4,
-          "settimo_mentions": 0
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
-    "33657": {
-      "id": "33657",
-      "kind": "comunicato",
-      "title": "COMUNICATO UFFICIALE N° 38 CRL",
-      "number": 38,
-      "date": "2026-10-16",
-      "url": "https://www.crlombardia.it/documenti/33657/comunicato-ufficiale-n-38",
-      "files": [
-        {
-          "name": "Comunicato Ufficiale Nr. 38 del 16.10.2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33657/6ad2152861fab_Comunicato Ufficiale Nr. 38 del 16.10.2026.pdf",
-          "pages_chars": 8136,
-          "settimo_mentions": 0,
-          "txt": "docs/33657/Comunicato_Ufficiale_Nr._38_del_16.10.2026.txt"
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
-    "33653": {
-      "id": "33653",
-      "kind": "programma-gare",
-      "title": "Programma gare dal 16 al 19 Ottobre 2026 CRL",
-      "number": null,
-      "date": "2026-10-16",
-      "url": "https://www.crlombardia.it/news/33653/programma-gare-dal-16-al-19-ottobre-2026",
-      "files": [
-        {
-          "name": "Programma_Gare_16-19_Ottobre_2026.pdf",
-          "url": "https://www.crlombardia.it/storage/uploads/files/33653/6ad1e2a360ac9_Programma_Gare_16-19_Ottobre_2026.pdf",
-          "pages_chars": 244054,
-          "settimo_mentions": 5,
-          "txt": "docs/33653/Programma_Gare_16-19_Ottobre_2026.txt",
-          "mentions": [
-            {
-              "line": 155,
-              "text": "PARTIZAN BONOLA ASD         POLISPORTIVA OR.PA.S.                    C.S.COMUNALE \"LA SPEZIA\"(E.A)                          18/10/26    17:00 6A    MILANO                                    VIA FAMAGOSTA,79\nPRO PESCHIERA BORROMEO      POLISPORTIVA DI NOVA                     CAMPO COMUNALE DI LINATE                               18/10/26    15:30 6A    PESCHIERA BORROMEO FRAZ.LINATE            VIA PASCOLI SNC\nQUINTO ROMANO A.S.D.        SANGIULIANO CVS A R.L.                   C.S. \"QUINTO ROMANO\" N.1(E.A.                          18/10/26    15:30 6A    MILANO - QUINTO ROMANO                    VIA VITTORIO DE SICA,14\nSETTIMO MILANESE            GARIBALDINA 1932                         C.S.\"S.PERTINI\" - CAMPO N.1                            18/10/26    15:30 6A    CORNAREDO                                 VIA DELLO SPORT N.1\nGIRONE B                                                                                                             DATA              ORA                                                                                            STATO GARA\n\n"
-            },
-            {
-              "line": 380,
-              "text": "\nCESANO BOSCONE IDROSTAR     VIGHI 1967                               C.S. \"QUINTO ROMANO\" N.1(E.A.                          17/10/26    15:30 6A    MILANO - QUINTO ROMANO                    VIA VITTORIO DE SICA,14                 V\nORATORIANA VITTUONE ASD     BUCCINASCO                               ORATORIO SAN LUIGI -CAMPO N.1                          17/10/26    17:30 6A    VITTUONE                                  VIA BIXIO,17\nPOL.D. U.S. CASSOLESE       SETTIMO MILANESE                         CAMPO SPORTIVO COMUNALE N.1                            17/10/26    14:30 6A    CASSOLNOVO                                VIA GENOVA\nQUINTO ROMANO A.S.D.        VICTORIA MMVII A.S.D.                    C.S. \"QUINTO ROMANO\" N.1(E.A.                          17/10/26    17:30 6A    MILANO - QUINTO ROMANO                    VIA VITTORIO DE SICA,14\nROZZANO CALCIO SRL SSD      FATIMATRACCIA                            C.S.COMUNALE -CAMPO N.2 (EA-D                          17/10/26    16:45 6A    ROZZANO                                   VIA MONTE AMIATA 34\nACCADEMIA MILANESE          FOOTBALL CLUB SEDRIANO                   C.S.COMUNALE A.MORATTI N.1                             18/10/26    14:30 6A    VERMEZZO CON ZELO                         VIA ADA NEGRI, 9"
-            },
-            {
-              "line": 602,
-              "text": "BASE 96 SEVESO              S.C. UNITED A.S.D.                        C.S.COMUNALE \"ENRICO COLOMBO\"                          17/10/26    15:30 6A    SEVESO                                    VIA MONTE ROSA,30\nCENTRO GIOV. BOFFALORESE    SOLESE A.S.D.                             C.S.COMUNALE \"UMBERTO RE\" N.1                          17/10/26    15:00 6A    BOFFALORA SOPRA TICINO                    VIA GIULINI S.N.C.\nFOOTBALL CLUB PARABIAGO     OSL CALCIO GARBAGNATE ASD                 C.S.\"LIBERO FERRARIO\" (E.A)                            17/10/26    18:30 6A    PARABIAGO                                 VIA MARCONI ANG.VIA ALFIERI\nVIGHI 1967                  TRIESTINA 1946                            C.S.VIGHIGNOLO E.A.                                    17/10/26     18:15 6A   SETTIMO MILANESE FR.VIGHIGNOLO            VIA PACE S.N.C.\nVIGOR F.C. A.S.D.           O.SA.F. A.S.D. G.S.O.                     C.S.COMUNALE \"ENRICO TOTI\"                             17/10/26    16:00 6A    PADERNO DUGNANO                           VIA RENATO SERRA SNC\n\n"
-            },
-            {
-              "line": 705,
-              "text": "FRIGIROLA 1952              REAL BASIGLIO MILANO 3 SS               C.S.COMUNALE \"FRIGIROLA\"                               18/10/26    18:00 6A    PAVIA                                     VIA SCARENZIO,4\nPOL. SAN BIAGIO A.S.D.      ROGOREDO 1984 A.S.D.                    C.S. COMUNALE \"EDWARD BREDA\"                           18/10/26    15:00 6A    CODOGNO                                   VIA DUCA D'AOSTA\nVICTORIA MMVII A.S.D.       SANGIULIANO CVS A R.L.                  CAMPO SPORTIVO COMUNALE                                18/10/26    10:00 6A    NOVIGLIO                                  VIA LEONARDO DA VINCI 2/2\nVIGHIGNOLO                  VIGE MILANO A.S.D.                      C.S.VIGHIGNOLO E.A.                                    18/10/26     11:00 6A   SETTIMO MILANESE FR.VIGHIGNOLO            VIA PACE S.N.C.\nGIRONE D                                                                                                            DATA              ORA                                                                                            STATO GARA\n\n"
-            },
-            {
-              "line": 1409,
-              "text": "GIRONE A                                                                                                              DATA              ORA                                                                                            STATO GARA\n\n\nALCIONE MILANO SSD A RL     BRESSO CALCIO S.R.L.                      C.S.COMUNALE (E.A)                                     17/10/26    18:00 4A    SETTIMO MILANESE LOC. SEGURO              VIA SANDRO PERTINI 13\nBORGARELLO                  FIAMMA MONZA 1970 SQ.B                    C.S. COMUNALE \"TINO LIBERALI\"                          17/10/26    16:00 4A    BORGARELLO                                VIA DEI MEZZANI,3\nCIRCOLO GIOVANILE BRESSO    WOMEN RIVANAZZANESE                       C.S.COMUNALE A-(E.A)                                   17/10/26    16:00 4A    BRESSO                                    VIA GRAZIA DELEDDA SNC\nLESMO SSD ARL               ARSAGHESE         SQ.B                    CAMPO SPORTIVO COMUNALE                                18/10/26    10:00 4A    CORREZZANA                                VIA PIERRE DE COUBERTIN"
-            }
-          ]
-        }
-      ],
-      "fetchedAt": "2026-10-17T07:46:35+00:00"
-    },
     "33669": {
       "id": "33669",
       "kind": "comunicato",
@@ -2340,7 +2217,7 @@
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-15T19:27:52+00:00",
+  "lastRun": "2026-12-16T00:44:08+00:00",
   "homepage": [
     "33967",
     "33959",
