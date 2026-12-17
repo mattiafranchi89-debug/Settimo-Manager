@@ -1,5 +1,107 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 61 CRL (2026-12-17)
+Pagina: https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61
+
+### Comunicato Ufficiale Nr. 61 del 17.12.2026.pdf – riga 1117
+```
+POLISPORTIVA DI NOVA        - AUSONIA ACADEMY             1-3      LOMAZZO CALCIO A.S.D.       - OLIMPIA CALCIO CADORAGO     0-3
+QUINTO ROMANO A.S.D.        - IRIS 1914                   0-1      LUISAGO GRANDATE ASD        - CASTELLO CITTA DI CANTU     0-1
+SANGIULIANO CVS A R.L.      - FROG MILANO                 0-4      MONTESOLARO G.S. A.S.D.     - VIRTUS CALCIO CERMENATE     2-0
+SETTIMO MILANESE            - PRO PESCHIERA BORROMEO      3-0      PRO LISSONE CALCIO          - ITALA A.S.D.                3-2
+VILLA S.S.D.R.L.            - CENTRO SCHUSTER A.S.D.      1-1      ZETA MILANO F.C. ASD        - GIUSSANO CALCIO A.S.D.      3-3
+
+
+```
+
+### Comunicato Ufficiale Nr. 61 del 17.12.2026.pdf – riga 1575
+```
+                            Squadra 1                  Squadra 2                                                      Impianto
+ Gara Gior.                                                                   Orig.       Var. Orig.
+                                                                                                          C.S. "REAL CAMP"N.1 E.A. TREZZANO SUL
+17/12/2026   12 A   SETTIMO MILANESE            BUCCINASCO                   29/11/2026   21:15   15:00
+                                                                                                          NAVIGLIO VIA DON CASALEGGI 4
+
+
+```
+
+### Comunicato Ufficiale Nr. 61 del 17.12.2026.pdf – riga 1632
+```
+ Data N°                                                                         Data         Ora Ora
+                            Squadra 1                  Squadra 2                                                         Impianto
+ Gara Gior.                                                                      Orig.        Var. Orig.
+19/12/2026   15 A   ORATORIANA VITTUONE ASD     SETTIMO MILANESE                20/12/2026    16:45   17:30
+19/12/2026   15 A   QUINTO ROMANO A.S.D.        CESANO BOSCONE IDROSTAR         20/12/2026    16:00   17:30
+
+
+```
+
+### Comunicato Ufficiale Nr. 61 del 17.12.2026.pdf – riga 1698
+```
+CALCIO MOZZO A.S.D.           - OLIMPIA A.S.D.                2-1          FOOTBALL CLUB SEDRIANO          - FATIMATRACCIA               2-0
+(1) EXCELSIOR SEZ. CALCIO ASD - VIRESCIT A.S.D.               3-2          FROG MILANO                     - ORATORIANA VITTUONE ASD     1-2
+LALLIO CALCIO                 - MALPENSATA CAMPAGNOLA         4-2          QUINTO ROMANO A.S.D.            - ROZZANO CALCIO SRL SSD      0-5
+PALADINA CALCIO ASD           - TREALBE CALCIO A.S.D.         8-0          SETTIMO MILANESE                - ORIONE                      1-3
+PRESEZZO CALCIO 1954          - BREMBATE SOPRA C.1947 ASD     3-1          VICTORIA MMVII A.S.D.           - BUCCINASCO                  4-4
+RANICA CALCIO                 - LOCATE BERGAMASCO A.S.D.      0-1          (1) VIGHI 1967                  - POL.D. U.S. CASSOLESE       1-3
+VILLA DADDA A.S.D.            - CALCIO LEFFE                  2-3          (1) - disputata il 13/12/2026
+```
+
+### Comunicato Ufficiale Nr. 61 del 17.12.2026.pdf – riga 1803
+```
+Euro 300,00 PRESEZZO CALCIO 1954
+Per introduzione ed utilizzo durante la gara di materiale pirotecnico, da parte di propri sostenitori.
+
+Euro 70,00 SETTIMO MILANESE
+per doccia fredda nello spogliatoio dell'arbitro
+
+CALCIATORI ESPULSI
+```
+
+### 01_Classifiche CU61.pdf – riga 306
+```
+                         Squadra                PT   G    V    N   P    GF GS DR PE
+A.S.D. AUSONIA ACADEMY                          31   14   9    4    1   35   16    19   0
+PARTIZAN BONOLA ASD                             28   14   8    4    2   37   26    11   0
+U.S. SETTIMO MILANESE                           27   14   8    3    3   32   17    15   0
+A.C.D. FROG MILANO                              26   14   7    5    2   26   14    12   0
+POL. BUCCINASCO                                 26   14   7    5    2   28   18    10   0
+G.S. VILLA S.S.D.R.L.                           24   14   6    6    2   24   19     5   0
+```
+
+### 01_Classifiche CU61.pdf – riga 676
+```
+A.S.D. FATIMATRACCIA                         14   13    4   2    7   22   28    -6   0
+U.S. QUINTO ROMANO A.S.D.                    14   13    4   2    7   21   38   -17   0
+POL. BUCCINASCO                              12   12    3   3    6   28   30    -2   0
+U.S. SETTIMO MILANESE                         8   12    2   2    8   16   40   -24   0
+SUPERGA G.S. A.S.D.                           1   13    0   1   12   15   67   -52   0
+
+
+```
+
+### 03_Elenco svincolati dicembre DILETTANTI art. 107 s.s. 2026-2027.pdf – riga 1268
+```
+ 6772310 GENTILE           SIMON            10/07/1993 GNTSMN93L10M102I MOMBRETTESE                DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 3022049 GERVASIO          DAVIDE GENNARO   09/05/2008 GRVDDG08E09D142F SERGNANESE A.S.D.          DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 2666306 GHARBI            RAYAN FRANCESCO 01/06/2009 GHRRNF09H01E514W GERENZANESE                 DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 3110095 GHARIB            ZIAD OSSAMA      13/12/2005 GHRZSS05T13F205G SETTIMO MILANESE           DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 4681012 GHEZZI            CRISTIAN DANIEL 17/12/2001 GHZCST01T17Z604F MISANO                      DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 6739751 GHIDOTTI          DANIEL           05/04/1999 GHDDNL99D05L400E ASPERIAM                   DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+ 2302102 GHIDOTTI          DIEGO            25/12/2002 GHDDGI02T25L400E SABBIO BERGAMASCO          DILETTANTE            SVINCOLO DA PARTE DI SOCIETA'                   0
+```
+
+### SGS_02_Incontri informativi.pdf – riga 37
+```
+                                                                                                                                                              Tecnici/Istruttori
+                                                                                                                                                              , Atleti/e,
+                                                                                           NUTRIZIONE E PERFORMANCE NEL CALCIO             DAVIDE SERPE e     Dirigenti,
+14/12/2026    20:00   VIGHIGNOLO           VIA PACE SNC - 20019 - SETTIMO MILANESE (MI)    GIOVANILE                                       CRISTIAN BORGHI Famiglie
+                                                                                                                                                              Tecnici/Istruttori
+                                                                                                                                           Dott Jessica       , Atleti/e,
+                      FORZA E COSTANZA                                                                                                     Marttinelli        Dirigenti,
+```
+
 ## COMUNICATO UFFICIALE N° 60 CRL (2026-12-15)
 Pagina: https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60
 
