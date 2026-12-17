@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T07:59:00+01:00",
+  "generatedAt": "2026-12-17T07:52:00+01:00",
   "availableFrom": "2026-12-15",
   "lastMatch": {
     "date": "2026-12-13",
@@ -20,14 +20,14 @@
   "standing": {
     "pos": 1,
     "of": 16,
-    "pts": 28,
-    "g": 13,
-    "v": 8,
+    "pts": 31,
+    "g": 14,
+    "v": 9,
     "n": 4,
     "p": 1,
-    "gf": 32,
-    "gs": 15,
-    "asOf": "Comunicato Ufficiale n. 58 del 10/12/2026"
+    "gf": 35,
+    "gs": 16,
+    "asOf": "Tuttocampo, sezione Statistiche al 14/12/2026 (14ª giornata)"
   },
   "results": [
     {
@@ -80,7 +80,7 @@
     }
   ],
   "suspended": [],
-  "notes": "Ausonia Academy (nei comunicati CRL; «Ausonia 1931» è il nome del campo) è capolista con 28 punti dopo la 13ª, miglior difesa del girone (15 subiti) e 6 vittorie di fila in campionato con appena 2 gol subiti nelle ultime 5; noi eravamo terzi a 24, quindi è lo scontro diretto per la vetta. Nei Giudici Sportivi di campionato dei CU 37-58 non risultano squalifiche né diffide per l'Ausonia; Ruscelli Antonio (4 gare) e Cherchi Luca (allenatore, 3 gare) sono stati squalificati in Coppa Lombardia (CU 44, gara del 28/10): sanzioni di coppa, da verificare se pesano sul campionato. Mancano ancora dalla cache CRL il comunicato con i risultati del 13/12 (nostro 14° turno e Ausonia–Iris 1914), la classifica aggiornata e il programma gare con la conferma di data e ora (20/12 alle 14:30 da confermare); le statistiche dettagliate (tcStats, players) sono quelle del 14/12 e non sono state ricontrollate.",
+  "notes": "Ausonia Academy (nei comunicati CRL; «Ausonia 1931» è il nome del campo) è capolista con 31 punti dopo la 14ª giornata, 7 vittorie consecutive e imbattuta da 11 partite (statistiche Tuttocampo al 14/12: 35 gol fatti, 16 subiti; 14 punti in casa, 17 fuori). Il Settimo è a 27 punti dopo il 3-0 al Pro Peschiera del 13/12: domenica 20/12 alle 14:30 in Via Bonfadini 18 a Milano è lo scontro diretto, con una vittoria il distacco scende a un punto. Squalifiche e diffide del 14° turno: comunicato CRL non ancora pubblicato al 17/12 mattina, da verificare appena esce; nei Giudici Sportivi di campionato dei CU 37-58 non risultavano squalifiche né diffide per l'Ausonia. Ruscelli Antonio (4 gare) e Cherchi Luca (allenatore, 3 gare) sono stati squalificati in Coppa Lombardia (CU 44, gara del 28/10): sanzioni di coppa, da verificare se pesano sul campionato.",
   "sources": [
     {
       "label": "CRL – Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata)",
