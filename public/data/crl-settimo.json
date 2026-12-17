@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-15T08:05:00+01:00",
-  "lastChecked": "2026-12-15T08:05:00+01:00",
+  "updatedAt": "2026-12-17T08:00:02+01:00",
+  "lastChecked": "2026-12-17T08:00:02+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -49,7 +49,9 @@
     "https://www.crlombardia.it/documenti/33918/comunicato-ufficiale-n-57",
     "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58",
     "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026",
-    "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59"
+    "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59",
+    "https://www.crlombardia.it/news/33965/programma-gare-dal-15-al-17-dicembre-2026",
+    "https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60"
   ],
   "items": [
     {
@@ -526,5 +528,15 @@
       "text": "14ª giornata: Settimo Milanese – Pro Peschiera Borromeo (in casa), domenica 13/12/2026 alle 14:30 al C.S. \"S. Pertini\" – campo n. 1, via dello Sport 1, Cornaredo."
     }
   ],
-  "avversari": []
+  "avversari": [
+    {
+      "squadra": "AUSONIA ACADEMY",
+      "partita": "Prima Categoria – 15ª giornata, 20/12/2026 ore 14:30, in trasferta",
+      "data": "2026-12-20",
+      "competizione": "campionato",
+      "aggiornato": "2026-12-17T08:00:02+01:00",
+      "squalificati": [],
+      "diffidati": []
+    }
+  ]
 }
