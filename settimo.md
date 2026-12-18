@@ -1,5 +1,56 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## Programma gare dal 18 al 21 Dicembre 2026 CRL (2026-12-18)
+Pagina: https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026
+
+### Programma_Gare_18-21_Dicembre_2026.pdf – riga 147
+```
+GIRONE A                                                                                                       DATA       ORA                                                                                                 STATO GARA
+
+
+AUSONIA ACADEMY             SETTIMO MILANESE           C.S.AUSONIA 1931(E.A)                                  20/12/26    14:30     15A   MILANO                                          VIA BONFADINI 18 ANG. VARSAVIA
+BUCCINASCO                  GARIBALDINA 1932           C.S."GAETANO SCIREA"N.1 (E.A)                          20/12/26    14:30     15A   BUCCINASCO                                      VIA GRAMSCI SNC
+CENTRO SCHUSTER A.S.D.      SANGIULIANO CVS A R.L.     CENTRO SCHUSTER- CAMPO A                               20/12/26    14:30     15A   MILANO                                          VIA MORELL S.J.PADRE LODOV.N.2
+FROG MILANO                 LEONE XIII SPORT           C.S. COMUNALE - CAMPO N.1                              20/12/26    14:30     15A   MILANO                                          VIA TERESA NOCE,5
+```
+
+### Programma_Gare_18-21_Dicembre_2026.pdf – riga 346
+```
+
+
+FATIMATRACCIA               VIGHI 1967                  COMUNALE "FATIMATRACCIA"(E.A)                         19/12/26    18:00     15A   MILANO                                          VIA CHOPIN 81
+ORATORIANA VITTUONE ASD     SETTIMO MILANESE            ORATORIO SAN LUIGI -CAMPO N.1                         19/12/26    16:45     15A   VITTUONE                                        VIA BIXIO,17                           V
+POL.D. U.S. CASSOLESE       ACCADEMIA MILANESE          CAMPO SPORTIVO COMUNALE N.1                           19/12/26    14:30     15A   CASSOLNOVO                                      VIA GENOVA
+QUINTO ROMANO A.S.D.        CESANO BOSCONE IDROSTAR     C.S. "QUINTO ROMANO" N.1(E.A.                         19/12/26    16:00     15A   MILANO - QUINTO ROMANO                          VIA VITTORIO DE SICA,14                V
+ROZZANO CALCIO SRL SSD      FROG MILANO                 C.S.COMUNALE -CAMPO N.2 (EA-D                         19/12/26    16:45     15A   ROZZANO                                         VIA MONTE AMIATA 34
+```
+
+### Programma_Gare_18-21_Dicembre_2026.pdf – riga 662
+```
+FRIGIROLA 1952              PERO S.S.D.A R.L.           C.S.COMUNALE "FRIGIROLA"                               20/12/26    17:00     15A   PAVIA                                           VIA SCARENZIO,4
+POL. SAN BIAGIO A.S.D.      SANGIULIANO CVS A R.L.      C.S. COMUNALE "EDWARD BREDA"                           20/12/26    14:30     15A   CODOGNO                                         VIA DUCA D'AOSTA
+VICTORIA MMVII A.S.D.       ARCA                        CAMPO SPORTIVO COMUNALE                                20/12/26    10:00     15A   NOVIGLIO                                        VIA LEONARDO DA VINCI 2/2
+VIGHIGNOLO                  AQUILOTTI CELERES CALCIO    C.S.VIGHIGNOLO E.A.                                    20/12/26    11:00     15A   SETTIMO MILANESE FR.VIGHIGNOLO                  VIA PACE S.N.C.
+GIRONE D                                                                                                        DATA       ORA                                                                                                 STATO GARA
+
+
+```
+
+### Programma_Gare_18-21_Dicembre_2026.pdf – riga 1314
+```
+GIRONE A                                                                                                         DATA       ORA                                                                                               STATO GARA
+
+
+ALCIONE MILANO SSD A RL      FOOTBALL CLUB SEDRIANO      C.S.COMUNALE (E.A)                                     19/12/26    18:00     13A   SETTIMO MILANESE LOC. SEGURO                    VIA SANDRO PERTINI 13
+ARSAGHESE             SQ.B   FIAMMA MONZA 1970 SQ.B      C.S. COMUNALE "C.SPERONI" N.1                          19/12/26    16:15     13A   ARSAGO SEPRIO                                   VIA GABRIELE D'ANNUNZIO, 52          V
+BORGARELLO                   ROMANO BANCO C.S. ASD       C.S. COMUNALE "TINO LIBERALI"                          19/12/26    16:00     13A   BORGARELLO                                      VIA DEI MEZZANI,3
+LEONE XIII SPORT             CIRCOLO GIOVANILE BRESSO    C.S."LEONE XIII"- CAMPO 1(E.A                          19/12/26    16:00     13A   MILANO                                          VIA ROSSETTI 4                       V
+```
+
+## COMUNICATO UFFICIALE N° 62 CRL (2026-12-18)
+Pagina: https://www.crlombardia.it/documenti/34000/comunicato-ufficiale-n-62
+Nessuna menzione del Settimo Milanese.
+
 ## COMUNICATO UFFICIALE N° 61 CRL (2026-12-17)
 Pagina: https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61
 
