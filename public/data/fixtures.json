@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T00:44:12+00:00",
+  "generatedAt": "2026-12-18T16:43:31+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
     {
@@ -65,6 +65,22 @@
       "published": "2026-12-11",
       "source": "Programma gare dal 11 al 14 Dicembre 2026 CRL",
       "url": "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026"
+    },
+    {
+      "competition": "Prima Categoria",
+      "girone": "A",
+      "round": "15A",
+      "date": "2026-12-20",
+      "time": "14:30",
+      "home": false,
+      "opponent": "AUSONIA ACADEMY",
+      "venue": "C.S.AUSONIA 1931(E.A)",
+      "city": "MILANO",
+      "address": "VIA BONFADINI 18 ANG. VARSAVIA",
+      "status": "",
+      "published": "2026-12-18",
+      "source": "Programma gare dal 18 al 21 Dicembre 2026 CRL",
+      "url": "https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026"
     }
   ]
 }
