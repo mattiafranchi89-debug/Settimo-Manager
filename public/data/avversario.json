@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T07:52:00+01:00",
+  "generatedAt": "2026-12-18T08:05:00+01:00",
   "availableFrom": "2026-12-15",
   "lastMatch": {
     "date": "2026-12-13",
     "opponent": "Pro Peschiera Borromeo",
     "home": true,
-    "score": "",
+    "score": "3-0",
     "competition": "Prima Categoria girone A – 14ª giornata"
   },
   "next": {
@@ -27,9 +27,17 @@
     "p": 1,
     "gf": 35,
     "gs": 16,
-    "asOf": "Tuttocampo, sezione Statistiche al 14/12/2026 (14ª giornata)"
+    "asOf": "Comunicato Ufficiale n. 61 del 17/12/2026"
   },
   "results": [
+    {
+      "date": "2026-12-13",
+      "home": false,
+      "against": "Polisportiva di Nova",
+      "gf": 3,
+      "gs": 1,
+      "competition": ""
+    },
     {
       "date": "2026-12-06",
       "home": false,
@@ -69,26 +77,25 @@
       "gf": 1,
       "gs": 0,
       "competition": ""
-    },
-    {
-      "date": "2026-10-28",
-      "home": true,
-      "against": "Carugate Calcio (d.t.s.)",
-      "gf": 2,
-      "gs": 3,
-      "competition": "Coppa"
     }
   ],
-  "suspended": [],
-  "notes": "Ausonia Academy (nei comunicati CRL; «Ausonia 1931» è il nome del campo) è capolista con 31 punti dopo la 14ª giornata, 7 vittorie consecutive e imbattuta da 11 partite (statistiche Tuttocampo al 14/12: 35 gol fatti, 16 subiti; 14 punti in casa, 17 fuori). Il Settimo è a 27 punti dopo il 3-0 al Pro Peschiera del 13/12: domenica 20/12 alle 14:30 in Via Bonfadini 18 a Milano è lo scontro diretto, con una vittoria il distacco scende a un punto. Squalifiche e diffide del 14° turno: comunicato CRL non ancora pubblicato al 17/12 mattina, da verificare appena esce; nei Giudici Sportivi di campionato dei CU 37-58 non risultavano squalifiche né diffide per l'Ausonia. Ruscelli Antonio (4 gare) e Cherchi Luca (allenatore, 3 gare) sono stati squalificati in Coppa Lombardia (CU 44, gara del 28/10): sanzioni di coppa, da verificare se pesano sul campionato.",
+  "suspended": [
+    "Cacciatore Filippo – diffidato (IV ammonizione, gara del 13/12): disponibile, ma un'altra ammonizione contro di noi costa la squalifica",
+    "Marsanasco Riccardo Albert – diffidato (IV ammonizione, gara del 13/12): disponibile, ma un'altra ammonizione contro di noi costa la squalifica"
+  ],
+  "notes": "Ausonia Academy ha vinto 3-1 a Nova nella 14ª ed è capolista con 31 punti (35-16), davanti a Partizan Bonola 28 e al Settimo 27, terzo dopo il 3-0 al Pro Peschiera: domenica è lo scontro diretto per la vetta. Nel CU 61 nessun squalificato dell'Ausonia per la 15ª, ma sono diffidati Cacciatore e Marsanasco (centrocampista titolare); nessun provvedimento per il Settimo e nessuna variazione di orario o campo per Ausonia–Settimo. Ruscelli Antonio (4 gare) e l'allenatore Cherchi Luca (3 gare) restano squalificati in Coppa Lombardia (CU 44): sanzioni di coppa, non incidono sul campionato salvo diverse indicazioni; statistiche e rosa (tcStats/players) risalgono al 14/12.",
   "sources": [
+    {
+      "label": "CRL – Comunicato Ufficiale n. 61 del 17/12/2026 (risultati e Giudice Sportivo 14ª giornata)",
+      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61"
+    },
+    {
+      "label": "CRL – Classifiche CU 61 (Prima Categoria girone A dopo la 14ª)",
+      "url": "https://www.crlombardia.it/storage/uploads/files/33977/6b23f35b741a2_01_Classifiche CU61.pdf"
+    },
     {
       "label": "CRL – Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata)",
       "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
-    },
-    {
-      "label": "CRL – Classifiche CU 58 (Prima Categoria girone A dopo la 13ª)",
-      "url": "https://www.crlombardia.it/storage/uploads/files/33935/6b1aca980118d_01_Classifiche C11_CU58.pdf"
     },
     {
       "label": "CRL – Comunicato Ufficiale n. 56 del 03/12/2026 (12ª giornata)",
