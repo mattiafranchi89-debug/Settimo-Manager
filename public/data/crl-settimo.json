@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17T08:00:02+01:00",
-  "lastChecked": "2026-12-17T08:00:02+01:00",
+  "updatedAt": "2026-12-19T07:59:59+01:00",
+  "lastChecked": "2026-12-19T07:59:59+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -51,7 +51,10 @@
     "https://www.crlombardia.it/news/33952/programma-gare-dal-11-al-14-dicembre-2026",
     "https://www.crlombardia.it/documenti/33959/comunicato-ufficiale-n-59",
     "https://www.crlombardia.it/news/33965/programma-gare-dal-15-al-17-dicembre-2026",
-    "https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60"
+    "https://www.crlombardia.it/documenti/33967/comunicato-ufficiale-n-60",
+    "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61",
+    "https://www.crlombardia.it/documenti/34000/comunicato-ufficiale-n-62",
+    "https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026"
   ],
   "items": [
     {
@@ -526,6 +529,42 @@
       "category": "Prima Categoria girone A",
       "type": "calendario",
       "text": "14ª giornata: Settimo Milanese – Pro Peschiera Borromeo (in casa), domenica 13/12/2026 alle 14:30 al C.S. \"S. Pertini\" – campo n. 1, via dello Sport 1, Cornaredo."
+    },
+    {
+      "id": "cu61-pc-peschiera",
+      "doc": "Comunicato Ufficiale n. 61",
+      "date": "2026-12-17",
+      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61",
+      "category": "Prima Categoria girone A",
+      "type": "risultato",
+      "text": "14ª giornata (13/12/2026): Settimo Milanese – Pro Peschiera Borromeo 3-0, vittoria in casa."
+    },
+    {
+      "id": "cu61-giudice",
+      "doc": "Comunicato Ufficiale n. 61",
+      "date": "2026-12-17",
+      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61",
+      "category": "Giudice Sportivo",
+      "type": "sanzione",
+      "text": "Gare di Prima Categoria del 13 dicembre: nessun provvedimento a carico del Settimo Milanese (né squalifiche, né diffide, né ammende)."
+    },
+    {
+      "id": "cu61-pc-classifica",
+      "doc": "Comunicato Ufficiale n. 61",
+      "date": "2026-12-17",
+      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61",
+      "category": "Prima Categoria girone A",
+      "type": "classifica",
+      "text": "Classifica dopo la 14ª giornata: Settimo Milanese 3° con 27 punti in 14 gare (8 vinte, 3 pareggiate, 3 perse), 32 gol fatti e 17 subiti; in testa Ausonia Academy con 31 punti, seconda Partizan Bonola con 28."
+    },
+    {
+      "id": "pg1821-pc-ausonia",
+      "doc": "Programma gare 18/12–21/12/2026",
+      "date": "2026-12-18",
+      "url": "https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026",
+      "category": "Prima Categoria girone A",
+      "type": "calendario",
+      "text": "15ª giornata: Ausonia Academy – Settimo Milanese (in trasferta), domenica 20/12/2026 alle 14:30 al C.S. Ausonia 1931 (erba artificiale), via Bonfadini 18 angolo via Varsavia, Milano."
     }
   ],
   "avversari": [
@@ -534,9 +573,20 @@
       "partita": "Prima Categoria – 15ª giornata, 20/12/2026 ore 14:30, in trasferta",
       "data": "2026-12-20",
       "competizione": "campionato",
-      "aggiornato": "2026-12-17T08:00:02+01:00",
+      "aggiornato": "2026-12-19T07:59:59+01:00",
       "squalificati": [],
-      "diffidati": []
+      "diffidati": [
+        {
+          "nome": "CACCIATORE FILIPPO",
+          "doc": "Comunicato Ufficiale n. 61",
+          "date": "2026-12-17"
+        },
+        {
+          "nome": "MARSANASCO RICCARDO ALBERT",
+          "doc": "Comunicato Ufficiale n. 61",
+          "date": "2026-12-17"
+        }
+      ]
     }
   ]
 }
