@@ -1,5 +1,9 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 63 CRL Calcio a 5 (2026-12-19)
+Pagina: https://www.crlombardia.it/documenti/34009/comunicato-ufficiale-n-63
+Nessuna menzione del Settimo Milanese.
+
 ## Programma gare dal 18 al 21 Dicembre 2026 CRL (2026-12-18)
 Pagina: https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026
 
@@ -1620,43 +1624,3 @@ A.C.D. FROG MILANO                            3   5   1   0   4   10   12    -2 
 A.S.D. FATIMATRACCIA                          3   5   1   0   4    2   18   -16   0
 SUPERGA G.S. A.S.D.                           1   5   0   1   4    7   18   -11   0
 ```
-
-## COMUNICATO UFFICIALE N° 40 CRL (2026-10-20)
-Pagina: https://www.crlombardia.it/documenti/33669/comunicato-ufficiale-n-40
-
-### Comunicato Ufficiale Nr. 40 del 20.10.2026.pdf – riga 666
-```
-                         Squadra 1                   Squadra 2                                            Impianto
- Gara Gior.                                                               Orig.   Var. Orig.
-                                                                                               COMUNALE-CAMPO N.1 CUSAGO VIA IV
-28/10/2026   1A   SETTIMO MILANESE           VELA MESERO                          20:00
-                                                                                               NOVEMBRE 9
-
-
-```
-
-### 03_Programma Gare Coppe.pdf – riga 693
-```
-
-
-
-VIGHIGNOLO                                FOOTBALL CLUB SEDRIANO      C.S.VIGHIGNOLO E.A.                           11/11/2026    20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO     VIA PACE S.N.C.
-GIRONE G                                                                                                       DATA              ORA                                                                                 STATO GARA
-
-
-```
-
-### 03_Programma Gare Coppe.pdf – riga 802
-```
-
-
-
-VIGHIGNOLO                                FOOTBALL CLUB SEDRIANO    C.S.VIGHIGNOLO E.A.                      12/11/2026    20:00 1A SETTIMO MILANESE FR.VIGHIGNOLO     VIA PACE S.N.C.
-GIRONE F                                                                                                 DATA             ORA                                                                                STATO GARA
-
-
-```
-
-## Programma gare dal 20 al 22 Ottobre 2026 CRL (2026-10-20)
-Pagina: https://www.crlombardia.it/news/33666/programma-gare-dal-20-al-22-ottobre-2026
-Nessuna menzione del Settimo Milanese.
