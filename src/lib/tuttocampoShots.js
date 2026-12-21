@@ -39,6 +39,19 @@ const pair = (f, a) => {
  * Dalla risposta del worker ai campi della scheda. I risultati si tengono solo
  * se una delle due squadre è davvero quella analizzata, e mai nel futuro.
  */
+/**
+ * Data di una partita già giocata. Tuttocampo scrive molte date senza anno
+ * («dom 13 dicembre»): a gennaio la lettura può dare l'anno in corso, cioè una
+ * data di mesi avanti, e la partita veniva scartata come «futura» senza dirlo.
+ * Oltre 30 giorni dopo oggi, se l'anno prima la riporta nel passato, vale quella.
+ */
+export function playedDate(date, today) {
+  if (!date || !today || date <= today) return date;
+  const ahead = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000;
+  const prev = `${Number(date.slice(0, 4)) - 1}${date.slice(4)}`;
+  return ahead > 30 && prev <= today ? prev : date;
+}
+
 export function shotsToScout(data = {}, team = '', ref = new Date()) {
   const c = data.classifica;
   const standing = c && (c.posizione != null || c.punti != null) ? {
@@ -51,7 +64,7 @@ export function shotsToScout(data = {}, team = '', ref = new Date()) {
     if (r.gol_casa == null || r.gol_ospite == null) return [];
     const sh = teamSimilarity(team, r.casa || ''), sa = teamSimilarity(team, r.ospite || '');
     if (Math.max(sh, sa) < 0.5) return [];
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(r.data || '') ? r.data : '';
+    const date = playedDate(/^\d{4}-\d{2}-\d{2}$/.test(r.data || '') ? r.data : '', today);
     if (date && date > today) return [];
     const home = sh >= sa;
     return [{
