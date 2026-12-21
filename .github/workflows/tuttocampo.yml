@@ -48,7 +48,16 @@ jobs:
         if: steps.when.outputs.go == 'yes'
         run: |
           set -e
-          python3 -I scripts/tc_girone.py public/data/girone.json
+          # Tuttocampo la domenica sera spesso non risponde (timeout sui widget):
+          # i giri successivi riprovano, quindi qui è solo un avviso. È un errore
+          # all'ultimo giro (lunedì mattina) o se il workflow è lanciato a mano.
+          if ! python3 -I scripts/tc_girone.py public/data/girone.json; then
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "0 6 * * 1" ]; then
+              echo "::warning::Tuttocampo non raggiungibile: riprova il prossimo giro"
+              exit 0
+            fi
+            exit 1
+          fi
           git add public/data/girone.json
           if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
           git config user.name "crl-cache bot"

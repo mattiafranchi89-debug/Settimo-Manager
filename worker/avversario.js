@@ -69,7 +69,7 @@ export const SECTIONS = {
 };
 
 const prompt = (section, team, today) => `Queste immagini riguardano il calcio dilettantistico italiano: possono essere schermate (Tuttocampo, siti delle società, social, WhatsApp) o foto (comunicati, distinte, lavagne, appunti), anche ruotate. Mi interessa una sola squadra: «${team}» (il nome può essere abbreviato o scritto in modo leggermente diverso).
-Oggi è il ${today}: usalo per l'anno delle date scritte senza anno.
+Oggi è il ${today}: usalo per l'anno delle date scritte senza anno. Le partite giocate sono nel passato: una data senza anno che cadrebbe dopo oggi è dell'anno precedente (a gennaio «dom 13 dicembre» è del dicembre appena passato).
 
 Estrai solo ${SECTIONS[section].what}.
 

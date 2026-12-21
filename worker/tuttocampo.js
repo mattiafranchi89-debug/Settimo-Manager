@@ -101,7 +101,7 @@ const SCHEMA = {
 };
 
 const prompt = (team, today) => `Queste sono schermate dell'app Tuttocampo (calcio dilettantistico italiano). Mi interessa una sola squadra: «${team}».
-Oggi è il ${today}: usalo per l'anno delle date scritte senza anno (es. «dom 18 ottobre»).
+Oggi è il ${today}: usalo per l'anno delle date scritte senza anno (es. «dom 18 ottobre»). Le partite giocate sono nel passato: una data senza anno che cadrebbe dopo oggi è dell'anno precedente (a gennaio «dom 13 dicembre» è del dicembre appena passato).
 
 Possono esserci:
 - la pagina «Stats» (o «Statistiche») della squadra. Riquadri «La squadra in numeri»: posizione attuale, punti, partite giocate, vittorie, pareggi, sconfitte, gol segnati e subiti, massimo di vittorie, pareggi e sconfitte consecutive, gol su rigore, età media, ammonizioni, espulsioni, capocannoniere. Grafici a barre (leggi l'altezza di ogni barra sulla griglia dell'asse: sono numeri interi):

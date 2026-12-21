@@ -27,6 +27,26 @@ export function plannedTrainings({ from, to, days = [2, 3, 5], time = '19:15', b
 }
 
 /**
+ * Giorni di un programma di sosta (public/data/sosta-natalizia.json) in cui non
+ * ci si allena: riposo, partite e amichevoli. Il generatore non ci mette sedute,
+ * altrimenti a Natale e a Capodanno comparivano allenamenti nei giorni fissi.
+ */
+export function breakRestDays(program) {
+  const out = new Set();
+  (program?.days || []).forEach((d) => { if (d?.date && d.type !== 'allenamento') out.add(d.date); });
+  return out;
+}
+
+async function breakProgram() {
+  try {
+    const r = await fetch('/data/sosta-natalizia.json', { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null; // senza programma: si seguono i giorni fissi
+  }
+}
+
+/**
  * Crea le sedute mancanti fino a tre settimane avanti. Parte dal giorno dopo
  * l'ultima seduta già in calendario: una seduta cancellata a mano non torna.
  * Gira al massimo una volta al giorno per telefono.
@@ -42,6 +62,7 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const events = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
   const trainings = events.filter((e) => e.type === 'training');
   const busyDays = new Set(events.map((e) => toDate(e.date)).filter(Boolean).map(dayKey));
+  breakRestDays(await breakProgram()).forEach((d) => busyDays.add(d));
 
   const today = new Date();
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
