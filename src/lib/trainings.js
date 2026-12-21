@@ -37,6 +37,31 @@ export function breakRestDays(program) {
   return out;
 }
 
+/**
+ * Calendario allineato al programma della sosta. Le sedute automatiche future
+ * nei giorni di riposo, partita o amichevole si annullano (restano visibili,
+ * barrate, e si ripristinano dalla seduta); i giorni di allenamento del
+ * programma ancora senza seduta ne ricevono una, all'orario abituale. Non
+ * tocca sedute fatte a mano, passate o con presenze, né un giorno che ha già
+ * una seduta, anche annullata: lì ha deciso lo staff. Pura: si prova senza Firestore.
+ */
+export function breakAlignment(program, events = [], now = new Date()) {
+  const days = program?.days || [];
+  if (!days.length) return { cancel: [], create: [] };
+  const typeOf = new Map(days.map((d) => [d.date, d.type]));
+  const trainings = events.filter((e) => e.type === 'training');
+  const cancel = trainings.filter((e) => {
+    const d = toDate(e.date);
+    if (!d || d <= now || !e.auto || e.cancelled || e.attendanceSummary) return false;
+    const t = typeOf.get(dayKey(d));
+    return !!t && t !== 'allenamento';
+  }).map((e) => e.id);
+  const hasTraining = new Set(trainings.map((e) => toDate(e.date)).filter(Boolean).map(dayKey));
+  const today = dayKey(now);
+  const create = days.filter((d) => d.type === 'allenamento' && d.date > today && !hasTraining.has(d.date)).map((d) => d.date);
+  return { cancel, create };
+}
+
 async function breakProgram() {
   try {
     const r = await fetch('/data/sosta-natalizia.json', { cache: 'no-store' });
@@ -62,7 +87,8 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const events = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
   const trainings = events.filter((e) => e.type === 'training');
   const busyDays = new Set(events.map((e) => toDate(e.date)).filter(Boolean).map(dayKey));
-  breakRestDays(await breakProgram()).forEach((d) => busyDays.add(d));
+  const program = await breakProgram();
+  breakRestDays(program).forEach((d) => busyDays.add(d));
 
   const today = new Date();
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
@@ -71,17 +97,28 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const from = afterLast > tomorrow ? afterLast : tomorrow;
   const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + weeks * 7);
 
-  const dates = plannedTrainings({ from, to, days: club.trainingDays || [2, 3, 5], time: club.trainingTime || '19:15', busyDays });
-  if (dates.length) {
+  const time = club.trainingTime || '19:15';
+  const dates = plannedTrainings({ from, to, days: club.trainingDays || [2, 3, 5], time, busyDays });
+  // Programma della sosta: annulla le sedute automatiche nei giorni senza
+  // allenamento e aggiunge quelle fuori dai giorni fissi (id fisso per giorno,
+  // così due telefoni dello staff non la creano due volte).
+  const planned = new Set(dates.map(dayKey));
+  const align = breakAlignment(program, events, today);
+  const extra = align.create.filter((d) => !planned.has(d));
+  if (dates.length || align.cancel.length || extra.length) {
     const batch = writeBatch(db);
-    dates.forEach((date) => batch.set(doc(collection(db, 'events')), {
-      type: 'training', date, venue: club.trainingLocations?.[0] || '', focus: '', notes: '',
-      auto: true, seasonId: club.season, createdBy: user.uid, createdAt: serverTimestamp()
-    }));
+    const base = { type: 'training', venue: club.trainingLocations?.[0] || '', focus: '', notes: '', auto: true, seasonId: club.season, createdBy: user.uid, createdAt: serverTimestamp() };
+    dates.forEach((date) => batch.set(doc(collection(db, 'events')), { ...base, date }));
+    const [h, m] = time.split(':').map(Number);
+    extra.forEach((d) => {
+      const [y, mo, da] = d.split('-').map(Number);
+      batch.set(doc(db, 'events', `sosta-${d}`), { ...base, date: new Date(y, mo - 1, da, h || 0, m || 0), fromBreakProgram: true });
+    });
+    align.cancel.forEach((id) => batch.update(doc(db, 'events', id), { cancelled: true, cancelledBy: 'programma sosta', updatedAt: serverTimestamp() }));
     await batch.commit();
   }
   try { localStorage.setItem(flag, '1'); } catch { /* ignorabile */ }
-  return dates.length;
+  return dates.length + extra.length;
 }
 
 /* ---------------------- riepilogo presenze sulla seduta ---------------------- */
