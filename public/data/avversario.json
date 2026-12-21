@@ -1,292 +1,234 @@
 {
-  "generatedAt": "2026-12-18T08:05:00+01:00",
-  "availableFrom": "2026-12-15",
+  "generatedAt": "2026-12-21T11:20:00+01:00",
+  "availableFrom": "2026-12-21",
   "lastMatch": {
-    "date": "2026-12-13",
-    "opponent": "Pro Peschiera Borromeo",
-    "home": true,
-    "score": "3-0",
-    "competition": "Prima Categoria girone A – 14ª giornata"
-  },
-  "next": {
-    "opponent": "Ausonia Academy",
     "date": "2026-12-20",
-    "time": "14:30",
+    "opponent": "Ausonia Academy",
     "home": false,
-    "venue": "C.S. Ausonia 1931 (erba artificiale)",
-    "address": "Via Bonfadini 18 ang. Via Varsavia, Milano",
+    "score": "2-1",
     "competition": "Prima Categoria girone A – 15ª giornata"
   },
+  "next": {
+    "opponent": "Nevada Calcio",
+    "date": "2027-01-10",
+    "time": "14:30",
+    "home": true,
+    "venue": "C.S. S. Pertini",
+    "address": "Settimo Milanese",
+    "competition": "Prima Categoria girone A – 16ª giornata"
+  },
   "standing": {
-    "pos": 1,
+    "pos": 10,
     "of": 16,
-    "pts": 31,
-    "g": 14,
-    "v": 9,
-    "n": 4,
-    "p": 1,
-    "gf": 35,
-    "gs": 16,
-    "asOf": "Comunicato Ufficiale n. 61 del 17/12/2026"
+    "pts": 18,
+    "g": 15,
+    "v": 5,
+    "n": 3,
+    "p": 7,
+    "gf": 19,
+    "gs": 31,
+    "asOf": "Tuttocampo 21/12/2026"
   },
   "results": [
     {
-      "date": "2026-12-13",
+      "date": "2026-12-20",
       "home": false,
-      "against": "Polisportiva di Nova",
-      "gf": 3,
-      "gs": 1,
+      "against": "Pro Peschiera Borromeo",
+      "gf": 0,
+      "gs": 5,
+      "competition": ""
+    },
+    {
+      "date": "2026-12-13",
+      "home": true,
+      "against": "Partizan Bonola",
+      "gf": 1,
+      "gs": 6,
       "competition": ""
     },
     {
       "date": "2026-12-06",
       "home": false,
-      "against": "Pro Peschiera Borromeo",
-      "gf": 4,
+      "against": "Iris 1914",
+      "gf": 2,
       "gs": 0,
       "competition": ""
     },
     {
       "date": "2026-11-29",
       "home": true,
-      "against": "Garibaldina 1932",
-      "gf": 1,
-      "gs": 0,
-      "competition": ""
-    },
-    {
-      "date": "2026-11-22",
-      "home": false,
-      "against": "Partizan Bonola",
+      "against": "Centro Schuster",
       "gf": 2,
       "gs": 1,
       "competition": ""
     },
     {
-      "date": "2026-11-15",
-      "home": true,
-      "against": "Leone XIII Sport",
-      "gf": 3,
-      "gs": 1,
-      "competition": ""
-    },
-    {
-      "date": "2026-11-08",
+      "date": "2026-11-22",
       "home": false,
-      "against": "Iris 1914",
-      "gf": 1,
-      "gs": 0,
+      "against": "Frog Milano",
+      "gf": 0,
+      "gs": 2,
       "competition": ""
     }
   ],
-  "suspended": [
-    "Cacciatore Filippo – diffidato (IV ammonizione, gara del 13/12): disponibile, ma un'altra ammonizione contro di noi costa la squalifica",
-    "Marsanasco Riccardo Albert – diffidato (IV ammonizione, gara del 13/12): disponibile, ma un'altra ammonizione contro di noi costa la squalifica"
-  ],
-  "notes": "Ausonia Academy ha vinto 3-1 a Nova nella 14ª ed è capolista con 31 punti (35-16), davanti a Partizan Bonola 28 e al Settimo 27, terzo dopo il 3-0 al Pro Peschiera: domenica è lo scontro diretto per la vetta. Nel CU 61 nessun squalificato dell'Ausonia per la 15ª, ma sono diffidati Cacciatore e Marsanasco (centrocampista titolare); nessun provvedimento per il Settimo e nessuna variazione di orario o campo per Ausonia–Settimo. Ruscelli Antonio (4 gare) e l'allenatore Cherchi Luca (3 gare) restano squalificati in Coppa Lombardia (CU 44): sanzioni di coppa, non incidono sul campionato salvo diverse indicazioni; statistiche e rosa (tcStats/players) risalgono al 14/12.",
+  "suspended": [],
+  "notes": "Il Nevada arriva alla prima di ritorno in calo netto: decimo con 18 punti dopo 15 giornate, fermo a quota 18 da tre turni e reduce da due sconfitte pesanti, 1-6 in casa col Partizan e 0-5 a Pro Peschiera nell'ultima del girone d'andata (11 gol subiti in due partite). La classifica progressiva racconta due stagioni in una: salita fino al 6° posto alla 7ª giornata, con il record di 3 vittorie consecutive e 4 partite senza sconfitte, poi discesa graduale fino al 10° posto attuale. Attacco debole: 19 gol in 15 gare, 1,3 a partita, e forte dipendenza da un uomo solo — Colussi Francesco, centrocampista, ha segnato 8 dei 19 gol (42%) ed è stato MVP 5 volte; dietro di lui Catalfamo con 3, poi Posanski, Meoli e Lupone con 2. Ben 5 dei 19 gol sono arrivati su rigore (rigori a favore 5, contro 5): dal gioco, il Nevada produce poco. Segna soprattutto nella ripresa, 13 gol su 19 nel secondo tempo contro 6 nel primo, con il picco nell'ultimo quarto d'ora (6 gol tra 76' e 90'+); le fasce per minuto in attacco sono 1, 1, 4, 4, 3, 6. Difesa fragile: 31 gol subiti, oltre 2 a partita, con 13 incassati nel primo tempo e il momento peggiore tra 31' e 45' (8 gol), oltre a 8 nell'ultimo quarto d'ora; le fasce contro sono 3, 2, 8, 6, 4, 8 e sommano coerentemente 31, come quelle a favore sommano 19. Solo 3 clean sheet. Casa/trasferta: il Nevada rende meglio fuori che in casa, 11 punti in trasferta contro 7 tra le mura amiche (gol 11-16 fuori, 8-15 in casa), e a Settimo verrà appunto in trasferta: non va sottovalutato il suo rendimento esterno, anche se le ultime due uscite sono state due crolli difensivi. Uomini chiave: Colussi (12 presenze, tutte da titolare, 966 minuti, 8 gol e 1 assist), Posanski Kennedy in attacco (15 presenze, 1005 minuti, 2 gol, 2 assist, 2 MVP), Meoli Andrea (15 presenze, 1164 minuti, 2 gol), il portiere Guarracino Emmanuel (14 presenze, 1260 minuti) e in mezzo Evangelisti e Finazzi. Rosa ampia e ruotata: 28 giocatori utilizzati, età media 25,8. Disciplina pesante: 53 ammonizioni e 2 espulsioni in 15 giornate, quasi 3,6 gialli a partita — una squadra che ricorre spesso al fallo, con possibili diffidati da verificare nei comunicati CRL prima della gara (squalifiche della 15ª giornata non ancora verificate). Contesto Settimo: chiudiamo l'andata terzi con 30 punti, a -1 dalla vetta dopo il 2-1 in casa dell'Ausonia capolista, con 34 gol segnati; contro la difesa da 31 gol subiti del Nevada, la chiave è partire forte — loro soffrono tra 31' e 45' — e non concedere rigori né cali nel finale, quando il Nevada segna di più. Limiti dei dati: statistiche e grafici Tuttocampo aggiornati al 21/12/2026; i valori della capolista nei grafici comparativi sono approssimati e non sono stati usati.",
   "sources": [
     {
-      "label": "CRL – Comunicato Ufficiale n. 61 del 17/12/2026 (risultati e Giudice Sportivo 14ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61"
+      "label": "Tuttocampo – Statistiche Nevada Calcio (aggiornate 21/12/2026)",
+      "url": "https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeA/Squadra/NevadaCalcio/1057685/Statistiche"
     },
     {
-      "label": "CRL – Classifiche CU 61 (Prima Categoria girone A dopo la 14ª)",
-      "url": "https://www.crlombardia.it/storage/uploads/files/33977/6b23f35b741a2_01_Classifiche CU61.pdf"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 58 del 10/12/2026 (risultati 13ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 56 del 03/12/2026 (12ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 54 del 26/11/2026 (11ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 51 del 19/11/2026 (10ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33819/comunicato-ufficiale-n-51"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 48 del 12/11/2026 (9ª giornata)",
-      "url": "https://www.crlombardia.it/documenti/33781/comunicato-ufficiale-n-48"
-    },
-    {
-      "label": "CRL – Comunicato Ufficiale n. 44 del 03/11/2026 (Coppa Lombardia, secondo turno)",
-      "url": "https://www.crlombardia.it/documenti/33743/comunicato-ufficiale-n-44"
-    },
-    {
-      "label": "CRL – Programma gare 16-19 ottobre 2026 (campo e indirizzo Ausonia Academy)",
-      "url": "https://www.crlombardia.it/news/33653/programma-gare-dal-16-al-19-ottobre-2026"
+      "label": "Tuttocampo – Risultati Prima Categoria girone A",
+      "url": "https://www.tuttocampo.it/Lombardia/MI/PrimaCategoria/GironeA/Risultati"
     }
   ],
   "tcStats": {
-    "asOf": "2026-12-14",
-    "chartsAsOf": "2026-12-14",
-    "avgGoals": 2.5,
-    "streakW": 7,
+    "asOf": "2026-12-21",
+    "chartsAsOf": "2026-12-21",
+    "avgGoals": 1.3,
+    "streakW": 3,
     "streakD": 2,
-    "streakL": 1,
-    "unbeaten": 11,
-    "penFor": 1,
-    "penAgainst": 3,
-    "avgAge": 24.5,
-    "playersUsed": 25,
-    "yellow": 2,
+    "streakL": 3,
+    "unbeaten": 4,
+    "penFor": 5,
+    "penAgainst": 5,
+    "avgAge": 25.8,
+    "playersUsed": 28,
+    "yellow": 53,
     "red": 2,
-    "ptsHome": 14,
-    "ptsAway": 17,
-    "gfHome": 18,
-    "gfAway": 17,
-    "gsHome": 8,
-    "gsAway": 8,
+    "ptsHome": 7,
+    "ptsAway": 11,
+    "gfHome": 8,
+    "gfAway": 11,
+    "gsHome": 15,
+    "gsAway": 16,
     "halves": {
       "for": [
-        16,
-        14
+        6,
+        13
       ],
       "against": [
-        7,
-        5
+        13,
+        18
       ]
     },
     "bands": {
       "for": [
-        0,
-        9,
-        7,
+        1,
+        1,
         4,
         4,
+        3,
         6
       ],
       "against": [
-        2,
-        2,
         3,
-        1,
         2,
-        2
+        8,
+        6,
+        4,
+        8
       ]
     },
     "highlights": [
-      "Capolista del campionato",
-      "7 vittorie consecutive",
-      "Imbattuta da 11 partite",
-      "In gol da 11 partite consecutive",
-      "Vittoria più larga: 7-1 contro Sangiuliano CVS (8ª giornata)",
-      "Capocannoniere della squadra: K. Inzerauto (9)"
+      "Record di 3 vittorie consecutive",
+      "4 partite consecutive senza sconfitte (record stagionale)",
+      "Capocannoniere della squadra: F. Colussi (8)",
+      "Colussi MVP in 5 partite",
+      "3 clean sheet in 15 giornate"
     ],
     "topScorers": [
       {
-        "name": "Inzerauto Kevin",
-        "goals": 9
+        "name": "Colussi Francesco",
+        "goals": 8
+      },
+      {
+        "name": "Catalfamo Matteo",
+        "goals": 3
+      },
+      {
+        "name": "Posanski Kennedy",
+        "goals": 2
+      },
+      {
+        "name": "Meoli Andrea",
+        "goals": 2
+      },
+      {
+        "name": "Lupone Matteo",
+        "goals": 2
       }
     ]
   },
   "players": [
     {
-      "name": "Inzerauto Kevin",
-      "role": "ATT",
+      "name": "Colussi Francesco",
+      "role": "CEN",
       "apps": 12,
-      "starts": 8,
-      "minutes": 786,
-      "goals": 9,
+      "starts": 12,
+      "minutes": 966,
+      "goals": 8,
       "assists": 1,
-      "mvp": 4
+      "mvp": 5
     },
     {
-      "name": "De Bonis Luca",
+      "name": "Posanski Kennedy",
       "role": "ATT",
-      "apps": 13,
-      "starts": 12,
-      "minutes": 1029,
-      "goals": 5,
-      "assists": 5,
-      "mvp": 3
-    },
-    {
-      "name": "Gentile Antonio",
-      "role": "ATT",
-      "apps": 8,
-      "starts": 8,
-      "minutes": 660,
-      "goals": 5
-    },
-    {
-      "name": "Marsanasco Riccardo",
-      "role": "CEN",
-      "apps": 14,
+      "apps": 15,
       "starts": 13,
-      "minutes": 1105,
-      "goals": 3,
-      "assists": 4
-    },
-    {
-      "name": "Ambrosanio Luca",
-      "role": "DIF",
-      "goals": 2,
-      "mvp": 1
-    },
-    {
-      "name": "Ruscelli Antonio",
-      "role": "ATT",
-      "goals": 2,
-      "assists": 1
-    },
-    {
-      "name": "Cascianelli Matteo",
-      "role": "CEN",
-      "goals": 2,
-      "assists": 3
-    },
-    {
-      "name": "Ceresi Paolo",
-      "role": "CEN",
-      "apps": 12,
-      "starts": 11,
       "minutes": 1005,
-      "goals": 1,
-      "assists": 3,
-      "mvp": 1
+      "goals": 2,
+      "assists": 2,
+      "mvp": 2
     },
     {
-      "name": "Zaupa Michele",
-      "role": "CEN",
-      "apps": 13,
-      "starts": 10,
-      "minutes": 900,
-      "goals": 1,
-      "assists": 2
+      "name": "Meoli Andrea",
+      "role": "ATT",
+      "apps": 15,
+      "starts": 14,
+      "minutes": 1164,
+      "goals": 2
     },
     {
-      "name": "Cacciatore Filippo",
+      "name": "Catalfamo Matteo",
       "role": "DIF",
+      "goals": 3
+    },
+    {
+      "name": "Lupone Matteo",
+      "role": "ATT",
+      "goals": 2
+    },
+    {
+      "name": "Evangelisti Tommaso",
+      "role": "CEN",
       "apps": 10,
-      "starts": 10,
-      "minutes": 860,
-      "goals": 1
-    },
-    {
-      "name": "Colnago Gianluca",
-      "role": "POR",
-      "apps": 13,
-      "starts": 13,
-      "minutes": 1170
-    },
-    {
-      "name": "Di Nardo Cristiano",
-      "apps": 12,
-      "starts": 12,
-      "minutes": 1080,
+      "starts": 9,
+      "minutes": 822,
+      "goals": 1,
       "assists": 1
     },
     {
-      "name": "Florindo Omar",
+      "name": "Guarracino Emmanuel",
+      "role": "POR",
+      "apps": 14,
+      "starts": 14,
+      "minutes": 1260
+    },
+    {
+      "name": "Bernardo Alessandro",
+      "role": "DIF",
       "apps": 10,
       "starts": 10,
-      "minutes": 860
+      "minutes": 853
+    },
+    {
+      "name": "Finazzi Alessandro",
+      "role": "CEN",
+      "apps": 13,
+      "starts": 11,
+      "minutes": 814
     }
   ]
 }
