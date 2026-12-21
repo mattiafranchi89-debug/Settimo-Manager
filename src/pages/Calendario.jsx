@@ -5,6 +5,7 @@ import { can } from '../lib/permissions';
 import { useCollection, useClub, where, orderBy } from '../lib/db';
 import { buildIcs, downloadIcs } from '../lib/ics';
 import { Button } from '../components/ui';
+import SostaNatalizia from '../components/SostaNatalizia';
 import { Card, Badge, Empty, Loading } from '../components/ui';
 import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../lib/format';
 
@@ -74,6 +75,8 @@ export default function Calendario() {
           </div>
         )}
       </div>
+
+      <SostaNatalizia />
 
       <div className="chiprow" style={{ marginBottom: 4 }}>
         {[['tutti', 'Tutto'], ['match', '⚽ Partite'], ['training', '🏃 Allenamenti']].map(([k, l]) => (

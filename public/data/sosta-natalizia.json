@@ -1,0 +1,30 @@
+{
+  "title": "Programma sosta natalizia",
+  "from": "2026-12-20",
+  "to": "2027-01-10",
+  "updatedAt": "2026-12-21",
+  "days": [
+    { "date": "2026-12-20", "type": "campionato", "label": "Campionato", "detail": "Ausonia–Settimo 1–2" },
+    { "date": "2026-12-21", "type": "riposo", "label": "Riposo" },
+    { "date": "2026-12-22", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2026-12-23", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2026-12-24", "type": "riposo", "label": "Riposo" },
+    { "date": "2026-12-25", "type": "riposo", "label": "Riposo" },
+    { "date": "2026-12-26", "type": "riposo", "label": "Riposo" },
+    { "date": "2026-12-27", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2026-12-28", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2026-12-29", "type": "amichevole", "label": "Amichevole", "detail": "vs United" },
+    { "date": "2026-12-30", "type": "riposo", "label": "Riposo" },
+    { "date": "2026-12-31", "type": "riposo", "label": "Riposo" },
+    { "date": "2027-01-01", "type": "riposo", "label": "Riposo" },
+    { "date": "2027-01-02", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2027-01-03", "type": "amichevole", "label": "Amichevole", "detail": "vs Cedratese" },
+    { "date": "2027-01-04", "type": "riposo", "label": "Riposo" },
+    { "date": "2027-01-05", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2027-01-06", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2027-01-07", "type": "riposo", "label": "Riposo" },
+    { "date": "2027-01-08", "type": "allenamento", "label": "Allenamento" },
+    { "date": "2027-01-09", "type": "riposo", "label": "Riposo" },
+    { "date": "2027-01-10", "type": "campionato", "label": "Campionato", "detail": "Settimo–Nevada, 14:30 al Pertini" }
+  ]
+}
