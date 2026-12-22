@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T11:20:00+01:00",
-  "availableFrom": "2026-12-21",
+  "generatedAt": "2026-12-22T07:58:40+01:00",
+  "availableFrom": "2026-12-22",
   "lastMatch": {
     "date": "2026-12-20",
     "opponent": "Ausonia Academy",
     "home": false,
-    "score": "2-1",
+    "score": "",
     "competition": "Prima Categoria girone A – 15ª giornata"
   },
   "next": {
@@ -13,31 +13,23 @@
     "date": "2027-01-10",
     "time": "14:30",
     "home": true,
-    "venue": "C.S. S. Pertini",
-    "address": "Settimo Milanese",
-    "competition": "Prima Categoria girone A – 16ª giornata"
+    "venue": "C.S. \"S. Pertini\" – campo n. 1",
+    "address": "Via dello Sport 1, Cornaredo",
+    "competition": "Prima Categoria girone A – 16ª giornata (1ª di ritorno)"
   },
   "standing": {
-    "pos": 10,
+    "pos": 9,
     "of": 16,
     "pts": 18,
-    "g": 15,
+    "g": 14,
     "v": 5,
     "n": 3,
-    "p": 7,
+    "p": 6,
     "gf": 19,
-    "gs": 31,
-    "asOf": "Tuttocampo 21/12/2026"
+    "gs": 26,
+    "asOf": "Comunicato Ufficiale n. 61 del 17/12/2026"
   },
   "results": [
-    {
-      "date": "2026-12-20",
-      "home": false,
-      "against": "Pro Peschiera Borromeo",
-      "gf": 0,
-      "gs": 5,
-      "competition": ""
-    },
     {
       "date": "2026-12-13",
       "home": true,
@@ -69,18 +61,48 @@
       "gf": 0,
       "gs": 2,
       "competition": ""
-    }
-  ],
-  "suspended": [],
-  "notes": "Il Nevada arriva alla prima di ritorno in calo netto: decimo con 18 punti dopo 15 giornate, fermo a quota 18 da tre turni e reduce da due sconfitte pesanti, 1-6 in casa col Partizan e 0-5 a Pro Peschiera nell'ultima del girone d'andata (11 gol subiti in due partite). La classifica progressiva racconta due stagioni in una: salita fino al 6° posto alla 7ª giornata, con il record di 3 vittorie consecutive e 4 partite senza sconfitte, poi discesa graduale fino al 10° posto attuale. Attacco debole: 19 gol in 15 gare, 1,3 a partita, e forte dipendenza da un uomo solo — Colussi Francesco, centrocampista, ha segnato 8 dei 19 gol (42%) ed è stato MVP 5 volte; dietro di lui Catalfamo con 3, poi Posanski, Meoli e Lupone con 2. Ben 5 dei 19 gol sono arrivati su rigore (rigori a favore 5, contro 5): dal gioco, il Nevada produce poco. Segna soprattutto nella ripresa, 13 gol su 19 nel secondo tempo contro 6 nel primo, con il picco nell'ultimo quarto d'ora (6 gol tra 76' e 90'+); le fasce per minuto in attacco sono 1, 1, 4, 4, 3, 6. Difesa fragile: 31 gol subiti, oltre 2 a partita, con 13 incassati nel primo tempo e il momento peggiore tra 31' e 45' (8 gol), oltre a 8 nell'ultimo quarto d'ora; le fasce contro sono 3, 2, 8, 6, 4, 8 e sommano coerentemente 31, come quelle a favore sommano 19. Solo 3 clean sheet. Casa/trasferta: il Nevada rende meglio fuori che in casa, 11 punti in trasferta contro 7 tra le mura amiche (gol 11-16 fuori, 8-15 in casa), e a Settimo verrà appunto in trasferta: non va sottovalutato il suo rendimento esterno, anche se le ultime due uscite sono state due crolli difensivi. Uomini chiave: Colussi (12 presenze, tutte da titolare, 966 minuti, 8 gol e 1 assist), Posanski Kennedy in attacco (15 presenze, 1005 minuti, 2 gol, 2 assist, 2 MVP), Meoli Andrea (15 presenze, 1164 minuti, 2 gol), il portiere Guarracino Emmanuel (14 presenze, 1260 minuti) e in mezzo Evangelisti e Finazzi. Rosa ampia e ruotata: 28 giocatori utilizzati, età media 25,8. Disciplina pesante: 53 ammonizioni e 2 espulsioni in 15 giornate, quasi 3,6 gialli a partita — una squadra che ricorre spesso al fallo, con possibili diffidati da verificare nei comunicati CRL prima della gara (squalifiche della 15ª giornata non ancora verificate). Contesto Settimo: chiudiamo l'andata terzi con 30 punti, a -1 dalla vetta dopo il 2-1 in casa dell'Ausonia capolista, con 34 gol segnati; contro la difesa da 31 gol subiti del Nevada, la chiave è partire forte — loro soffrono tra 31' e 45' — e non concedere rigori né cali nel finale, quando il Nevada segna di più. Limiti dei dati: statistiche e grafici Tuttocampo aggiornati al 21/12/2026; i valori della capolista nei grafici comparativi sono approssimati e non sono stati usati.",
-  "sources": [
-    {
-      "label": "Tuttocampo – Statistiche Nevada Calcio (aggiornate 21/12/2026)",
-      "url": "https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeA/Squadra/NevadaCalcio/1057685/Statistiche"
     },
     {
-      "label": "Tuttocampo – Risultati Prima Categoria girone A",
-      "url": "https://www.tuttocampo.it/Lombardia/MI/PrimaCategoria/GironeA/Risultati"
+      "date": "2026-11-15",
+      "home": true,
+      "against": "Buccinasco",
+      "gf": 1,
+      "gs": 2,
+      "competition": ""
+    }
+  ],
+  "suspended": [
+    "Nessuna squalifica in corso nota (CU n. 61, gare fino al 13/12) – esiti del Giudice Sportivo sulla gara del 20/12 non ancora pubblicati",
+    "Catalfamo Matteo – diffidato (IV infrazione, CU n. 51 del 19/11/2026): alla prossima ammonizione salta una gara",
+    "Finazzi Alessandro – diffidato (IV infrazione, CU n. 54 del 26/11/2026)",
+    "Settanni Eduardo Noris – diffidato (IV infrazione, CU n. 54 del 26/11/2026)",
+    "Bernardo Alessandro – diffidato (IV infrazione, CU n. 58 del 10/12/2026)"
+  ],
+  "notes": "Secondo i dati ufficiali CRL (CU n. 61, dopo la 14ª) il Nevada è 9° con 18 punti, 19 gol fatti e 26 subiti, e arriva dall'1-6 interno col Partizan Bonola: difesa in difficoltà, società sanzionata due volte (ammenda 100 € il 22/11 per proteste, 300 € il 13/12 per fumogeni). Quattro diffidati (Catalfamo, Finazzi, Settanni, Bernardo): un'ammonizione nella gara del 20/12 a Pro Peschiera li fermerebbe proprio contro di noi, da verificare nel prossimo comunicato. Mancano ancora nella cache CRL i risultati, la classifica e il Giudice Sportivo della 15ª giornata (20/12, compreso il nostro risultato ad Ausonia) e il programma gare di gennaio: orario 14:30 e campo Pertini di Cornaredo sono quelli abituali, non ancora confermati; il precedente dell'andata non è presente nei documenti in cache.",
+  "sources": [
+    {
+      "label": "CRL – Comunicato Ufficiale n. 61 del 17/12/2026 (classifiche, risultati 14ª, Giudice Sportivo)",
+      "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 58 del 10/12/2026",
+      "url": "https://www.crlombardia.it/documenti/33935/comunicato-ufficiale-n-58"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 56 del 03/12/2026",
+      "url": "https://www.crlombardia.it/documenti/33894/comunicato-ufficiale-n-56"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 54 del 26/11/2026",
+      "url": "https://www.crlombardia.it/documenti/33855/comunicato-ufficiale-n-54"
+    },
+    {
+      "label": "CRL – Comunicato Ufficiale n. 51 del 19/11/2026",
+      "url": "https://www.crlombardia.it/documenti/33819/comunicato-ufficiale-n-51"
+    },
+    {
+      "label": "CRL – Programma gare dal 18 al 21 dicembre 2026",
+      "url": "https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026"
     }
   ],
   "tcStats": {
