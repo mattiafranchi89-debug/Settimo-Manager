@@ -78,7 +78,9 @@ export default function Formazioni() {
     if (dirtyRef.current) return;
     hydratedFor.current = eventId;
     setBaseKey(remoteRef.current);
-    if (!saved) { setSlots({}); setCaptain(''); setVice(''); setNotes(''); setNumbers({}); return; }
+    // Senza formazione salvata si parte dal modulo di riferimento (Impostazioni), non
+    // da quello della partita guardata prima.
+    if (!saved) { setModule(MODULES[club.defaultModule] ? club.defaultModule : '4-3-1-2'); setSlots({}); setCaptain(''); setVice(''); setNotes(''); setNumbers({}); return; }
     setModule(saved.module || club.defaultModule);
     setSlots(saved.slots || {});
     setCaptain(saved.captain || '');
@@ -104,6 +106,9 @@ export default function Formazioni() {
   // Una formazione salvata prima di cambiare la convocazione può tenere in campo
   // chi non è più convocato: va segnalato, non tolto in silenzio.
   const notCalled = callup ? starters.filter((id) => !callup.players?.includes(id)).map((id) => byId[id]).filter(Boolean) : [];
+  // Nella lista rapida devono comparire anche loro: contano fra gli undici e,
+  // senza vederli, non si potevano togliere («hai già 11 titolari» con 10 in lista).
+  const quickPool = notCalled.length ? sortPlayers([...pool, ...notCalled]) : pool;
 
   const [picking, setPicking] = useState(null);
   const [fromChat, setFromChat] = useState(false);
@@ -280,7 +285,7 @@ export default function Formazioni() {
         {notCalled.length > 0 && (
           <Alert level="warn">
             Non convocat{notCalled.length === 1 ? 'o' : 'i'} ma in formazione: {notCalled.map((p) => p.fullName).join(', ')}.
-            Tocca la posizione sul campo per sostituirl{notCalled.length === 1 ? 'o' : 'i'}.
+            {mode === 'rapida' ? 'Tocca il nome per toglierl' : 'Tocca la posizione sul campo per sostituirl'}{notCalled.length === 1 ? 'o' : 'i'}.
           </Alert>
         )}
         {match && can(user?.role, 'lineup.write') && (
@@ -320,7 +325,7 @@ export default function Formazioni() {
       )}
 
       {mode === 'rapida' && match && (
-        <Rapida onReady={isHandoff ? markReady : null} readyName={distintaName} isReady={!!saved?.ready} pool={pool} slots={slots} setSlots={setSlots} slotList={slotList}
+        <Rapida onReady={isHandoff ? markReady : null} readyName={distintaName} isReady={!!saved?.ready} pool={quickPool} slots={slots} setSlots={setSlots} slotList={slotList}
           numbers={numbers} setNumbers={setNumbers} captain={captain} vice={vice}
           toggleCaptain={toggleCaptain} toggleVice={toggleVice}
           club={club} match={match} lineupMessage={lineupMessage} save={save} toast={toast} />
@@ -510,8 +515,10 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
   const hasGk = starters.some((p) => p.position === 'POR');
 
   // Ogni convocato ha sempre un numero: titolari 1-11 (1 al portiere), panchina dal 12.
+  // Contano solo i numeri di chi è in lista: quello di chi è uscito dalla
+  // convocazione resta salvato e lasciava un titolare senza numero.
   useEffect(() => {
-    const taken = new Set(Object.values(numbers).map(Number).filter(Boolean));
+    const taken = new Set(Object.values(lineupNumbers(numbers, pool.map((p) => p.id))).map(Number).filter(Boolean));
     const next = { ...numbers };
     let changed = false;
     const free = (from, to) => { for (let i = from; i <= to; i++) if (!taken.has(i)) { taken.add(i); return String(i); } return ''; };
@@ -549,7 +556,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
     const value = String(n);
     setNumbers((x) => {
       const y = { ...x };
-      const other = Object.keys(y).find((id) => y[id] === value && id !== p.id);
+      const other = Object.keys(lineupNumbers(y, pool.map((q) => q.id))).find((id) => y[id] === value && id !== p.id);
       if (other) y[other] = x[p.id] || '';
       y[p.id] = value;
       return y;

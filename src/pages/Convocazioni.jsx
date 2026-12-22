@@ -36,13 +36,12 @@ export default function Convocazioni() {
       {callups.length === 0 ? (
         <Card><Empty title="Nessuna convocazione"
           action={canDraft && <Button onClick={() => navigate('/convocazioni/nuova')}>Prepara la prima convocazione</Button>}>
-          Da qui prepari la lista, generi il messaggio WhatsApp e raccogli le conferme.
+          Da qui prepari la lista e generi il messaggio WhatsApp per il gruppo.
         </Empty></Card>
       ) : (
         <div className="plist">
           {callups.map((c) => {
             const total = (c.players || []).length;
-            const conf = (c.confirmed || []).length;
             return (
               <div key={c.id} className="prow">
                 <span className="prow__num" onClick={() => navigate(`/convocazioni/${c.id}`)} style={{ cursor: 'pointer' }}>{total}</span>
@@ -50,7 +49,6 @@ export default function Convocazioni() {
                   <span className="prow__name">vs {c.opponent}</span>
                   <span className="prow__meta">
                     <span>{fmtShort(c.matchDate)} {fmtTime(c.matchDate)}</span>
-                    <span>{conf}/{total} conferme</span>
                     {c.version > 1 && <span>v{c.version}</span>}
                   </span>
                 </span>

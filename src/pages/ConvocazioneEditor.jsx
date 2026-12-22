@@ -10,9 +10,9 @@ import {
   Alert, Loading, useToast, ConfirmDialog
 } from '../components/ui';
 import {
-  GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting
+  GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
-import { validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { callupFor, validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
@@ -64,6 +64,11 @@ export default function ConvocazioneEditor() {
   const [busy, setBusy] = useState(false);
 
   const event = useMemo(() => events.find((e) => e.id === eventId), [events, eventId]);
+  // Una nuova convocazione per una gara che ne ha già una: varrebbe l'ultima
+  // salvata, e una bozza nasconderebbe quella inviata. Si propone di aprire la prima.
+  const sameQ = useMemo(() => [where('eventId', '==', eventId || '-')], [eventId]);
+  const { data: sameEvent } = useCollection('callups', sameQ, !id && !!eventId);
+  const already = !id && eventId ? callupFor(sameEvent, eventId, { drafts: true }) : null;
 
   // Assenze non giustificate negli allenamenti dall'ultima partita: solo un avviso.
   const [openedAt] = useState(() => new Date());
@@ -143,8 +148,8 @@ export default function ConvocazioneEditor() {
 
   const selectedPlayers = useMemo(() => players.filter((p) => selected.includes(p.id)), [players, selected]);
   const warnings = useMemo(
-    () => validateCallup({ selected: selectedPlayers, maxCallup: club.maxCallup || 20, competition: event?.competition || '', insights }),
-    [selectedPlayers, club.maxCallup, event?.competition, insights]
+    () => validateCallup({ selected: selectedPlayers, maxCallup: club.maxCallup || 20, competition: event?.competition || '', insights, module: club.defaultModule }),
+    [selectedPlayers, club.maxCallup, club.defaultModule, event?.competition, insights]
   );
   const blocking = warnings.filter((w) => w.level === 'error');
   // Avvisi già motivati dall'allenatore su questa convocazione: chi la manda poi
@@ -181,8 +186,10 @@ export default function ConvocazioneEditor() {
   const copyPrevious = () => {
     const prev = previousCallups.find((c) => c.id !== id);
     if (!prev) return toast('Nessuna convocazione precedente', 'error');
-    setSelected(prev.players || []);
-    toast(`Copiati ${(prev.players || []).length} convocati dalla gara con ${prev.opponent}`);
+    // Solo chi è ancora in rosa: un archiviato non compare in lista ma restava fra i convocati salvati.
+    const list = (prev.players || []).filter((pid) => players.some((p) => p.id === pid));
+    setSelected(list);
+    toast(`Copiati ${list.length} convocati dalla gara con ${prev.opponent}`);
   };
 
   const persist = async (status, overrideReason) => {
@@ -314,8 +321,17 @@ export default function ConvocazioneEditor() {
           <h1>{existing ? `vs ${existing.opponent}` : 'Nuova convocazione'}</h1>
           <p>{event ? `${capitalize(fmtLong(event.date))} · ${fmtTime(event.date)}` : 'Seleziona la partita'}</p>
         </div>
-        {existing && <Badge tone={existing.status === 'bozza' ? 'grey' : 'green'}>{existing.status}</Badge>}
+        {existing && <Badge tone={{ bozza: 'grey', da_revisionare: 'orange', annullata: 'red', chiusa: 'grey' }[existing.status] || 'green'}>{CALLUP_STATUS[existing.status] || existing.status}</Badge>}
       </div>
+
+      {already && !busy && (
+        <Alert level="warn">
+          Per questa gara c'è già una convocazione ({(CALLUP_STATUS[already.status] || already.status).toLowerCase()}, {(already.players || []).length} giocatori). Se ne salvi una nuova, vale quella.
+          <div className="btnrow" style={{ marginTop: 6 }}>
+            <Button size="sm" onClick={() => navigate(`/convocazioni/${already.id}`)}>Apri quella esistente</Button>
+          </div>
+        </Alert>
+      )}
 
       <div className="chiprow">
         {STEPS.map((s, i) => (
@@ -379,7 +395,7 @@ export default function ConvocazioneEditor() {
           <Card>
             <div className="spread" style={{ marginBottom: 8 }}>
               <strong style={{ fontSize: 20, fontFamily: 'var(--display)' }}>{stats.total} convocati</strong>
-              <small>massimo {club.maxCallup}</small>
+              <small>massimo {club.maxCallup || 20}</small>
             </div>
             <div className="chiprow" style={{ marginBottom: 0 }}>
               <span className="badge badge--grey">🧤 {stats.portieri}</span>

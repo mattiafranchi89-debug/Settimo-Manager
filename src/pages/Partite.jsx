@@ -6,6 +6,8 @@ import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useTo
 import { fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate } from '../lib/format';
 import { can, isClassicUx } from '../lib/permissions';
 import { deleteEventCascade, countEventDependencies } from '../lib/remove';
+import { refreshActiveStats } from '../lib/stats';
+import { ourResult } from '../lib/gameStates';
 import { errorText } from './Rosa';
 import { useFixtures, fixtureFor, fixtureStart, missingFixtures } from '../lib/fixtures';
 import { teamTitle } from '../lib/scouting';
@@ -79,6 +81,8 @@ export default function Partite() {
           <span className="prow__name">{m.home === false ? `${m.opponent} (T)` : m.opponent}</span>
           <span className="prow__meta">
             <span>{capitalize(fmtShort(m.date))} · {fmtTime(m.date)}</span><span>{m.competition}</span>
+            {/* Il punteggio è casa–trasferta: fuori casa «1-2» è una vittoria, e va detto. */}
+            {past && ourResult(m) && <span>{{ 3: 'vinta', 1: 'pareggiata', 0: 'persa' }[ourResult(m).pts]}</span>}
             {!past && m.kickoffSync && <span title={m.kickoffSync.source}>✓ orario CRL</span>}
           </span>
         </span>
@@ -144,7 +148,7 @@ export default function Partite() {
           title="Eliminare la partita?"
           destructive
           confirmLabel="Elimina"
-          message={`${removing.match.opponent} del ${fmtShort(removing.match.date)}. Verranno rimosse anche ${removing.deps.callups} convocazioni e ${removing.deps.attendance} presenze collegate. L'operazione non è reversibile.`}
+          message={`${removing.match.opponent} del ${fmtShort(removing.match.date)}. Verranno rimosse anche ${removing.deps.callups} convocazioni, formazione, scheda gara, voti${removing.deps.files ? ` e ${removing.deps.files} allegati (referto e distinte)` : ''}. L'operazione non è reversibile.`}
           onConfirm={async () => {
             try {
               const r = await deleteEventCascade(removing.match.id, { role: user?.role, season: club.season });
@@ -159,8 +163,12 @@ export default function Partite() {
       {editing && <MatchForm club={club} initial={editing} onSave={save} onClose={() => setEditing(null)}
         official={editing.id ? fixtureFor({ ...editing, date: new Date(editing.date) }, fixtures) : null} />}
       {result && <ResultForm match={result} onClose={() => setResult(null)} onSave={async (r) => {
-        await updateDocument('events', result.id, { ...r, updatedAt: serverTimestamp() });
-        toast('Risultato registrato'); setResult(null);
+        try {
+          await updateDocument('events', result.id, { ...r, updatedAt: serverTimestamp() });
+          toast('Risultato registrato'); setResult(null);
+          // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
+          refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
+        } catch (e) { toast(errorText(e), 'error'); }
       }} />}
     </>
   );

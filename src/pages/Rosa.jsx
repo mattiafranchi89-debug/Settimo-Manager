@@ -8,7 +8,7 @@ import { buildInsights } from '../lib/insights';
 import { useClub } from '../lib/db';
 import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, toInputValue, toDate } from '../lib/format';
 import DisciplineRows from '../components/Discipline';
-import { suspendedIn, COMPS, activeSuspension } from '../lib/discipline';
+import { suspendedIn, manualSuspensions, COMPS, activeSuspension } from '../lib/discipline';
 import { can } from '../lib/permissions';
 
 const EMPTY = {
@@ -36,9 +36,7 @@ export default function Rosa() {
   const [injuryFor, setInjuryFor] = useState(null);
   // Come in firestore.rules (isMedical): il dirigente vedeva i pulsanti ma ogni
   // salvataggio veniva rifiutato.
-  const canInjury = ['admin', 'head_coach', 'athletic_trainer'].includes(user?.role);
-  // Lo storico è un campo in più: le regole lo lasciano scrivere solo ad amministratore e allenatore.
-  const canHistory = ['admin', 'head_coach'].includes(user?.role);
+  const canInjury = can(user?.role, 'medical.write');
 
   const writable = can(user?.role, 'players.write');
   const seeMedical = can(user?.role, 'medical.read');
@@ -179,14 +177,15 @@ export default function Rosa() {
             ))}
             <div className="spread">
               <span>Ultima partita giocata</span>
-              <Badge tone={insights[detail.id]?.weeksSincePlayed >= 4 ? 'orange' : 'grey'}>
+              <Badge tone={insights[detail.id]?.idleWeeks >= 4 ? 'orange' : 'grey'}>
                 {insights[detail.id]?.lastPlayed ? `${fmtDate(insights[detail.id].lastPlayed)} · ${insights[detail.id].lastMinutes}′` : 'mai'}
               </Badge>
             </div>
             <div className="spread">
               <span>Infortunio</span>
               {detail.injury?.active ? (
-                <Badge tone="blue">{detail.injury.type || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
+                // Il tipo è un dato sanitario: solo a chi è autorizzato, come scritto in fondo alla scheda.
+                <Badge tone="blue">{(seeMedical && detail.injury.type) || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
               ) : <Badge tone="grey">nessuno</Badge>}
             </div>
             {canInjury && (
@@ -201,7 +200,7 @@ export default function Rosa() {
                       await updateDocument('players', detail.id, {
                         // L'ultimo infortunio resta leggibile anche senza storico.
                         injury: { active: false, type: detail.injury.type || '', date: detail.injury.date || null, expectedReturn: null, closedAt: new Date(), daysOut: days },
-                        ...(canHistory ? { injuryHistory: [...(detail.injuryHistory || []), { ...detail.injury, closedAt: new Date(), daysOut: days }] } : {}),
+                        injuryHistory: [...(detail.injuryHistory || []), { ...detail.injury, closedAt: new Date(), daysOut: days }],
                         updatedAt: serverTimestamp()
                       });
                     } catch (e) { toast(errorText(e), 'error'); return; }
@@ -214,17 +213,19 @@ export default function Rosa() {
             )}
             <div className="spread">
               <span>
-                Squalifica decisa dal Giudice Sportivo
-                <small style={{ display: 'block', color: 'var(--muted)' }}>Per squalifiche di più giornate: si toglie a mano quando è scontata.</small>
+                Squalifica segnata a mano
+                <small style={{ display: 'block', color: 'var(--muted)' }}>Resta finché non la togli tu. Quelle confermate dai comunicati sono qui sopra e scadono da sole.</small>
               </span>
               {writable ? (
                 <div className="btnrow" style={{ gap: 4, flexWrap: 'nowrap' }}>
                   {Object.entries(COMPS).map(([key, c]) => {
-                    const on = suspendedIn(detail).includes(key);
+                    // Solo quelle a mano: accendere «Coppa» con una squalifica di campionato
+                    // dal comunicato la trasformava in una a mano, che non scadeva più.
+                    const on = manualSuspensions(detail).includes(key);
                     return (
                       <button key={key} className={`chip ${on ? 'chip--on' : ''}`} style={{ minHeight: 36, padding: '6px 10px' }}
                         onClick={async () => {
-                          const current = suspendedIn(detail);
+                          const current = manualSuspensions(detail);
                           const list = on ? current.filter((k) => k !== key) : [...current, key];
                           const patch = { suspended: list.length > 0, suspendedIn: list, updatedAt: serverTimestamp() };
                           try { await updateDocument('players', detail.id, patch); } catch (e) { toast(errorText(e), 'error'); return; }
@@ -237,7 +238,7 @@ export default function Rosa() {
                     );
                   })}
                 </div>
-              ) : <Badge tone={detail.suspended ? 'purple' : 'grey'}>{detail.suspended ? suspendedIn(detail).map((k) => COMPS[k].label).join(' e ') : 'No'}</Badge>}
+              ) : <Badge tone={suspendedIn(detail).length ? 'purple' : 'grey'}>{suspendedIn(detail).length ? suspendedIn(detail).map((k) => COMPS[k].label).join(' e ') : 'No'}</Badge>}
             </div>
           </div>
 

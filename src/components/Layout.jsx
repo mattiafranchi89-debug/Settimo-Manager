@@ -10,6 +10,7 @@ import { refreshPushSubscription } from '../lib/push';
 import { syncFixtures } from '../lib/fixtures';
 import { syncResults } from '../lib/results';
 import { ensureUpcomingTrainings } from '../lib/trainings';
+import { refreshActiveStats } from '../lib/stats';
 import { newVersionAvailable } from '../lib/version';
 import { useToast } from './ui';
 import { fmtShort, fmtTime } from '../lib/format';
@@ -61,8 +62,12 @@ export default function Layout({ theme, toggleTheme }) {
       if (Date.now() - resultsAt.current < 5 * 60000) return;
       resultsAt.current = Date.now();
       syncResults(user, club)
-        .then((filled) => filled.forEach((f) => toast(f.provisional ? `Risultato provvisorio (Tuttocampo) inserito: ${f.us}-${f.them} con ${f.opponent}`
-          : `Risultato ufficiale CRL ${f.corrected ? 'corretto' : 'inserito'}: ${f.us}-${f.them} con ${f.opponent}`)))
+        .then((filled) => {
+          filled.forEach((f) => toast(f.provisional ? `Risultato provvisorio (Tuttocampo) inserito: ${f.us}-${f.them} con ${f.opponent}`
+          : `Risultato ufficiale CRL ${f.corrected ? 'corretto' : 'inserito'}: ${f.us}-${f.them} con ${f.opponent}`));
+          // Una gara giocata sconta una giornata di squalifica anche prima di chiuderne la scheda.
+          return filled.length ? refreshActiveStats(club.season) : null;
+        })
         .catch((e) => console.warn('risultati CRL', e));
     };
     run();

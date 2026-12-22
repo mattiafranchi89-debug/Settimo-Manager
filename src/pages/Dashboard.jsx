@@ -9,8 +9,8 @@ import { callupFor } from '../lib/callup';
 import { can } from '../lib/permissions';
 import { buildInsights, squadAlerts } from '../lib/insights';
 import { useStaffDiscipline, staffAlerts, ROLE_SHORT, dayIso } from '../lib/staffDiscipline';
-import { useCrl, sortCrl, CRL_TYPES, useAutoOpponent } from '../lib/crl';
-import { autoVisible, formOf, outcome, sameTeam } from '../lib/scouting';
+import { useCrl, sortCrl, CRL_TYPES, useAutoOpponent, useGirone } from '../lib/crl';
+import { autoVisible, applyAuto, applyGirone, splitAbsent, formOf, outcome, sameTeam } from '../lib/scouting';
 import PushCard from '../components/PushCard';
 import { useStatsUpgrade } from '../lib/useStatsUpgrade';
 import { suspendedIn, COMPS, suspensionProposals, compBucket } from '../lib/discipline';
@@ -42,17 +42,17 @@ export default function Dashboard() {
   const nextMatch = upcoming.find((e) => e.type === 'match');
   const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const lastMatch = pastEvents.find((e) => e.type === 'match');
-  const lastTraining = pastEvents.find((e) => e.type === 'training' && !e.cancelled);
+  // Tutte le sedute senza presenze, non solo l'ultima: il preparatore le aspetta (stesse due settimane).
+  const noAttendance = useMemo(() => pastEvents.filter((e) => e.type === 'training' && !e.cancelled
+    && now - toDate(e.date).getTime() < 14 * DAY && !(e.attendanceSummary?.total > 0)), [pastEvents, now]);
 
-  // Convocazione della prossima partita, scheda dell'ultima, presenze dell'ultimo allenamento.
+  // Convocazione della prossima partita e scheda dell'ultima.
   const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-')], [nextMatch?.id]);
   const { data: nextCallups } = useCollection('callups', callupQ, staff && !!nextMatch);
   // Come nel resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(nextCallups, nextMatch?.id, { drafts: true }), [nextCallups, nextMatch?.id]);
   const { data: lastStats } = useDoc('matchStats', lastMatch?.id, staff && !!lastMatch);
-  const attQ = useMemo(() => [where('eventId', '==', lastTraining?.id || '-'), limit(1)], [lastTraining?.id]);
   const canAttend = can(role, 'attendance.write');
-  const { data: lastAttendance, loading: attLoading } = useCollection('attendance', attQ, canAttend && !!lastTraining);
 
   const seesFinance = can(role, 'finance.read');
   const openQ = useMemo(() => [where('status', '==', 'aperto')], []);
@@ -81,8 +81,11 @@ export default function Dashboard() {
   useStatsUpgrade(players, role, club.season);
 
   const { data: autoOpp } = useAutoOpponent();
-  const opp = nextMatch && can(role, 'scouting.read') && autoVisible(autoOpp, nowTs) && sameTeam(autoOpp.next.opponent, nextMatch.opponent || '')
-    ? autoOpp : null;
+  // Classifica e risultati come nella scheda Avversari (girone, provvisorio compreso):
+  // il file dell'avversario può essere di qualche giorno prima.
+  const { data: girone } = useGirone();
+  const opp = useMemo(() => (nextMatch && can(role, 'scouting.read') && autoVisible(autoOpp, nowTs) && sameTeam(autoOpp.next.opponent, nextMatch.opponent || '')
+    ? applyGirone(applyAuto({ name: autoOpp.next.opponent }, autoOpp), girone) : null), [nextMatch, role, autoOpp, nowTs, girone]);
   const { data: crl } = useCrl();
 
   // Squalifiche lette nei comunicati CRL e non ancora confermate in app.
@@ -131,8 +134,10 @@ export default function Dashboard() {
         }
       }
     }
-    if (lastTraining && canAttend && !attLoading && lastAttendance.length === 0 && now - toDate(lastTraining.date).getTime() < 7 * DAY) {
-      out.push({ icon: '🏃', text: 'Presenze da registrare', meta: `allenamento di ${fmtShort(lastTraining.date)}`, to: `/evento/${lastTraining.id}` });
+    if (canAttend && noAttendance.length) {
+      const days = noAttendance.map((e) => fmtShort(e.date)).join(', ');
+      out.push({ icon: '🏃', text: 'Presenze da registrare', meta: `${noAttendance.length === 1 ? 'allenamento' : 'allenamenti'} di ${days}`,
+        to: noAttendance.length === 1 ? `/evento/${noAttendance[0].id}` : '/allenamenti' });
     }
     if (seesFinance && (openPayments.length || openFines.length)) {
       const total = [...openPayments, ...openFines].reduce((s, x) => s + (x.amount || 0), 0);
@@ -143,7 +148,7 @@ export default function Dashboard() {
       out.push({ icon: '💶', text: `${parts.join(' e ')} da incassare`, meta: euro(total), to: '/quote' });
     }
     return out;
-  }, [lastMatch, lastStats, nextMatch, callup, lastTraining, lastAttendance, attLoading, openPayments, openFines, role, canAttend, seesFinance, now]);
+  }, [lastMatch, lastStats, nextMatch, callup, noAttendance, openPayments, openFines, role, canAttend, seesFinance, now]);
 
   /* ---------- novità: massimo quattro righe ---------- */
   const news = useMemo(() => {
@@ -331,7 +336,9 @@ function OpponentLine({ opp }) {
   const parts = [];
   if (st.pos != null) parts.push(`${st.pos}° · ${st.pts} pt`);
   if (f.played) parts.push(`ultime ${f.list.map(outcome).join(' ')}`);
-  if (opp.suspended?.length) parts.push(`${opp.suspended.length} squalificat${opp.suspended.length === 1 ? 'o' : 'i'}`);
+  const absent = splitAbsent(opp.suspended);
+  if (absent.out.length) parts.push(`${absent.out.length} ${absent.out.length === 1 ? 'assente' : 'assenti'}`);
+  if (absent.diffidati.length) parts.push(`${absent.diffidati.length} in diffida`);
   if (!parts.length) return null;
   return (
     <div style={{ fontSize: 13.5, marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'var(--red-soft)' }}>

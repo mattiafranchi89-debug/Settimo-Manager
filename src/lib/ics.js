@@ -7,14 +7,14 @@ const esc = (s = '') => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').re
 
 /**
  * Calendario in formato standard: iPhone e Android lo aprono direttamente e
- * propongono di aggiungere gli appuntamenti.
+ * propongono di aggiungere gli appuntamenti. Quelli annullati restano fuori.
  */
 export function buildIcs({ club, events }) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${esc(club.clubName)}//Team Manager//IT`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     `X-WR-CALNAME:${esc(club.clubName)} ${esc(club.season || '')}`];
   events.forEach((e) => {
     const start = toDate(e.date);
-    if (!start) return;
+    if (!start || e.cancelled) return;
     const isMatch = e.type === 'match';
     const end = new Date(start.getTime() + (isMatch ? 120 : 90) * 60000);
     const title = isMatch

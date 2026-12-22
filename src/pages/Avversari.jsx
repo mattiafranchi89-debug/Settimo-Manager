@@ -9,7 +9,7 @@ import {
   SCOUT_ROLES, scoutId, sameTeam, isoDay, parseRoster, mergeRoster, parseResults, mergeResults, sortResults,
   outcome, formOf, rosterSummary, sortRoster, playerAge, birthYearOf, headToHead, buildScoutInsights,
   shareText, crlForTeam, fmtDay, autoVisible, applyAuto, applyGirone, gironeRow, teamTitle, shortTeam, buildSuggestions, ourForm,
-  mergeTcStats, hasChartStats, tcStatsPatch
+  mergeTcStats, hasChartStats, tcStatsPatch, splitAbsent
 } from '../lib/scouting';
 import TcStatsCard, { tcStatsSummary } from '../components/TcStats';
 import { buildInsights, squadAlerts } from '../lib/insights';
@@ -275,7 +275,7 @@ export default function Avversari() {
 /** Chi è l'avversario, in un colpo d'occhio: partita, classifica, assenti. */
 function OpponentCard({ scout, name, match, auto }) {
   const st = scout.standing || {};
-  const absent = (scout.suspended || []).filter(Boolean);
+  const absent = splitAbsent(scout.suspended);
   return (
     <Card title={scout.name || name} action={match && <Badge tone={match.home === false ? 'orange' : 'green'}>{match.home === false ? 'Trasferta' : 'Casa'}</Badge>}>
       {match ? (
@@ -291,7 +291,9 @@ function OpponentCard({ scout, name, match, auto }) {
           <Kpi value={`${st.gf ?? 0}:${st.gs ?? 0}`} label="gol fatti:subiti" />
         </div>
       ) : null}
-      {absent.length > 0 && <div style={{ fontSize: 13.5, marginTop: 10 }}>🚫 Assenti: {absent.join(', ')}</div>}
+      {absent.out.length > 0 && <div style={{ fontSize: 13.5, marginTop: 10 }}>🚫 Assenti: {absent.out.join(', ')}</div>}
+      {absent.diffidati.length > 0 && <div style={{ fontSize: 13.5, marginTop: absent.out.length ? 4 : 10 }}>⚠️ In diffida: {absent.diffidati.join(', ')}</div>}
+      {!absent.out.length && absent.info.length > 0 && <div style={{ fontSize: 12.5, marginTop: 4, color: 'var(--muted)' }}>{absent.info.join(' · ')}</div>}
       {st.asOf?.startsWith('Tuttocampo') ? (
         <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>📋 Classifica da {st.asOf}</small>
       ) : st.asOf?.startsWith('CRL') ? (

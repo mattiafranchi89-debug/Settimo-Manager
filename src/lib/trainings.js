@@ -1,12 +1,14 @@
 // Sedute generate da sole nei giorni fissi, così il calendario corrisponde
 // agli allenamenti reali senza doverle creare a mano.
 
-import { collection, doc, getDocs, query, where, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDocs, query, where, writeBatch, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { toDate } from './format';
 
 const pad = (n) => String(n).padStart(2, '0');
-const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** Il giorno di una seduta e, se lo staff l'ha spostata, quello da cui viene: resta occupato anche lui. */
+const daysOf = (e) => [toDate(e.date) && dayKey(toDate(e.date)), e.movedFrom].filter(Boolean);
 
 /**
  * Date delle sedute da creare tra `from` e `to` (Date), nei giorni `days`
@@ -43,7 +45,10 @@ export function breakRestDays(program) {
  * barrate, e si ripristinano dalla seduta); i giorni di allenamento del
  * programma ancora senza seduta ne ricevono una, all'orario abituale. Non
  * tocca sedute fatte a mano, passate o con presenze, né un giorno che ha già
- * una seduta, anche annullata: lì ha deciso lo staff. Pura: si prova senza Firestore.
+ * una seduta, anche annullata: lì ha deciso lo staff. Lo stesso vale per una
+ * seduta ripristinata (`cancelledBy` dice che il programma l'aveva già annullata)
+ * o spostata (`staffSet`, `movedFrom`): prima, il giorno dopo, tornava annullata
+ * o ricompariva nel giorno di partenza. Pura: si prova senza Firestore.
  */
 export function breakAlignment(program, events = [], now = new Date()) {
   const days = program?.days || [];
@@ -52,11 +57,11 @@ export function breakAlignment(program, events = [], now = new Date()) {
   const trainings = events.filter((e) => e.type === 'training');
   const cancel = trainings.filter((e) => {
     const d = toDate(e.date);
-    if (!d || d <= now || !e.auto || e.cancelled || e.attendanceSummary) return false;
+    if (!d || d <= now || !e.auto || e.cancelled || e.cancelledBy || e.staffSet || e.attendanceSummary) return false;
     const t = typeOf.get(dayKey(d));
     return !!t && t !== 'allenamento';
   }).map((e) => e.id);
-  const hasTraining = new Set(trainings.map((e) => toDate(e.date)).filter(Boolean).map(dayKey));
+  const hasTraining = new Set(trainings.flatMap(daysOf));
   const today = dayKey(now);
   const create = days.filter((d) => d.type === 'allenamento' && d.date > today && !hasTraining.has(d.date)).map((d) => d.date);
   return { cancel, create };
@@ -75,6 +80,11 @@ async function breakProgram() {
  * Crea le sedute mancanti fino a tre settimane avanti. Parte dal giorno dopo
  * l'ultima seduta già in calendario: una seduta cancellata a mano non torna.
  * Gira al massimo una volta al giorno per telefono.
+ *
+ * Ogni giorno ha un documento fisso (`auto-AAAA-MM-GG`), scritto solo se non
+ * esiste: due telefoni dello staff che aprivano l'app insieme, prima che la
+ * scrittura dell'uno arrivasse all'altro, creavano ognuno le stesse sedute. Senza
+ * rete la transazione non parte e si riprova alla prossima apertura.
  */
 export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const flag = `sm-train-gen-${dayKey(new Date())}`;
@@ -86,7 +96,7 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const snap = await getDocs(query(collection(db, 'events'), where('date', '>=', today0)));
   const events = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
   const trainings = events.filter((e) => e.type === 'training');
-  const busyDays = new Set(events.map((e) => toDate(e.date)).filter(Boolean).map(dayKey));
+  const busyDays = new Set(events.flatMap(daysOf));
   const program = await breakProgram();
   breakRestDays(program).forEach((d) => busyDays.add(d));
 
@@ -105,20 +115,28 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const planned = new Set(dates.map(dayKey));
   const align = breakAlignment(program, events, today);
   const extra = align.create.filter((d) => !planned.has(d));
+  let created = 0;
   if (dates.length || align.cancel.length || extra.length) {
-    const batch = writeBatch(db);
     const base = { type: 'training', venue: club.trainingLocations?.[0] || '', focus: '', notes: '', auto: true, seasonId: club.season, createdBy: user.uid, createdAt: serverTimestamp() };
-    dates.forEach((date) => batch.set(doc(collection(db, 'events')), { ...base, date }));
     const [h, m] = time.split(':').map(Number);
-    extra.forEach((d) => {
-      const [y, mo, da] = d.split('-').map(Number);
-      batch.set(doc(db, 'events', `sosta-${d}`), { ...base, date: new Date(y, mo - 1, da, h || 0, m || 0), fromBreakProgram: true });
+    const wanted = [
+      ...dates.map((date) => ({ id: `auto-${dayKey(date)}`, data: { ...base, date } })),
+      ...extra.map((d) => {
+        const [y, mo, da] = d.split('-').map(Number);
+        return { id: `sosta-${d}`, data: { ...base, date: new Date(y, mo - 1, da, h || 0, m || 0), fromBreakProgram: true } };
+      })
+    ];
+    created = await runTransaction(db, async (tx) => {
+      const refs = wanted.map((w) => doc(db, 'events', w.id));
+      const found = await Promise.all(refs.map((r) => tx.get(r)));
+      const missing = wanted.map((w, i) => ({ ...w, ref: refs[i] })).filter((_, i) => !found[i].exists());
+      missing.forEach((w) => tx.set(w.ref, w.data));
+      align.cancel.forEach((id) => tx.update(doc(db, 'events', id), { cancelled: true, cancelledBy: 'programma sosta', updatedAt: serverTimestamp() }));
+      return missing.length;
     });
-    align.cancel.forEach((id) => batch.update(doc(db, 'events', id), { cancelled: true, cancelledBy: 'programma sosta', updatedAt: serverTimestamp() }));
-    await batch.commit();
   }
   try { localStorage.setItem(flag, '1'); } catch { /* ignorabile */ }
-  return dates.length + extra.length;
+  return created;
 }
 
 /* ---------------------- riepilogo presenze sulla seduta ---------------------- */

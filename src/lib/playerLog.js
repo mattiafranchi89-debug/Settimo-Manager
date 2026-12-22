@@ -104,8 +104,8 @@ export const TRAINING_STATUS = {
 };
 
 /**
- * Le sedute di stagione già arrivate in cui il giocatore era in elenco, con il
- * suo stato, dalla più recente. Lo stato viene dal riepilogo salvato sulla
+ * Le sedute di stagione già arrivate (non annullate) in cui il giocatore era in
+ * elenco, con il suo stato, dalla più recente. Lo stato viene dal riepilogo salvato sulla
  * seduta; per le sedute senza riepilogo, dalle righe di /attendance.
  */
 export function trainingLog({ pid, events = [], rows = [], season = null, now = new Date() }) {
@@ -113,7 +113,7 @@ export function trainingLog({ pid, events = [], rows = [], season = null, now = 
   const fromRows = {};
   rows.forEach((r) => { if (r.playerId === pid) fromRows[r.eventId] = r.status; });
   return events
-    .filter((e) => e.type === 'training' && (!season || !e.seasonId || e.seasonId === season) && ms(e.date) && ms(e.date) <= limit)
+    .filter((e) => e.type === 'training' && !e.cancelled && (!season || !e.seasonId || e.seasonId === season) && ms(e.date) && ms(e.date) <= limit)
     .map((e) => {
       const s = e.attendanceSummary;
       const status = s ? ((s.players || []).includes(pid) ? (s.absent?.[pid] || 'presente') : null) : fromRows[e.id] || null;

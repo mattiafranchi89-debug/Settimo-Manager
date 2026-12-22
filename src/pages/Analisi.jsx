@@ -186,7 +186,7 @@ function Rotazione({ players, matchStats = [] }) {
 /* ----------------------------- allenamenti ----------------------------- */
 
 function Allenamenti({ players, trainings }) {
-  const past = trainings.filter((t) => toDate(t.date) < new Date());
+  const past = trainings.filter((t) => !t.cancelled && toDate(t.date) < new Date());
   const byWeek = {};
   past.forEach((t) => {
     const sum = t.attendanceSummary;
@@ -335,7 +335,7 @@ function Note({ matchStats, matches }) {
     <div className="stack">
       {rows.map(({ m, match }) => (
         <Card key={m.id} title={`${match?.opponent || m.opponent || '—'} · ${fmtDate(m.date)}`}
-          action={match?.scoreHome != null ? <Badge tone="grey">{match.scoreHome}-{match.scoreAway}</Badge> : null}>
+          action={match?.scoreHome != null ? <Badge tone="grey">{match.home === false ? `${match.scoreAway}-${match.scoreHome}` : `${match.scoreHome}-${match.scoreAway}`}</Badge> : null}>
           <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{m.postNote}</p>
         </Card>
       ))}
@@ -353,14 +353,15 @@ function Note({ matchStats, matches }) {
 function Impiego({ players, club }) {
   const rows = sortPlayers(players).map((p) => {
     const i = playerInsight(p, club);
-    const reason = p.injury?.active ? ['Infortunio', 'blue'] : suspendedIn(p).length ? ['Squalifica', 'purple']
-      : i.neverPlayed ? ['Mai impiegato', 'red'] : i.weeksSincePlayed >= 3 ? ['Scelta tecnica', 'orange'] : null;
+    // Settimane senza giocare contate sulle gare (idleWeeks): una sosta non è una scelta tecnica.
+    const reason = p.injury?.active ? ['Infortunio', 'blue'] : suspendedIn(p).length || i.autoSuspendedIn.length ? ['Squalifica', 'purple']
+      : i.neverPlayed ? ['Mai impiegato', 'red'] : i.idleWeeks >= 3 ? ['Scelta tecnica', 'orange'] : null;
     return { p, i, reason };
   }).filter((r) => r.reason).sort((a, b) => (b.i.weeksSincePlayed ?? 99) - (a.i.weeksSincePlayed ?? 99));
 
-  if (!rows.length) return <Card><Empty title="Nessuno fermo da tempo">Tutti i giocatori hanno visto il campo nelle ultime tre settimane.</Empty></Card>;
+  if (!rows.length) return <Card><Empty title="Nessuno fermo">Nessun infortunato né squalificato, e tutti hanno visto il campo nelle ultime tre settimane di gare.</Empty></Card>;
   return (
-    <Card title="Fermi da tre settimane o più">
+    <Card title="Infortunati, squalificati e fermi da tre settimane">
       <div className="plist">
         {rows.map(({ p, i, reason }) => (
           <div key={p.id} className="prow">

@@ -73,7 +73,10 @@ const CONFIG_READERS = ['admin', 'head_coach', 'assistant_coach', 'gk_coach', 't
  * sola lettura, direttore sportivo): l'amministratore le copia in
  * config/branding, che è pubblico. Mai numeri di telefono né link del gruppo.
  */
-export const PUBLIC_SETTINGS = ['clubName', 'teamName', 'season', 'logoUrl', 'cassaScopo', 'cassaClassifica', 'mvpEnabled', 'tuttocampoId'];
+export const PUBLIC_SETTINGS = ['clubName', 'teamName', 'season', 'logoUrl', 'cassaScopo', 'cassaClassifica', 'mvpEnabled', 'tuttocampoId',
+  // Le soglie delle ammonizioni: senza, diffide e squalifiche nel profilo del
+  // giocatore seguivano i valori predefiniti anche se lo staff ne aveva altri.
+  'cardThresholds', 'cupCardsPerSuspension'];
 export const publicSettings = (club = {}) =>
   Object.fromEntries(PUBLIC_SETTINGS.map((k) => [k, club[k] ?? DEFAULT_CLUB[k] ?? null]));
 
@@ -99,7 +102,8 @@ export function useClub() {
   useEffect(() => {
     if (!isAdmin || !data || brandingLoading) return;
     const pub = publicSettings(club);
-    if (PUBLIC_SETTINGS.some((k) => (branding || {})[k] !== pub[k])) {
+    // Confronto sui valori: le soglie sono un elenco, e due elenchi uguali non sono «===».
+    if (PUBLIC_SETTINGS.some((k) => JSON.stringify((branding || {})[k]) !== JSON.stringify(pub[k]))) {
       setDocument('config', 'branding', pub).catch(() => { /* riprova alla prossima apertura */ });
     }
   }, [isAdmin, data, branding, brandingLoading, club]);

@@ -38,16 +38,20 @@ export function byGroup(players) {
  * Squad-balance checks. Every warning is blocking-by-default in the UI:
  * the coach can publish anyway, but only after typing a reason (audit-logged).
  */
-export function validateCallup({ selected, maxCallup, competition = '', insights = {} }) {
+export function validateCallup({ selected, maxCallup, competition = '', insights = {}, module = '4-3-1-2' }) {
+  // Quanti ne servono dal modulo di riferimento (Impostazioni): «4-3-3» → 4 difensori, 3 attaccanti.
+  const lines = String(module || '').split('-').map(Number).filter((n) => n > 0);
+  const [needDef, needAtt] = lines.length >= 3 ? [lines[0], lines[lines.length - 1]] : [4, 2];
+  const shape = lines.length >= 3 ? module : '4-3-1-2';
   const bucket = compBucket(competition);
   const w = [];
   const g = byGroup(selected);
 
   if (g.portieri.length === 0) w.push({ level: 'error', code: 'no_gk', msg: 'Nessun portiere convocato.' });
   else if (g.portieri.length === 1) w.push({ level: 'warn', code: 'one_gk', msg: 'Un solo portiere convocato: nessuna alternativa in panchina.' });
-  if (g.difensori.length < 4) w.push({ level: 'warn', code: 'few_def', msg: `Solo ${g.difensori.length} difensori: copertura insufficiente per il 4-3-1-2.` });
+  if (g.difensori.length < needDef) w.push({ level: 'warn', code: 'few_def', msg: `Solo ${g.difensori.length} difensori: copertura insufficiente per il ${shape}.` });
   if (g.centrocampisti.length < 4) w.push({ level: 'warn', code: 'few_mid', msg: `Solo ${g.centrocampisti.length} centrocampisti in lista.` });
-  if (g.attaccanti.length < 2) w.push({ level: 'warn', code: 'few_att', msg: `Solo ${g.attaccanti.length} attaccanti: il 4-3-1-2 ne richiede due titolari.` });
+  if (g.attaccanti.length < needAtt) w.push({ level: 'warn', code: 'few_att', msg: `Solo ${g.attaccanti.length} attaccanti: il ${shape} ne richiede ${needAtt} titolari.` });
   if (selected.length > maxCallup) w.push({ level: 'error', code: 'max', msg: `Superato il limite di ${maxCallup} convocati (${selected.length}).` });
   if (selected.length < 11) w.push({ level: 'error', code: 'min', msg: `Solo ${selected.length} convocati: non bastano per scendere in campo.` });
 
@@ -199,11 +203,15 @@ export function buildLineupMessage({ club, match, module, slots, byId, bench, ca
   return L.join('\n');
 }
 
-/** Avviso di allenamento per il gruppo, stessa forma della convocazione. */
+/** Avviso di allenamento per il gruppo, stessa forma della convocazione. Se la seduta è annullata, lo dice. */
 export function buildTrainingMessage({ club, session }) {
-  const L = ['🏃 ALLENAMENTO', ''];
+  const L = [session.cancelled ? '❌ ALLENAMENTO ANNULLATO' : '🏃 ALLENAMENTO', ''];
   L.push(`📅 ${capitalize(fmtLong(session.date))}`);
   L.push(`🕒 Ore ${fmtTime(session.date)}`);
+  if (session.cancelled) {
+    L.push('', club.closingLine || 'Forza Settimo! 🔴⚪');
+    return L.join('\n');
+  }
   if (session.venue) L.push(`📍 ${session.venue}`);
   if (session.focus) L.push(`🎯 ${session.focus}`);
   if (session.notes) { L.push(''); L.push(session.notes); }

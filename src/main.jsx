@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import './styles.css';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ToastProvider, Loading, Alert, Card } from './components/ui';
-import { can, isPlayerView, isClassicUx, isTrainerView, pathAllowed } from './lib/permissions';
+import { can, isPlayerView, isClassicUx, isTrainerView, pathAllowed, playerRedirect } from './lib/permissions';
 import { configMissing } from './lib/firebase';
 import { registerServiceWorker } from './lib/push';
 
@@ -102,6 +102,9 @@ function Protected({ perm, children }) {
   }
   // Il preparatore atletico vede solo le sue pagine: ogni altra torna alla Home.
   if (!pathAllowed(user.role, location.pathname)) return <Navigate to="/" replace />;
+  // Un giocatore che tocca una notifica arriva alla sua pagina, non a un divieto.
+  const mine = playerRedirect(user.role, location.pathname);
+  if (mine) return <Navigate to={mine} replace />;
   // Più permessi: basta averne uno.
   if (perm && ![].concat(perm).some((p) => can(user.role, p))) {
     return <Alert level="error">Non hai i permessi per questa sezione.</Alert>;

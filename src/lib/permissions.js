@@ -38,7 +38,8 @@ const MATRIX = {
   'players.contacts': ['admin', 'head_coach', 'team_manager'],
 
   'medical.read': ['admin', 'head_coach'],
-  'medical.write': ['admin'],
+  // Infortuni: come in firestore.rules (isMedical).
+  'medical.write': ['admin', 'head_coach'],
 
   'events.write': ['admin', 'head_coach', 'assistant_coach', 'team_manager'],
   'attendance.write': ['admin', 'head_coach', 'assistant_coach', 'gk_coach'],
@@ -81,6 +82,19 @@ export function isStaff(role) {
  */
 const PLAYER_VIEW_ROLES = ['player', 'readonly'];
 export const isPlayerView = (role) => PLAYER_VIEW_ROLES.includes(role);
+
+/**
+ * Dove va un giocatore che apre il link di una notifica pensato per lo staff
+ * («Convocazione pubblicata», «Partita aggiornata», «Migliore in campo»): le
+ * pagine di gestione gli rispondevano «Non hai i permessi». Null: nessun cambio.
+ */
+export function playerRedirect(role, pathname = '/') {
+  if (!isPlayerView(role)) return null;
+  if (/^\/convocazioni(\/|$)/.test(pathname)) return '/';
+  if (/^\/partite\/[^/]+/.test(pathname)) return '/io';
+  if (/^\/(partite|allenamenti|evento)(\/|$)/.test(pathname)) return '/calendario';
+  return null;
+}
 
 /**
  * Vista del preparatore atletico: le sedute e il carico sRPE, nient'altro.

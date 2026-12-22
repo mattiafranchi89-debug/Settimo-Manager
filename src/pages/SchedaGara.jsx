@@ -13,6 +13,8 @@ import { useAutosave, AutosaveBadge } from '../lib/autosave';
 import { callupFor } from '../lib/callup';
 import { GOAL_CAUSES, CAUSE_GROUPS, causeLabel } from '../lib/goalCauses';
 import { STAFF_ROLES, staffOptions, roleFromText } from '../lib/staffDiscipline';
+import { thresholds } from '../lib/insights';
+import { thresholdsText } from '../lib/discipline';
 import MatchReportShare from '../components/MatchReportShare';
 
 /** JSON con le chiavi in ordine: Firestore non garantisce l'ordine dei campi. */
@@ -29,7 +31,10 @@ export default function SchedaGara() {
   const { data: match, loading } = useDoc('events', id);
   const { data: lineup } = useDoc('lineups', id);
   const { data: saved, loading: savedLoading } = useDoc('matchStats', id);
-  const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
+  // Tutta la rosa, archiviati compresi: chi se n'è andato resta nelle schede delle
+  // gare che ha giocato (prima il suo nome diventava «—» e spariva dal minutaggio).
+  const { data: everyone } = useCollection('players');
+  const players = useMemo(() => everyone.filter((p) => p.active !== false), [everyone]);
   const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id)], [id]));
   const { data: votes } = useCollection('votes', useMemo(() => [where('eventId', '==', id)], [id]), canWrite);
 
@@ -95,7 +100,7 @@ export default function SchedaGara() {
     setPostNote(saved?.postNote || '');
   }, [saved, savedLoading]);
 
-  const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
+  const byId = useMemo(() => Object.fromEntries(everyone.map((p) => [p.id, p])), [everyone]);
 
   // Who was on the sheet: lineup first, then the call-up, then the whole squad.
   const starters = useMemo(() => (lineup?.starters?.length ? lineup.starters : []), [lineup]);
@@ -234,13 +239,14 @@ export default function SchedaGara() {
         </div>
       </div>
 
-      {!lineup && <Alert level="warn">Nessuna formazione salvata per questa gara: i minuti dei titolari non possono essere calcolati. <a href="#" onClick={(e) => { e.preventDefault(); navigate('/formazioni'); }}>Vai alla formazione</a>.</Alert>}
+      {!lineup && <Alert level="warn">Nessuna formazione salvata per questa gara: i minuti dei titolari non possono essere calcolati.{can(user?.role, 'lineup.write') && <> <a href="#" onClick={(e) => { e.preventDefault(); navigate(`/formazioni?event=${id}`); }}>Vai alla formazione</a>.</>}</Alert>}
       {closed && <Alert level="info">Partita chiusa. Puoi ancora correggere gli eventi: si salva tutto da solo e le statistiche si aggiornano.</Alert>}
 
       <div className="grid grid--kpi">
         <Kpi value={ourGoals} label="Gol segnati" accent />
         <Kpi value={conceded} label="Gol subiti" tone={conceded ? 'red' : undefined} />
         <Kpi value={events.filter((e) => e.type === 'gialla').length} label="Ammonizioni" />
+        <Kpi value={Object.values(totals).reduce((a, t) => a + (t.red || 0), 0)} label="Espulsioni" />
         <Kpi value={events.filter((e) => e.type === 'sostituzione').length} label="Cambi" />
       </div>
 
@@ -450,6 +456,7 @@ function EventForm({ type, players, totals, bench, byId, onSave, onClose }) {
  */
 function StaffCardForm({ club, onSave, onClose }) {
   const options = staffOptions(club);
+  const rules = thresholds(club);
   const [who, setWho] = useState(options[0]?.k || 'altro');
   const [name, setName] = useState('');
   const [role, setRole] = useState('dirigente');
@@ -484,7 +491,7 @@ function StaffCardForm({ club, onSave, onClose }) {
       <Field label="Minuto" hint="Facoltativo.">
         <Input type="number" min="0" max="120" inputMode="numeric" value={minute} onChange={(e) => setMinute(e.target.value)} />
       </Field>
-      <p><small>Conta per diffide e squalifiche dello staff, con le soglie dei giocatori: in campionato diffida alla 4ª ammonizione e squalifica alla 5ª, in coppa alla 2ª. Giornate e scadenze arrivano poi dal comunicato.</small></p>
+      <p><small>Conta per diffide e squalifiche dello staff, con le soglie dei giocatori: squalifica in campionato {thresholdsText(rules.league)}, in coppa {thresholdsText(rules.cup)}; la diffida è all'ammonizione prima. Giornate e scadenze arrivano poi dal comunicato.</small></p>
       <div className="btnrow">
         <Button disabled={!person.name} onClick={() => onSave({ type: 'staff', card, staffName: person.name, staffRole: person.role, minute: minute === '' ? null : Number(minute) })}>Registra</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
@@ -838,10 +845,11 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
         {!lineup?.numbers && !refertoDone && <small style={{ display: 'block', marginTop: 6, color: 'var(--orange, #b45309)' }}>Senza formazione con i numeri, i giocatori andranno scelti a mano.</small>}
       </StepRow>
 
-      <StepRow n={3} done={hasScore && ourGoals >= us} title="Marcatori">
+      <StepRow n={3} done={hasScore && ourGoals === Number(us)} title="Marcatori">
         {!hasScore ? <small style={{ color: 'var(--muted)' }}>Prima il risultato.</small>
+          : ourGoals > us ? <span style={{ fontSize: 14 }}>{ourGoals} gol assegnati, il risultato ne dice {us}: togli quelli in più dalla cronologia.</span>
           : us === 0 ? <span style={{ fontSize: 14 }}>Nessun gol da assegnare.</span>
-          : ourGoals >= us ? <span style={{ fontSize: 14 }}>{ourGoals} su {us} gol assegnati.</span>
+          : ourGoals === Number(us) ? <span style={{ fontSize: 14 }}>{ourGoals} su {us} gol assegnati.</span>
           : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 14 }}>{ourGoals} su {us} gol assegnati</span>

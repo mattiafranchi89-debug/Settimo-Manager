@@ -170,7 +170,7 @@ export default function MiaPagina() {
                 <div key={m.id} className="prow">
                   <span className="prow__num">⭐</span>
                   <span className="prow__body">
-                    <span className="prow__name">{p?.fullName || '—'}{m.mvp.playerId === me.id ? ' — sei tu' : ''}</span>
+                    <span className="prow__name">{p?.fullName || 'Non più in rosa'}{m.mvp.playerId === me.id ? ' — sei tu' : ''}</span>
                     <span className="prow__meta"><span>vs {m.opponent} · {fmtShort(m.date)}</span><span>{m.mvp.votes} voti</span></span>
                   </span>
                 </div>

@@ -74,7 +74,7 @@ export function teamTrend(matches = [], from, to) {
  */
 export function trainingReport(trainings = [], players = [], from, to) {
   const sessions = trainings
-    .filter((t) => (!t.type || t.type === 'training') && t.attendanceSummary?.total && inRange(t.date, from, to))
+    .filter((t) => (!t.type || t.type === 'training') && !t.cancelled && t.attendanceSummary?.total && inRange(t.date, from, to))
     .sort((a, b) => toDate(a.date) - toDate(b.date));
   const by = {};
   const weeks = {};

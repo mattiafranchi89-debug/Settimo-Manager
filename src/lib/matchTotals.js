@@ -9,6 +9,9 @@
  * substitutes play from the minute they came on.
  * Chi entra dalla panchina ha sempre una presenza, anche se entra al 90′,
  * nel recupero o senza minuto sul referto: in quei casi gli si conta 1′.
+ * La seconda ammonizione è un'espulsione anche se sulla scheda non c'è il
+ * rosso: prima il giocatore risultava «squalificato per espulsione» con zero
+ * espulsioni. Se il rosso c'è (come sul referto), è la stessa e conta una volta.
  */
 export function computeMatchTotals({ starters = [], bench = [], events = [], duration = 90 }) {
   const t = {};
@@ -16,6 +19,7 @@ export function computeMatchTotals({ starters = [], bench = [], events = [], dur
 
   const enteredAt = {};
   const leftAt = {};
+  const secondYellow = new Set();
   starters.forEach((pid) => { enteredAt[pid] = 0; ensure(pid).started = true; });
 
   // Minuto mancante (eventi letti dal referto): in fondo, come a fine gara.
@@ -26,8 +30,12 @@ export function computeMatchTotals({ starters = [], bench = [], events = [], dur
     switch (e.type) {
       case 'gol': s.goals += 1; break;
       case 'assist': s.assists += 1; break;
-      case 'gialla': s.yellow += 1; if (s.yellow >= 2 && leftAt[e.playerId] == null) leftAt[e.playerId] = at(e); break;
-      case 'rossa': s.red += 1; if (leftAt[e.playerId] == null) leftAt[e.playerId] = at(e); break;
+      case 'gialla':
+        s.yellow += 1;
+        if (s.yellow === 2 && !s.red) { s.red = 1; secondYellow.add(e.playerId); }
+        if (s.yellow >= 2 && leftAt[e.playerId] == null) leftAt[e.playerId] = at(e);
+        break;
+      case 'rossa': if (!secondYellow.delete(e.playerId)) s.red += 1; if (leftAt[e.playerId] == null) leftAt[e.playerId] = at(e); break;
       case 'sostituzione':
         if (leftAt[e.playerId] == null) leftAt[e.playerId] = at(e);
         if (e.playerInId) { enteredAt[e.playerInId] = at(e); ensure(e.playerInId); }

@@ -91,7 +91,8 @@ export function Statistiche() {
     yellow: s.yellow + r.cd.campionato.y, red: s.red + r.cd.campionato.r,
     yellowCup: s.yellowCup + r.cd.coppa.y, redCup: s.redCup + r.cd.coppa.r
   }), { goals: 0, minutes: 0, yellow: 0, red: 0, yellowCup: 0, redCup: 0 });
-  const matches = rows[0]?.officialMatches ?? rows[0]?.matchesPlayedTotal ?? 0;
+  // Il più alto: la prima riga può essere un giocatore appena aggiunto, ancora senza numeri.
+  const matches = Math.max(0, ...rows.map((r) => r.officialMatches ?? r.matchesPlayedTotal ?? 0));
 
   return (
     <>
@@ -104,7 +105,7 @@ export function Statistiche() {
       </div>
 
       <div className="grid grid--kpi">
-        <Kpi value={totals.goals} label="Gol di squadra" accent />
+        <Kpi value={totals.goals} label="Gol dei giocatori in rosa" accent />
         <Kpi value={totals.minutes} label="Minuti giocati" />
         <Kpi value={`${totals.yellow} · ${totals.yellowCup}`} label="Ammonizioni camp. · coppa" />
         <Kpi value={`${totals.red} · ${totals.redCup}`} label="Espulsioni camp. · coppa" />
@@ -165,10 +166,15 @@ export function Documenti() {
   const [removing, setRemoving] = useState(null);
   const canDelete = can(user?.role, 'documents.delete');
 
-  const expiringSoon = docs.filter((d) => {
+  // Scaduto da ieri in poi: il giorno della scadenza il documento vale ancora.
+  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  const stateOf = (d) => {
     const exp = d.expiresAt?.toDate?.();
-    return exp && exp < new Date(Date.now() + 30 * 86400000);
-  });
+    return !exp ? 'valido' : exp < today0 ? 'scaduto' : exp < new Date(Date.now() + 30 * 86400000) ? 'in_scadenza' : 'valido';
+  };
+  const expired = docs.filter((d) => stateOf(d) === 'scaduto');
+  const expiringSoon = docs.filter((d) => stateOf(d) === 'in_scadenza');
+  const STATE = { scaduto: ['Scaduto', 'red'], in_scadenza: ['In scadenza', 'orange'], valido: ['Valido', 'green'] };
 
   const add = async (form) => {
     await addDocument('documents', {
@@ -185,15 +191,18 @@ export function Documenti() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>Documenti</h1><p>{docs.length} registrati · {expiringSoon.length} in scadenza</p></div>
+        <div><h1>Documenti</h1><p>{docs.length} registrati · {expired.length} scaduti · {expiringSoon.length} in scadenza</p></div>
         <div className="btnrow">
           <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=documenti')}>⬆ Importa</Button>
           <Button size="sm" onClick={() => setAdding(true)}>＋ Documento</Button>
         </div>
       </div>
 
+      {expired.length > 0 && (
+        <Alert level="error">{expired.length === 1 ? '1 documento è scaduto' : `${expired.length} documenti sono scaduti`}: senza certificato medico valido il giocatore non può scendere in campo.</Alert>
+      )}
       {expiringSoon.length > 0 && (
-        <Alert level="warn">{expiringSoon.length} documenti scadono entro 30 giorni: senza certificato valido il giocatore non può scendere in campo.</Alert>
+        <Alert level="warn">{expiringSoon.length === 1 ? '1 documento scade' : `${expiringSoon.length} documenti scadono`} entro 30 giorni.</Alert>
       )}
 
       {docs.length === 0 ? (
@@ -202,15 +211,14 @@ export function Documenti() {
         <div className="plist">
           {docs.map((d) => {
             const p = players.find((x) => x.id === d.playerId);
-            const exp = d.expiresAt?.toDate?.();
-            const soon = exp && exp < new Date(Date.now() + 30 * 86400000);
+            const [stateLabel, stateTone] = STATE[stateOf(d)];
             return (
               <div key={d.id} className="prow">
                 <span className="prow__body">
                   <span className="prow__name">{d.title}</span>
-                  <span className="prow__meta"><span>{p?.fullName || 'Società'}</span><span>Scade {fmtDate(d.expiresAt)}</span></span>
+                  <span className="prow__meta"><span>{p?.fullName || 'Società'}</span>{d.expiresAt && <span>{stateLabel === 'Scaduto' ? 'Scaduto il' : 'Scade'} {fmtDate(d.expiresAt)}</span>}</span>
                 </span>
-                <Badge tone={soon ? 'orange' : 'green'}>{soon ? 'In scadenza' : 'Valido'}</Badge>
+                <Badge tone={stateTone}>{stateLabel}</Badge>
                 {canDelete && <button className="iconbtn" aria-label="Elimina documento" onClick={() => setRemoving(d)}>🗑</button>}
               </div>
             );
@@ -266,9 +274,11 @@ export function QuoteMulte() {
   const [adding, setAdding] = useState(null);
   const [removing, setRemoving] = useState(null);
 
-  const mine = (r) => !canManage && r.playerId === user?.playerId;
-  const visiblePayments = canManage ? payments : payments.filter(mine);
-  const visibleFines = canManage ? fines : fines.filter(mine);
+  // Chi arriva qui ha «finance.read»: il direttore sportivo vede tutti i movimenti
+  // senza poterli modificare. Prima gli si mostravano solo i «suoi», cioè nessuno,
+  // mentre la Home gli diceva quante quote e multe erano da incassare.
+  const visiblePayments = payments;
+  const visibleFines = fines;
 
   // Aggregato per la pagina Cassa, visibile alla squadra: importi per persona, niente causali.
   useEffect(() => {

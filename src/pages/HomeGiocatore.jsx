@@ -39,7 +39,7 @@ export default function HomeGiocatore() {
   const { data: myPayments } = useCollection('payments', minesQ, !!pid);
 
   const nextMatch = upcoming.find((e) => e.type === 'match');
-  const nextTraining = upcoming.find((e) => e.type === 'training');
+  const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const lastMatch = past.find((e) => e.type === 'match' && e.scoreHome != null);
 
   // Convocazione pubblicata per la prossima gara: una bozza non conta.

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, where, orderBy, limit } from '../lib/db';
 import { Card, Kpi, Button, Badge, Empty, Loading, Alert } from '../components/ui';
-import { fmtShort, fmtTime, fmtDateTime, countdown, toDate, capitalize, fmtLong, euro } from '../lib/format';
+import { fmtShort, fmtTime, fmtDateTime, countdown, toDate, capitalize, fmtLong, euro, CALLUP_STATUS } from '../lib/format';
 import { can } from '../lib/permissions';
 import { buildInsights, squadAlerts } from '../lib/insights';
 import { useStatsUpgrade } from '../lib/useStatsUpgrade';
@@ -119,7 +119,8 @@ export default function DashboardClassica() {
             <Kpi value={players.length} label="Giocatori in rosa" accent />
             <Kpi value={players.filter((p) => p.position === 'POR').length} label="Portieri" />
             <Kpi value={injured} label="Infortunati" tone={injured ? 'red' : undefined} />
-            <Kpi value={upcoming.length} label="Impegni in programma" />
+            {/* Come in Calendario ma senza le annullate; la lettura si ferma a 25. */}
+            <Kpi value={upcoming.length >= 25 ? '25+' : upcoming.filter((e) => !e.cancelled).length} label="Impegni in programma" />
           </div>
           {injured > 0 && <Alert level="warn">{injured} giocatori risultano infortunati: verifica prima di convocarli.</Alert>}
           {alerts.squalificati.length > 0 && (
@@ -183,11 +184,11 @@ export default function DashboardClassica() {
       </div>
 
       {staff && lastCallup && (
-        <Card title="Ultima convocazione" className="card" action={<Badge tone={lastCallup.status === 'pubblicata' || lastCallup.status === 'condivisa' ? 'green' : 'grey'}>{lastCallup.status}</Badge>}>
+        <Card title="Ultima convocazione" className="card" action={<Badge tone={lastCallup.status === 'pubblicata' || lastCallup.status === 'condivisa' ? 'green' : 'grey'}>{CALLUP_STATUS[lastCallup.status] || lastCallup.status}</Badge>}>
           <div className="spread">
             <div>
               <div style={{ fontWeight: 600 }}>vs {lastCallup.opponent}</div>
-              <small>{fmtDateTime(lastCallup.matchDate)} · {(lastCallup.players || []).length} convocati · {(lastCallup.confirmed || []).length} conferme</small>
+              <small>{fmtDateTime(lastCallup.matchDate)} · {(lastCallup.players || []).length} convocati</small>
             </div>
             <Button size="sm" variant="secondary" onClick={() => navigate(`/convocazioni/${lastCallup.id}`)}>Apri</Button>
           </div>

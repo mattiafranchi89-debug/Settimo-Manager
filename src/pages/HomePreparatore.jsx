@@ -23,18 +23,20 @@ export default function HomePreparatore() {
 
   const upcomingQ = useMemo(() => [where('date', '>=', nowTs), orderBy('date', 'asc'), limit(25)], [nowTs]);
   const pastQ = useMemo(() => [where('date', '<', nowTs), orderBy('date', 'desc'), limit(20)], [nowTs]);
-  const loadQ = useMemo(() => [where('date', '>=', new Date(now - 7 * DAY))], [now]);
+  // Le ultime due settimane, come «Da compilare» in Carico: con sette giorni la
+  // Home diceva «nessun RPE da compilare» e Carico ne elencava ancora.
+  const loadQ = useMemo(() => [where('date', '>=', new Date(now - 14 * DAY))], [now]);
   const { data: upcoming, loading } = useCollection('events', upcomingQ);
   const { data: past } = useCollection('events', pastQ);
   const { data: loads, loading: loadsLoading } = useCollection('trainingLoad', loadQ);
 
   const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const nextMatch = upcoming.find((e) => e.type === 'match' && !e.cancelled);
-  const week = past.filter((e) => e.type === 'training' && !e.cancelled && now - toDate(e.date).getTime() < 7 * DAY);
+  const recent = past.filter((e) => e.type === 'training' && !e.cancelled && now - toDate(e.date).getTime() < 14 * DAY);
   const loadOf = new Map(loads.map((l) => [l.eventId || l.id, l]));
-  // Sedute dell'ultima settimana con le presenze ma senza tutti i voti; e quelle che aspettano le presenze.
-  const missing = week.filter((e) => loadable(e) && presentIds(e).some((pid) => loadOf.get(e.id)?.players?.[pid]?.rpe == null));
-  const waiting = week.filter((e) => !loadable(e));
+  // Sedute recenti con le presenze ma senza tutti i voti; e quelle che aspettano le presenze.
+  const missing = recent.filter((e) => loadable(e) && presentIds(e).some((pid) => loadOf.get(e.id)?.players?.[pid]?.rpe == null));
+  const waiting = recent.filter((e) => !loadable(e));
 
   if (loading) return <Loading />;
   const days = nextMatch ? Math.round((new Date(toDate(nextMatch.date)).setHours(0, 0, 0, 0) - new Date(nowTs).setHours(0, 0, 0, 0)) / DAY) : null;

@@ -1,6 +1,7 @@
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { docRef as reservedRef } from './players';
+import { removeAttachment } from './attachments';
 
 /** Deletes documents in chunks — Firestore batches cap at 500 operations. */
 async function deleteRefs(refs, updates = []) {
@@ -26,8 +27,9 @@ const LOAD_WRITERS = ['admin', 'athletic_trainer'];
 
 /**
  * Removes a match or training together with everything hanging off it:
- * attendance, call-ups, lineup, match sheet. Leaving orphans behind would
- * corrupt the season statistics.
+ * attendance, call-ups, lineup, match sheet, votes and attachments. Leaving
+ * orphans behind would corrupt the season statistics; gli allegati sono referti
+ * e distinte con i documenti d'identità, e senza la gara non li vedeva più nessuno.
  * Lo storico delle versioni di una convocazione è in sola aggiunta: resta,
  * senza la convocazione. Chi non può eliminare una convocazione la annulla.
  * Se la gara aveva una scheda chiusa, o la seduta le presenze, le statistiche
@@ -45,6 +47,9 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
     else updates.push(['update', c.ref, { status: 'annullata', updatedAt: serverTimestamp() }]);
   });
 
+  refs.push(...(await idsWhere('votes', 'eventId', eventId)));
+  const files = (await getDocs(query(collection(db, 'matchFiles'), where('eventId', '==', eventId)))).docs.map((d) => ({ id: d.id, ...d.data() }));
+
   // Anche eliminare un documento che non esiste passa dalle regole: si tocca
   // solo ciò che c'è.
   const [lineup, stats, load] = await Promise.all([
@@ -60,6 +65,8 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
   if (load?.exists()) refs.push(load.ref);
   refs.push(doc(db, 'events', eventId));
   const n = await deleteRefs(refs, updates);
+  // Per ultimi e uno alla volta: un file già sparito da Storage non deve fermare il resto.
+  for (const f of files) await removeAttachment(f).catch((e) => console.warn('allegato non eliminato', f.id, e));
 
   let statsRefreshed = false;
   if (closedSheet || hadAttendance) {
@@ -77,11 +84,12 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
 
 /** Counts what a cascade delete would remove, so the user can decide first. */
 export async function countEventDependencies(eventId) {
-  const [att, callups] = await Promise.all([
+  const [att, callups, files] = await Promise.all([
     idsWhere('attendance', 'eventId', eventId),
-    idsWhere('callups', 'eventId', eventId)
+    idsWhere('callups', 'eventId', eventId),
+    idsWhere('matchFiles', 'eventId', eventId)
   ]);
-  return { attendance: att.length, callups: callups.length };
+  return { attendance: att.length, callups: callups.length, files: files.length };
 }
 
 /** Deletes every document written by one import, then the import record itself. */
