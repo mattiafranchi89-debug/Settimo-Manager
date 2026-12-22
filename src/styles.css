@@ -250,7 +250,7 @@ button.grouphead.grouphead--toggle {
 }
 .prow--selected .prow__check { background: var(--red); border-color: var(--red); }
 .prow__body { flex: 1; min-width: 0; }
-.prow__name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow__name { display: block; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prow__meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .prow__num {
   width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: #fff;

@@ -128,7 +128,7 @@ export default function Carico() {
         <>
           <Card title="Settimana" action={weeks.length > 1 && (
             <Select aria-label="Settimana" value={String(week.week)} onChange={(e) => setPick(Number(e.target.value))}
-              style={{ minHeight: 38, padding: '6px 10px', width: 'auto' }}
+              style={{ minHeight: 38, padding: '6px 10px', width: 'auto', minWidth: 0, flex: '0 1 auto' }}
               options={[...weeks].reverse().map((w) => ({ value: String(w.week), label: `Sett. ${w.week} · ${weekRange(w.monday, w.sunday)}` }))} />
           )}>
             {weeks.length === 1 && <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 0 }}>Settimana {week.week} · {weekRange(week.monday, week.sunday)}</p>}
