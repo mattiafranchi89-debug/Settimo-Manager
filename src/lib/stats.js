@@ -97,7 +97,7 @@ export async function recalculateAllStats({ players, matchStats, attendance, cal
     friendly: { appearances: 0, minutes: 0, goals: 0, assists: 0 },
     // Strisce in corso, contate dall'ultimo evento all'indietro.
     trainingStreak: 0, startStreak: 0,
-    // Gare chiuse dall'ultima in cui è sceso in campo: durante una sosta le
+    // Gare giocate dalla squadra dopo l'ultima in cui risulta in campo: durante una sosta le
     // settimane passano, le partite no.
     missedMatches: 0,
     v: STATS_VERSION
@@ -121,14 +121,19 @@ export async function recalculateAllStats({ players, matchStats, attendance, cal
   const ordinal = { campionato: 0, coppa: 0, amichevole: 0 };
   const dates = { campionato: [], coppa: [], amichevole: [] };
   const orderOf = new Map();
-  [
-    ...closed.map((m) => ({ id: m.eventId || m.id, bucket: bucketOf(m), at: toDate(m.date) })),
+  const playedGames = [
+    ...closed.map((m) => ({ id: m.eventId || m.id, bucket: bucketOf(m), at: toDate(m.date), sheet: m })),
     ...events.filter((e) => e.type === 'match' && !e.cancelled && e.scoreHome != null && e.scoreAway != null && !sheetIds.has(e.id) && inSeason(e.seasonId, e.id))
       .map((e) => ({ id: e.id, bucket: compBucket(e.competition || ''), at: toDate(e.date) }))
-  ].sort((a, b) => (a.at?.getTime() || 0) - (b.at?.getTime() || 0)).forEach(({ id, bucket, at }) => {
+  ].sort((a, b) => (a.at?.getTime() || 0) - (b.at?.getTime() || 0));
+  playedGames.forEach(({ id, bucket, at, sheet }) => {
     orderOf.set(id, ++ordinal[bucket]);
     const day = dayIso(at);
     if (day) dates[bucket].push(day);
+    // Senza scheda chiusa non si sa chi è sceso in campo: la gara conta come giocata
+    // dalla squadra. Se no, con le schede mai chiuse, nessuno risultava più fermo.
+    const totals = sheet ? totalsOf.get(sheet) : {};
+    Object.entries(stats).forEach(([pid, acc]) => { acc.missedMatches = totals[pid]?.played ? 0 : acc.missedMatches + 1; });
   });
   closed.forEach((m) => {
     const bucket = bucketOf(m);
@@ -159,7 +164,6 @@ export async function recalculateAllStats({ players, matchStats, attendance, cal
       // Data e minuti della stessa gara: una panchina successiva non deve dare «0′».
       if (s.played) { acc.lastPlayedAt = toDate(m.date); acc.lastMatchMinutes = s.minutes || 0; }
     });
-    Object.entries(stats).forEach(([pid, acc]) => { acc.missedMatches = totalsOf.get(m)[pid]?.played ? 0 : acc.missedMatches + 1; });
   });
 
   // Carico recente: le ultime tre gare chiuse, amichevoli comprese.
