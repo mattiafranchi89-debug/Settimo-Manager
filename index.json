@@ -2175,16 +2175,35 @@
         }
       ],
       "fetchedAt": "2026-12-20T04:48:08+00:00"
+    },
+    "34014": {
+      "id": "34014",
+      "kind": "programma-gare",
+      "title": "Programma gare dal 22 Dicembre 2026 al 03 Gennaio 2027 CRL",
+      "number": null,
+      "date": "2026-12-22",
+      "url": "https://www.crlombardia.it/news/34014/programma-gare-dal-22-dicembre-2026-al-03-gennaio-2027",
+      "files": [
+        {
+          "name": "Programma_Gare_22_Dicembre_2026-03_Gennaio_2027.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34014/6b2a7b53dcecc_Programma_Gare_22_Dicembre_2026-03_Gennaio_2027.pdf",
+          "pages_chars": 15417,
+          "settimo_mentions": 0,
+          "txt": "docs/34014/Programma_Gare_22_Dicembre_2026-03_Gennaio_2027.txt"
+        }
+      ],
+      "fetchedAt": "2026-12-22T17:56:12+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-22T12:04:20+00:00",
+  "lastRun": "2026-12-22T17:56:12+00:00",
   "homepage": [
     "34009",
     "34000",
     "33977",
     "33967",
     "33959",
+    "34014",
     "34004",
     "33965"
   ],
