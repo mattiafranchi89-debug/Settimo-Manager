@@ -26,11 +26,18 @@ function constraintKey(constraints) {
   }
 }
 
-/** Live collection subscription. `constraints` must be memoised by the caller. */
-export function useCollection(path, constraints = [], enabled = true) {
+/**
+ * Live collection subscription. `constraints` must be memoised by the caller.
+ * `ready`: i dati sono già quelli di questa ricerca (`loading` torna falso anche
+ * quando la ricerca non è partita). Con `metadata` si sa anche se vengono dalla
+ * memoria del telefono (`fromCache`), cioè se il server non li ha ancora confermati.
+ */
+export function useCollection(path, constraints = [], enabled = true, { metadata = false } = {}) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [readyKey, setReadyKey] = useState(null);
+  const [fromCache, setFromCache] = useState(true);
   const key = path + '::' + constraintKey(constraints);
 
   useEffect(() => {
@@ -39,32 +46,38 @@ export function useCollection(path, constraints = [], enabled = true) {
     const q = constraints.length ? query(collection(db, path), ...constraints) : collection(db, path);
     const unsub = onSnapshot(
       q,
+      { includeMetadataChanges: metadata },
       (snap) => {
         setData(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
         setLoading(false);
         setError(null);
+        setReadyKey(key);
+        setFromCache(snap.metadata.fromCache);
       },
-      (err) => { setError(err); setLoading(false); }
+      (err) => { setError(err); setLoading(false); setReadyKey(key); setFromCache(false); }
     );
     return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, key, enabled]);
 
-  return { data, loading, error };
+  return { data, loading, error, ready: enabled && readyKey === key, fromCache };
 }
 
+/** Un documento solo. `ready`: si sa già se questo documento c'è e cosa contiene. */
 export function useDoc(path, id, enabled = true) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [readyId, setReadyId] = useState(null);
   useEffect(() => {
     if (!enabled || !path || !id) { setLoading(false); setData(null); return; }
     const unsub = onSnapshot(doc(db, path, id), (snap) => {
       setData(snap.exists() ? { id: snap.id, ...snap.data() } : null);
       setLoading(false);
-    }, () => setLoading(false));
+      setReadyId(id);
+    }, () => { setLoading(false); setReadyId(id); });
     return unsub;
   }, [path, id, enabled]);
-  return { data, loading };
+  return { data, loading, ready: enabled && !!id && readyId === id };
 }
 
 // Chi può leggere config/club secondo firestore.rules (isStaff() o isTrainer()).

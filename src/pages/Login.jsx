@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useBranding } from '../lib/db';
+import { isIos, isStandalone } from '../lib/push';
 import { Button, Field, Input, Alert, Loading } from '../components/ui';
+import Icon from '../components/Icon';
 
 export default function Login() {
   const { user, loading, login, register, resetPassword, authError } = useAuth();
@@ -14,6 +16,11 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [noEmail, setNoEmail] = useState(false);
+  // Su iPhone l'app sulla schermata Home non conosce l'accesso fatto in Safari:
+  // chi si registrava prima di aggiungerla doveva entrare due volte.
+  const [here, setHere] = useState(false);
+  const addFirst = mode === 'register' && !registered && !here && isIos() && !isStandalone();
 
   if (loading) return <Loading />;
   if (user) return <Navigate to="/" replace />;
@@ -44,11 +51,24 @@ export default function Login() {
           </Alert>
         )}
 
-        {!registered && (
+        {addFirst && (
+          <>
+            <h2 style={{ marginBottom: 4 }}>Prima metti l'app sulla schermata Home</h2>
+            <p>Così ti registri una volta sola e ricevi gli avvisi.</p>
+            <ol className="passi">
+              <li><span>Tocca <b>Condividi</b> <Icon name="up" size={20} inline />, il quadrato con la freccia. Se non lo vedi è nei tre puntini.</span></li>
+              <li><span>Scegli <b>Aggiungi alla schermata Home</b>.</span></li>
+              <li><span>Apri l'app dalla nuova icona e tocca <b>Registrati</b>.</span></li>
+            </ol>
+            <Button type="button" variant="secondary" block onClick={() => setHere(true)}>Registrati qui, senza icona</Button>
+          </>
+        )}
+
+        {!registered && !addFirst && (
           <>
             {mode === 'register' && (
               <Field label="Nome e cognome">
-                <Input value={name} onChange={(e) => setName(e.target.value)} required minLength={3} placeholder="Mario Rossi" />
+                <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required minLength={3} placeholder="Mario Rossi" />
               </Field>
             )}
             <Field label="Email">
@@ -76,9 +96,10 @@ export default function Login() {
         {mode === 'login' && (
           <div style={{ textAlign: 'center' }}>
             <button type="button" className="btn btn--ghost btn--sm" style={{ border: 'none' }}
-              onClick={async () => { if (email.trim() && (await resetPassword(email.trim()))) setSent(true); }}>
+              onClick={async () => { setNoEmail(!email.trim()); if (email.trim() && (await resetPassword(email.trim()))) setSent(true); }}>
               Password dimenticata
             </button>
+            {noEmail && !email.trim() && <p role="status">Scrivi la tua email qui sopra, poi tocca di nuovo «Password dimenticata».</p>}
           </div>
         )}
       </form>

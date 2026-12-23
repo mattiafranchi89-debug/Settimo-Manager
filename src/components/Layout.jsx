@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useClub } from '../lib/db';
-import { navFor, tabsFor, ROLES, can, sectionOf, sectionTabs, isClassicUx } from '../lib/permissions';
+import { navFor, tabsFor, moreFor, ROLES, can, sectionOf, sectionTabs, isClassicUx } from '../lib/permissions';
+import { TestataProvider } from '../lib/testata';
 import { Sheet, Button } from './ui';
+import Icon from './Icon';
 import ErrorBoundary from './ErrorBoundary';
 import { setNotifyUser } from '../lib/notify';
 import { refreshPushSubscription } from '../lib/push';
@@ -21,22 +23,27 @@ export default function Layout({ theme, toggleTheme }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [more, setMore] = useState(false);
+  const [testata, setTestata] = useState(null);
   const nav = navFor(user?.role, user);
-  const tabs = tabsFor(user?.role);
+  const tabs = tabsFor(user?.role, user);
+  const altro = moreFor(user?.role, user);
   const canCallup = can(user?.role, 'callup.draft');
   const classic = isClassicUx(user?.role);
-  // Menu classico: ogni voce si evidenzia solo sulla sua pagina, come al 9 ottobre.
-  const section = classic ? pathname : sectionOf(pathname);
+  // La voce della pagina aperta: quella con lo stesso indirizzo (il mister ha
+  // «Allenamenti» nella barra), altrimenti la sezione a cui la pagina appartiene
+  // (Calendario su /partite). Nel menu classico vale solo la pagina stessa.
+  const own = nav.find((i) => i.to !== '/' && (pathname === i.to || pathname.startsWith(`${i.to}/`)))?.to;
+  const section = classic ? pathname : own || sectionOf(pathname);
   const subTabs = sectionTabs(pathname, user?.role);
-  // Una voce resta evidenziata anche nelle sue pagine figlie (es. Calendario su /partite).
-  const linkClass = (to) => ({ isActive }) => (isActive || (to !== '/' && section === to) ? 'active' : undefined);
-  // Le voci a gruppi, nell'ordine in cui compaiono.
-  const groups = nav.reduce((acc, i) => {
-    const g = i.group || '';
-    const last = acc[acc.length - 1];
-    if (last && last.name === g) last.items.push(i); else acc.push({ name: g, items: [i] });
-    return acc;
-  }, []);
+  const linkClass = (to) => ({ isActive }) => ((to === '/' ? isActive : section === to) ? 'active' : undefined);
+  const inAltro = altro.some((i) => i.to === section);
+
+  // Una pagina nuova si legge dall'inizio: senza, si apriva all'altezza a cui era
+  // rimasta quella di prima. Tornando indietro la posizione la rimette il browser.
+  const navType = useNavigationType();
+  useLayoutEffect(() => { if (navType !== 'POP') window.scrollTo(0, 0); }, [pathname, navType]);
+  // Barra laterale (computer): tutte le voci, per gruppo.
+  const groups = [...new Set(nav.map((i) => i.group || ''))].map((name) => ({ name, items: nav.filter((i) => (i.group || '') === name) }));
 
   // Chi salva firma le notifiche; l'iscrizione del telefono si riallinea a ogni apertura.
   useEffect(() => { setNotifyUser(user); }, [user]);
@@ -104,29 +111,45 @@ export default function Layout({ theme, toggleTheme }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid, user?.role]);
 
+  // Le conferme brevi stanno sopra al pulsante della pagina, non sopra alla barra che non c'è.
+  const lavoro = !!testata?.lavoro;
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-lavoro', lavoro);
+    return () => document.documentElement.removeAttribute('data-lavoro');
+  }, [lavoro]);
+
   const go = (to) => { setMore(false); navigate(to); };
+  // Senza una pagina precedente nell'app (link aperto da una notifica) la freccia porta alla sezione.
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(testata?.indietro || '/'));
 
   return (
     <div className="app">
       <header className="topbar">
-        <img className="topbar__logo" src={club.logoUrl} alt="" onError={(e) => { e.currentTarget.src = '/logo.png'; }} />
-        <div className="topbar__titles">
-          <div className="topbar__club">{club.clubName}</div>
-          <div className="topbar__meta">{club.teamName} · Stagione {club.season}</div>
-        </div>
-        <div className="topbar__actions">
-          <button className="iconbtn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}>
-            {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
-          <button className="iconbtn" onClick={() => setMore(true)} aria-label="Menu">☰</button>
-        </div>
+        {testata ? (
+          <>
+            <button className="topbar__back" onClick={back} aria-label="Indietro"><Icon name="sx" /></button>
+            <div className="topbar__titles">
+              <h1 className="topbar__page">{testata.titolo}</h1>
+              {testata.sotto && <div className="topbar__meta">{testata.sotto}</div>}
+            </div>
+          </>
+        ) : (
+          <>
+            <img className="topbar__logo" src={club.logoUrl} alt="" onError={(e) => { e.currentTarget.src = '/logo.png'; }} />
+            <div className="topbar__titles">
+              <div className="topbar__club">{club.clubName}</div>
+              <div className="topbar__meta">{club.teamName} · Stagione {club.season}</div>
+            </div>
+          </>
+        )}
       </header>
 
       <div className="shell">
         <nav className="sidebar" aria-label="Navigazione principale">
-          {canCallup && (
+          {/* Il mister prepara la lista dalla partita: qui il pulsante serve a chi la manda. */}
+          {canCallup && ['admin', 'team_manager'].includes(user?.role) && (
             <div className="sidebar__cta">
-              <Button block onClick={() => navigate('/convocazioni/nuova')}>＋ Nuova convocazione</Button>
+              <Button block icon="plus" onClick={() => navigate('/convocazioni/nuova')}>Nuova convocazione</Button>
             </div>
           )}
           {groups.map((g) => (
@@ -134,11 +157,15 @@ export default function Layout({ theme, toggleTheme }) {
               {g.name && <div className="navgroup">{g.name}</div>}
               {g.items.map((i) => (
                 <NavLink key={i.to} to={i.to} end={i.to === '/'} className={linkClass(i.to)}>
-                  <span aria-hidden="true">{i.icon}</span>{i.label}
+                  <Icon name={i.icon} size={22} />{i.label}
                 </NavLink>
               ))}
             </div>
           ))}
+          <div className="sidebar__who">
+            <div><strong>{user?.name}</strong><small>{ROLES[user?.role] || 'Ruolo non assegnato'}</small></div>
+            <Button variant="ghost" size="sm" onClick={logout}>Esci</Button>
+          </div>
         </nav>
 
         <main className="main">
@@ -149,48 +176,49 @@ export default function Layout({ theme, toggleTheme }) {
             </div>
           )}
           {subTabs.length > 0 && (
-            <nav className="subtabs" aria-label="Sezioni">
+            <nav className="subtabs" aria-label="Sezioni" ref={(el) => { const on = el?.querySelector('.subtab--on'); if (on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2; }}>
               {subTabs.map((t) => (
                 <NavLink key={t.to} to={t.to} end className={({ isActive }) => `subtab${isActive ? ' subtab--on' : ''}`}>{t.label}</NavLink>
               ))}
             </nav>
           )}
           <ErrorBoundary>
-            <Outlet />
+            <TestataProvider value={setTestata}>
+              <Outlet context={{ theme, toggleTheme }} />
+            </TestataProvider>
           </ErrorBoundary>
         </main>
       </div>
 
       {classic && canCallup && (
-        <button className="fab" onClick={() => navigate('/convocazioni/nuova')}>＋ NUOVA CONVOCAZIONE</button>
+        <button className="fab" onClick={() => navigate('/convocazioni/nuova')}>Nuova convocazione</button>
       )}
 
-      <nav className="tabbar" aria-label="Navigazione rapida" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, 1fr)` }}>
+      {/* Cinque voci al massimo: quattro per ruolo più «Altro», che contiene solo ciò che qui non c'è. */}
+      <nav className="tabbar" aria-label="Navigazione rapida">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'} className={linkClass(t.to)}>
-            <span aria-hidden="true">{t.icon}</span>{t.label}
+            <Icon name={t.icon} /><span>{t.short || t.label}</span>
           </NavLink>
         ))}
-        <a href="#menu" onClick={(e) => { e.preventDefault(); setMore(true); }}>
-          <span aria-hidden="true">⋯</span>Altro
-        </a>
+        {altro.length > 0 && (
+          <button type="button" className={inAltro ? 'active' : undefined} aria-haspopup="dialog" onClick={() => setMore(true)}>
+            <Icon name="dots" /><span>Altro</span>
+          </button>
+        )}
       </nav>
 
       {more && (
-        <Sheet title="Menu" onClose={() => setMore(false)}>
-          {groups.map((g) => (
-            <div key={g.name || 'top'} style={{ marginBottom: 6 }}>
-              {g.name && <div className="navgroup">{g.name}</div>}
-              <div className="stack">
-                {g.items.map((i) => (
-                  <button key={i.to} className={`prow ${section === i.to || pathname === i.to ? 'prow--selected' : ''}`} onClick={() => go(i.to)}>
-                    <span className="prow__num" aria-hidden="true">{i.icon}</span>
-                    <div className="prow__body"><div className="prow__name">{i.label}</div></div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+        <Sheet title="Altro" onClose={() => setMore(false)}>
+          <div className="stack" style={{ gap: 8 }}>
+            {altro.map((i) => (
+              <button key={i.to} className={`prow ${section === i.to ? 'prow--selected' : ''}`} onClick={() => go(i.to)}>
+                <Icon name={i.icon} />
+                <span className="prow__body"><span className="prow__name">{i.label}</span></span>
+                <Icon name="dx" size={20} />
+              </button>
+            ))}
+          </div>
           <hr style={{ border: 'none', borderTop: '1px solid var(--line-soft)', margin: '16px 0' }} />
           <div className="spread">
             <div>

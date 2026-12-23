@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
+import Icon from '../components/Icon';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, useDoc, visibleCallups, where, orderBy } from '../lib/db';
 import { playerInsight } from '../lib/insights';
 import { Card, Kpi, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers, seasonStart } from '../lib/format';
+import { inNome } from '../lib/nomi';
 import { earned, nextMilestone } from '../lib/milestones';
 import { copyText, callupFor } from '../lib/callup';
 import { Button, Kpi as K } from '../components/ui';
@@ -91,17 +93,17 @@ export default function MiaPagina() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>{me.fullName}</h1><p>{positionLabel(me.position)}{me.secondaryPosition ? ` · ${positionLabel(me.secondaryPosition)}` : ''}</p></div>
+        <div><h1>I miei numeri</h1><p>{inNome(me.fullName)} · {positionLabel(me.position)}{me.secondaryPosition ? ` · ${positionLabel(me.secondaryPosition)}` : ''}</p></div>
         {me.injury?.active ? <Badge tone="blue">Infortunato</Badge> : i.diffidato ? <Badge tone="orange">In diffida</Badge> : null}
       </div>
 
       {nextCallup && (
         <Card title="Sei convocato">
-          <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 700 }}>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
             {nextCallup.home === false ? `${nextCallup.opponent} — ${club.clubName}` : `${club.clubName} — ${nextCallup.opponent}`}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{capitalize(fmtShort(nextCallup.date))} · {fmtTime(nextCallup.date)}{nextCallup.meetingTime ? ` · ritrovo ${fmtTime(nextCallup.meetingTime)}` : ''}</div>
-          {nextCallup.venue && <div style={{ fontSize: 13.5, marginTop: 4 }}>📍 {nextCallup.venue}</div>}
+          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{capitalize(fmtShort(nextCallup.date))} · {fmtTime(nextCallup.date)}{nextCallup.meetingTime ? ` · ritrovo ${fmtTime(nextCallup.meetingTime)}` : ''}</div>
+          {nextCallup.venue && <div style={{ fontSize: 'var(--fs-small)', marginTop: 4 }}><Icon name="pin" size={18} inline /> {nextCallup.venue}</div>}
         </Card>
       )}
 
@@ -120,7 +122,7 @@ export default function MiaPagina() {
           <div className="plist">
             {i.trainingStreak >= 2 && (
               <div className="prow">
-                <span className="prow__num">🔥</span>
+                <span className="prow__num"><Icon name="trend" size={20} /></span>
                 <span className="prow__body">
                   <span className="prow__name">{i.trainingStreak} allenamenti di fila</span>
                   <span className="prow__meta"><span>l'ultima assenza è più indietro di così</span></span>
@@ -129,7 +131,7 @@ export default function MiaPagina() {
             )}
             {i.startStreak >= 2 && (
               <div className="prow">
-                <span className="prow__num">⚡</span>
+                <span className="prow__num"><Icon name="bolt" size={20} /></span>
                 <span className="prow__body">
                   <span className="prow__name">{i.startStreak} partite consecutive da titolare</span>
                   <span className="prow__meta"><span>dall'ultima volta che sei partito dalla panchina</span></span>
@@ -165,7 +167,7 @@ export default function MiaPagina() {
               const p = squad.find((x) => x.id === m.mvp.playerId);
               return (
                 <div key={m.id} className="prow">
-                  <span className="prow__num">⭐</span>
+                  <span className="prow__num"><Icon name="star" size={20} /></span>
                   <span className="prow__body">
                     <span className="prow__name">{p?.fullName || 'Non più in rosa'}{m.mvp.playerId === me.id ? ' — sei tu' : ''}</span>
                     <span className="prow__meta"><span>vs {m.opponent} · {fmtShort(m.date)}</span><span>{m.mvp.votes} voti</span></span>
@@ -197,10 +199,10 @@ export default function MiaPagina() {
           {cmp.map(([label, mine, team]) => {
             const max = Math.max(1, mine, team);
             return (
-              <div key={label} style={{ fontSize: 13 }}>
+              <div key={label} style={{ fontSize: 'var(--fs-small)' }}>
                 <div className="spread"><span>{label}</span><span>{Math.round(mine)} · media {Math.round(team)}</span></div>
                 <div style={{ background: 'var(--grey-50)', borderRadius: 6, height: 10, overflow: 'hidden', marginTop: 3, position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${(mine / max) * 100}%`, background: 'var(--red)', borderRadius: 6 }} />
+                  <span style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${(mine / max) * 100}%`, background: 'var(--ink)', borderRadius: 6 }} />
                   <span style={{ position: 'absolute', left: `${(team / max) * 100}%`, top: -2, width: 2, height: 14, background: 'var(--ink)' }} />
                 </div>
               </div>

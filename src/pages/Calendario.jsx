@@ -6,6 +6,7 @@ import { useCollection, useClub, where, orderBy } from '../lib/db';
 import { buildIcs, downloadIcs } from '../lib/ics';
 import { ourResult } from '../lib/gameStates';
 import { Button } from '../components/ui';
+import Icon from '../components/Icon';
 import SostaNatalizia from '../components/SostaNatalizia';
 import { Card, Badge, Empty, Loading } from '../components/ui';
 import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../lib/format';
@@ -39,10 +40,12 @@ export default function Calendario() {
 
   if (loading) return <Loading />;
 
+  // Chi legge soltanto non ha una pagina da aprire: la riga non è un pulsante.
+  const Tag = staff ? 'button' : 'div';
   const Row = ({ e, past }) => (
-    <button className="prow" onClick={staff ? () => navigate(`/evento/${e.id}`) : undefined}
-      style={{ width: '100%', textAlign: 'left', cursor: staff ? 'pointer' : 'default', ...(past || e.cancelled ? { opacity: .6 } : {}), ...(e.cancelled ? { textDecoration: 'line-through' } : {}) }}>
-      <span className="prow__num">{e.type === 'match' ? '⚽' : '🏃'}</span>
+    <Tag className={`prow ${past || e.cancelled ? 'prow--past' : ''}`} {...(staff ? { type: 'button', onClick: () => navigate(`/evento/${e.id}`) } : {})}
+      style={{ ...(staff ? {} : { cursor: 'default' }), ...(e.cancelled ? { textDecoration: 'line-through' } : {}) }}>
+      <span className="prow__num"><Icon name={e.type === 'match' ? 'ball' : 'watch'} size={20} /></span>
       <span className="prow__body">
         <span className="prow__name">
           {e.type === 'match' ? (e.home === false ? `${e.opponent} (trasferta)` : e.opponent) : (e.focus || 'Allenamento')}
@@ -54,8 +57,8 @@ export default function Calendario() {
       </span>
       {e.type === 'match' && ourResult(e) && <Badge tone={{ 3: 'green', 1: 'grey', 0: 'red' }[ourResult(e).pts]}>{e.scoreHome}–{e.scoreAway}</Badge>}
       {e.cancelled && <Badge tone="red">Annullato</Badge>}
-      {staff && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18, marginLeft: 4 }}>›</span>}
-    </button>
+      {staff && <Icon name="dx" size={20} />}
+    </Tag>
   );
 
   const Months = ({ list, past }) => list.map(([month, items]) => (
@@ -71,8 +74,8 @@ export default function Calendario() {
         <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
         {canWrite && (
           <div className="btnrow">
-            <Button size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>＋ Allenamento</Button>
-            <Button size="sm" onClick={() => navigate('/partite')}>＋ Partita</Button>
+            <Button icon="plus" size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>Allenamento</Button>
+            <Button icon="plus" size="sm" onClick={() => navigate('/partite')}>Partita</Button>
           </div>
         )}
       </div>
@@ -80,8 +83,8 @@ export default function Calendario() {
       <SostaNatalizia />
 
       <div className="chiprow" style={{ marginBottom: 4 }}>
-        {[['tutti', 'Tutto'], ['match', '⚽ Partite'], ['training', '🏃 Allenamenti']].map(([k, l]) => (
-          <button key={k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
+        {[['tutti', 'Tutto'], ['match', 'Partite'], ['training', 'Allenamenti']].map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={filter === k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
 
@@ -90,12 +93,12 @@ export default function Calendario() {
       ) : (
         <>
           <button className="grouphead grouphead--toggle" aria-expanded={showNext} onClick={() => setShowNext((v) => !v)}>
-            <span>{showNext ? '▾' : '▸'} In programma</span> <small>{nextCount}</small>
+            <Icon name={showNext ? 'giu' : 'dx'} size={20} /><span>In programma</span> <small>{nextCount}</small>
           </button>
           {showNext && (months.length === 0 ? <Card><Empty title="Nessun impegno in programma" /></Card> : <Months list={months} />)}
           {pastCount > 0 && (
             <button className="grouphead grouphead--toggle" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
-              <span>{showPast ? '▾' : '▸'} Già svolti</span> <small>{pastCount}</small>
+              <Icon name={showPast ? 'giu' : 'dx'} size={20} /><span>Già svolti</span> <small>{pastCount}</small>
             </button>
           )}
           {showPast && <Months list={pastMonths} past />}
@@ -103,7 +106,7 @@ export default function Calendario() {
       )}
 
       <div className="btnrow" style={{ marginTop: 18 }}>
-        <Button size="sm" variant="ghost" onClick={() => exportCalendar(true)}>📅 Partite nel calendario del telefono</Button>
+        <Button icon="cal" size="sm" variant="ghost" onClick={() => exportCalendar(true)}>Partite nel calendario del telefono</Button>
         <Button size="sm" variant="ghost" onClick={() => exportCalendar(false)}>Tutto, allenamenti compresi</Button>
       </div>
     </>

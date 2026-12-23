@@ -2,26 +2,32 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
-import { Alert } from '../components/ui';
-import { Card, Button, Badge, Empty, Loading } from '../components/ui';
-import { fmtShort, fmtTime, countdown, toDate, capitalize, fmtLong, euro } from '../lib/format';
+import { Alert, Card, Button, Empty, Loading } from '../components/ui';
+import Icon from '../components/Icon';
+import { Riga } from '../components/Foglio';
+import { fmtShort, fmtTime, fmtDay, toDate, dayIso, capitalize, euro } from '../lib/format';
+import { nomeCorto, inNome } from '../lib/nomi';
 import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
 import { can } from '../lib/permissions';
 import { buildInsights, squadAlerts } from '../lib/insights';
-import { useStaffDiscipline, staffAlerts, ROLE_SHORT, dayIso } from '../lib/staffDiscipline';
+import { useStaffDiscipline, staffAlerts, ROLE_SHORT } from '../lib/staffDiscipline';
 import { useCrl, sortCrl, CRL_TYPES, useAutoOpponent, useGirone } from '../lib/crl';
-import { autoVisible, applyAuto, applyGirone, splitAbsent, formOf, outcome, sameTeam } from '../lib/scouting';
+import { autoVisible, applyAuto, applyGirone, splitAbsent, formOf, outcome, sameTeam, gironeRow } from '../lib/scouting';
+import { ourResult } from '../lib/gameStates';
 import PushCard from '../components/PushCard';
 import { useStatsUpgrade } from '../lib/useStatsUpgrade';
 import { suspendedIn, COMPS, suspensionProposals, compBucket } from '../lib/discipline';
 
 const DAY = 86400000;
+// Chi sta in campo con la squadra: per loro la prima cosa è la seduta di oggi.
+// Convocazione e scheda gara le vedono con il loro stato, non come compiti.
+const COACHES = ['head_coach', 'assistant_coach', 'gk_coach'];
 
 /**
- * La Home dello staff sul telefono risponde a tre domande, in uno schermo e
- * mezzo: cosa c'è adesso (prossimo impegno), cosa devo fare (azioni in
- * sospeso, solo se ce ne sono) e c'è qualche problema (squalificati, diffidati,
- * infortunati). Il resto sta nelle sezioni.
+ * La Home dello staff, una per tutti i ruoli. Nell'ordine: cosa c'è da fare
+ * adesso (con un pulsante solo), la prossima partita con lo stato di ogni passo,
+ * chi non è disponibile, le novità. Ogni voce apre direttamente la gara o la
+ * seduta giusta, e compare solo a chi può farci qualcosa.
  */
 export default function Dashboard() {
   const { user } = useAuth();
@@ -29,34 +35,48 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const role = user?.role;
   const staff = can(role, 'players.read');
+  const coach = COACHES.includes(role);
 
   const nowTs = useMemo(() => new Date(), []);
   const now = nowTs.getTime();
+  const today = dayIso(nowTs);
   const upcomingQ = useMemo(() => [where('date', '>=', nowTs), orderBy('date', 'asc'), limit(25)], [nowTs]);
   const pastQ = useMemo(() => [where('date', '<', nowTs), orderBy('date', 'desc'), limit(20)], [nowTs]);
   const { data: upcoming, loading } = useCollection('events', upcomingQ);
-  const { data: pastEvents } = useCollection('events', pastQ);
+  const { data: pastEvents, loading: pastLoading } = useCollection('events', pastQ);
   const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
 
   const nextMatch = upcoming.find((e) => e.type === 'match');
-  const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const lastMatch = pastEvents.find((e) => e.type === 'match');
-  // Tutte le sedute senza presenze, non solo l'ultima: il preparatore le aspetta (stesse due settimane).
-  const noAttendance = useMemo(() => pastEvents.filter((e) => e.type === 'training' && !e.cancelled
-    && now - toDate(e.date).getTime() < 14 * DAY && !(e.attendanceSummary?.total > 0)), [pastEvents, now]);
+  // La seduta di oggi, che sia già iniziata o no: la sera le presenze si segnano durante.
+  const isSession = (e) => e.type === 'training' && !e.cancelled;
+  const isToday = (e) => dayIso(e.date) === today;
+  const todaySession = [...pastEvents].reverse().concat(upcoming).find((e) => isSession(e) && isToday(e));
+  const nextTrainings = upcoming.filter((e) => isSession(e) && !isToday(e)).slice(0, 2);
+  // Tutte le sedute passate senza presenze, non solo l'ultima: il preparatore le aspetta (stesse due settimane).
+  const noAttendance = useMemo(() => pastEvents.filter((e) => e.type === 'training' && !e.cancelled && dayIso(e.date) !== today
+    && now - toDate(e.date).getTime() < 14 * DAY && !(e.attendanceSummary?.total > 0)), [pastEvents, now, today]);
 
   // Convocazione della prossima partita e scheda dell'ultima.
   const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(role)], [nextMatch?.id, role]);
-  const { data: nextCallups } = useCollection('callups', callupQ, staff && !!nextMatch);
+  const { data: nextCallups, ready, fromCache } = useCollection('callups', callupQ, staff && !!nextMatch, { metadata: true });
   // Come nel resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(nextCallups, nextMatch?.id, { drafts: true }), [nextCallups, nextMatch?.id]);
-  const { data: lastStats } = useDoc('matchStats', lastMatch?.id, staff && !!lastMatch);
+  // «Da preparare» si dice quando lo conferma il server, non perché il telefono non la conosce ancora.
+  const callupReady = ready && (!fromCache || !!callup || navigator.onLine === false);
+  const { data: lineup, ready: lineupReady } = useDoc('lineups', nextMatch?.id, can(role, 'lineup.read') && !!nextMatch);
+  const { data: lastStats, ready: lastStatsReady } = useDoc('matchStats', lastMatch?.id, staff && !!lastMatch);
   const canAttend = can(role, 'attendance.write');
 
-  const seesFinance = can(role, 'finance.read');
+  // Quote e multe da incassare: solo a chi le può incassare. Al direttore
+  // sportivo comparivano fra le cose da fare, ma lui le vede e basta.
+  const collects = can(role, 'finance.write');
   const openQ = useMemo(() => [where('status', '==', 'aperto')], []);
-  const { data: openFines } = useCollection('fines', openQ, seesFinance);
-  const { data: openPayments } = useCollection('payments', openQ, seesFinance);
+  const { data: openFines } = useCollection('fines', openQ, collects);
+  const { data: openPayments } = useCollection('payments', openQ, collects);
+  // Chi si è registrato e aspetta: prima si scopriva solo aprendo le Impostazioni.
+  const { data: inactive } = useCollection('users', useMemo(() => [where('active', '==', false)], []), can(role, 'users.manage'));
+  const pending = useMemo(() => inactive.filter((u) => !u.revokedAt), [inactive]);
 
   const insights = useMemo(
     () => buildInsights({ players, club }),
@@ -107,55 +127,70 @@ export default function Dashboard() {
     } catch (e) { /* l'errore compare dal salvataggio */ }
   };
 
-  /* ---------- da fare: solo voci verificabili dai dati ---------- */
+  /* ---------- da fare: solo voci verificabili dai dati, dalla più urgente ---------- */
   const todo = useMemo(() => {
     const out = [];
-    if (lastMatch) {
+    const casa = (e) => (e.home === false ? 'in trasferta' : 'in casa');
+    if (canAttend && todaySession && !coach && !(todaySession.attendanceSummary?.total > 0)) {
+      out.push({ key: 'oggi', icon: 'check', text: 'Presenze di oggi', meta: `Allenamento delle ${fmtTime(todaySession.date)}`, to: `/presenze/${todaySession.id}` });
+    }
+    // Senza la scheda letta non si sa se è chiusa: meglio un attimo dopo che una voce sbagliata.
+    if (lastMatch && !coach && lastStatsReady) {
       const ago = now - toDate(lastMatch.date).getTime();
-      if (lastMatch.scoreHome == null && can(role, 'events.write')) {
-        out.push({ icon: '⚽', text: `Risultato con ${lastMatch.opponent}`, meta: capitalize(fmtShort(lastMatch.date)), to: '/partite' });
-      } else if (ago < 10 * DAY && !lastStats?.closed && can(role, 'matchstats.write')) {
-        out.push({ icon: '📝', text: `Scheda gara con ${lastMatch.opponent}`, meta: 'gol, cartellini e minuti da chiudere', to: `/partite/${lastMatch.id}` });
+      const senza = lastMatch.scoreHome == null;
+      if (can(role, 'matchstats.write') && (senza || (ago < 10 * DAY && !lastStats?.closed))) {
+        out.push({ key: 'scheda', big: 1, when: lastMatch.date, icon: 'edit', text: `Scheda gara, ${lastMatch.opponent}`, meta: 'Risultato, cambi, cartellini e gol', to: `/partite/${lastMatch.id}`, azione: lastStats ? 'Completa la scheda' : 'Compila la scheda' });
+      } else if (senza && can(role, 'events.write')) {
+        out.push({ key: 'risultato', big: 1, when: lastMatch.date, icon: 'flag', text: `Risultato, ${lastMatch.opponent}`, meta: capitalize(fmtDay(lastMatch.date)), to: `/evento/${lastMatch.id}?risultato=1`, azione: 'Inserisci il risultato' });
       }
     }
-    if (nextMatch && can(role, 'callup.draft')) {
+    if (nextMatch && !coach && callupReady && can(role, 'callup.draft')) {
       const until = toDate(nextMatch.date).getTime() - now;
-      if (until < 4 * DAY) {
-        if (!callup) {
-          out.push({ icon: '📋', text: 'Convocazione da preparare', meta: `vs ${nextMatch.opponent} · ${countdown(nextMatch.date)}`, to: `/convocazioni/nuova?event=${nextMatch.id}`, urgent: until < 2 * DAY });
-        } else if (callup.status === 'da_revisionare') {
-          // Passaggio di mano: chi l'ha preparata aspetta, chi la invia la vede in cima.
-          if (callup.readyBy !== user?.uid && can(role, 'callup.share')) {
-            out.push({ icon: '📤', text: 'Convocazione pronta: invia al gruppo', meta: `da ${callup.readyByName || 'il mister'} · ${(callup.players || []).length} convocati`, to: `/convocazioni/${callup.id}`, urgent: true });
-          }
-        } else if (!PUBLISHED.includes(callup.status)) {
-          out.push({ icon: '📋', text: 'Convocazione da completare', meta: `bozza · ${(callup.players || []).length} giocatori`, to: `/convocazioni/${callup.id}`, urgent: until < 2 * DAY });
+      const voce = { key: 'convocazione', big: 2, when: nextMatch.date, icon: 'clip', urgent: until < 2 * DAY };
+      if (callup?.status === 'da_revisionare') {
+        // Passaggio di mano: chi l'ha preparata aspetta, chi la invia la vede in cima.
+        if (callup.readyBy !== user?.uid && can(role, 'callup.share')) {
+          out.push({ ...voce, urgent: true, text: `Convocazione pronta, ${nextMatch.opponent}`, meta: `Da ${callup.readyByName || 'il mister'} · ${(callup.players || []).length} convocati`, to: `/convocazioni/${callup.id}`, azione: 'Invia al gruppo' });
         }
+      } else if (until < 4 * DAY && !callup) {
+        out.push({ ...voce, text: `Convocazione, ${nextMatch.opponent}`, meta: `${capitalize(casa(nextMatch))} alle ${fmtTime(nextMatch.date)}, ${manca(until)}`, to: `/convocazioni/nuova?event=${nextMatch.id}`, azione: 'Prepara la convocazione' });
+      } else if (until < 4 * DAY && !PUBLISHED.includes(callup.status)) {
+        out.push({ ...voce, text: `Convocazione, ${nextMatch.opponent}`, meta: `Bozza con ${(callup.players || []).length} giocatori`, to: `/convocazioni/${callup.id}`, azione: 'Completa la convocazione' });
       }
     }
-    if (canAttend && noAttendance.length) {
-      const days = noAttendance.map((e) => fmtShort(e.date)).join(', ');
-      out.push({ icon: '🏃', text: 'Presenze da registrare', meta: `${noAttendance.length === 1 ? 'allenamento' : 'allenamenti'} di ${days}`,
-        to: noAttendance.length === 1 ? `/evento/${noAttendance[0].id}` : '/allenamenti' });
+    if (pending.length) {
+      out.push({ key: 'iscritti', icon: 'user', text: pending.length === 1 ? 'Nuovo iscritto da abilitare' : `${pending.length} iscritti da abilitare`,
+        meta: pending.slice(0, 3).map((u) => u.name || u.email).join(', '), to: '/impostazioni' });
     }
-    if (seesFinance && (openPayments.length || openFines.length)) {
+    if (canAttend) {
+      // Fino a quattro una per una, ognuna apre la sua; oltre, l'elenco.
+      const mostra = noAttendance.length > 4 ? 3 : 4;
+      noAttendance.slice(0, mostra).forEach((e) => out.push({ key: `p-${e.id}`, icon: 'watch', text: `Presenze di ${fmtShort(e.date)}`, meta: 'Ancora da segnare', to: `/presenze/${e.id}` }));
+      if (noAttendance.length > mostra) out.push({ key: 'altre', icon: 'watch', text: `Altre ${noAttendance.length - mostra} sedute senza presenze`, meta: '', to: '/allenamenti' });
+    }
+    if (openPayments.length || openFines.length) {
       const total = [...openPayments, ...openFines].reduce((s, x) => s + (x.amount || 0), 0);
       const parts = [
         openPayments.length && `${openPayments.length} ${openPayments.length === 1 ? 'quota' : 'quote'}`,
         openFines.length && `${openFines.length} ${openFines.length === 1 ? 'multa' : 'multe'}`
       ].filter(Boolean);
-      out.push({ icon: '💶', text: `${parts.join(' e ')} da incassare`, meta: euro(total), to: '/quote' });
+      out.push({ key: 'cassa', icon: 'wallet', text: `${parts.join(' e ')} da incassare`, meta: euro(total), to: '/quote' });
     }
     return out;
-  }, [lastMatch, lastStats, nextMatch, callup, noAttendance, openPayments, openFines, role, canAttend, seesFinance, now]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastMatch, lastStats, lastStatsReady, nextMatch, callup, callupReady, todaySession, noAttendance, openPayments, openFines, pending, role, canAttend, now]);
+  // Il pulsante grande è uno: prima la partita giocata, poi quella da preparare.
+  const main = todo.filter((t) => t.big).sort((a, b) => a.big - b.big)[0];
+  const rows = todo.filter((t) => t !== main);
 
   /* ---------- novità: massimo quattro righe ---------- */
   const news = useMemo(() => {
     const out = [];
-    if (lastMatch && lastMatch.scoreHome != null && now - toDate(lastMatch.date).getTime() < 7 * DAY) {
+    // Il direttore sportivo ha l'ultimo risultato in cima alla pagina.
+    if (role !== 'sporting_director' && lastMatch && lastMatch.scoreHome != null && now - toDate(lastMatch.date).getTime() < 7 * DAY) {
       const us = lastMatch.home === false ? lastMatch.scoreAway : lastMatch.scoreHome;
       const them = lastMatch.home === false ? lastMatch.scoreHome : lastMatch.scoreAway;
-      out.push({ key: 'res', icon: us > them ? '✅' : us === them ? '➖' : '❌', text: `${us > them ? 'Vinta' : us === them ? 'Pari' : 'Persa'} ${us}-${them} ${lastMatch.home === false ? 'a' : 'con'} ${lastMatch.opponent}`, to: `/partite/${lastMatch.id}` });
+      out.push({ key: 'res', icon: 'flag', text: `${us > them ? 'Vinta' : us === them ? 'Pareggiata' : 'Persa'} ${us}-${them} con ${lastMatch.opponent}`, to: `/evento/${lastMatch.id}` });
     }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     players.forEach((p) => {
@@ -164,7 +199,7 @@ export default function Dashboard() {
       const next = new Date(today.getFullYear(), b.getMonth(), b.getDate());
       if (next < today) next.setFullYear(today.getFullYear() + 1);
       const days = Math.round((next - today) / DAY);
-      if (days <= 7) out.push({ key: `bd-${p.id}`, icon: '🎂', days, text: `${titleName(p.fullName)} compie ${next.getFullYear() - b.getFullYear()} anni ${days === 0 ? 'oggi' : days === 1 ? 'domani' : `fra ${days} giorni`}` });
+      if (days <= 7) out.push({ key: `bd-${p.id}`, icon: 'cake', days, text: `${inNome(p.fullName)} compie ${next.getFullYear() - b.getFullYear()} anni ${days === 0 ? 'oggi' : days === 1 ? 'domani' : `fra ${days} giorni`}` });
     });
     if (can(role, 'scouting.read')) {
       const since = new Date(now - 7 * DAY).toISOString().slice(0, 10);
@@ -172,190 +207,183 @@ export default function Dashboard() {
         // Classifica e risultati del Settimo sono già altrove: dal CRL tengo il resto.
         .filter((i) => (i.date || '') >= since && !['classifica', 'risultato'].includes(i.type))
         .slice(0, 2)
-        .forEach((i) => out.push({ key: i.id, icon: CRL_TYPES[i.type]?.icon || '📰', text: i.text, to: '/comunicati' }));
+        .forEach((i) => out.push({ key: i.id, icon: CRL_TYPES[i.type]?.icon || 'doc', text: i.text, to: '/comunicati' }));
     }
     return out.slice(0, 4);
   }, [lastMatch, players, crl, role, now]);
 
-  if (loading) return <Loading />;
+  if (loading || pastLoading) return <Loading />;
 
-  const trainingFirst = nextTraining && (!nextMatch || toDate(nextTraining.date) < toDate(nextMatch.date));
-  const watch = [
+  const ours = role === 'sporting_director' ? gironeRow(girone, club.clubName) : null;
+  const lastPlayed = pastEvents.find((e) => e.type === 'match' && e.scoreHome != null);
+  const saved = todaySession?.attendanceSummary?.total > 0 ? todaySession.attendanceSummary : null;
+  const called = callup && (PUBLISHED.includes(callup.status) || can(role, 'callup.draft')) ? callup : null;
+  const inLineup = (lineup?.starters || []).length;
+  const matchDay = nextMatch && `${capitalize(fmtDay(nextMatch.date))}, ${fmtTime(nextMatch.date)}`;
+
+  // Chi non c'è per la prossima gara, una riga per persona; i diffidati insieme.
+  const out = [
     // Campionato e coppa non fanno cumulo: l'etichetta dice dove vale.
-    ...alerts.squalificati.map((p) => ({ id: `s-${p.id}`, tone: 'red', label: `🟥 ${short(p.fullName)}${compTag([...new Set([...suspendedIn(p), ...(insights[p.id]?.autoSuspendedIn || [])])])}` })),
-    ...alerts.diffidati.map((p) => ({ id: `d-${p.id}`, tone: 'orange', label: `🟨 ${short(p.fullName)} · diffida${compTag(insights[p.id]?.diffidaIn || [], true)}` })),
-    ...staffWatch.squalificati.map(({ person, list }) => ({ id: `ss-${person.name}`, tone: 'red', label: `🟥 ${person.name} · ${ROLE_SHORT[person.role] || 'staff'}${list.some((s) => s.comp == null) ? '' : compTag([...new Set(list.map((s) => s.comp))])}` })),
-    ...staffWatch.diffidati.map(({ person, comps }) => ({ id: `sd-${person.name}`, tone: 'orange', label: `🟨 ${person.name} · ${ROLE_SHORT[person.role] || 'staff'} · diffida${compTag(comps, true)}` })),
-    ...injured.map((p) => ({ id: `i-${p.id}`, tone: 'grey', label: `🩹 ${short(p.fullName)}` }))
+    ...alerts.squalificati.map((p) => ({ key: `s-${p.id}`, name: nomeCorto(p.fullName), sub: `Squalificato${compTag([...new Set([...suspendedIn(p), ...(insights[p.id]?.autoSuspendedIn || [])])])}`, tone: 'red', tag: 'fuori', to: '/rosa' })),
+    ...staffWatch.squalificati.map(({ person, list }) => ({ key: `ss-${person.name}`, name: person.name, sub: `${capitalize(ROLE_SHORT[person.role] || 'staff')} squalificato${list.some((s) => s.comp == null) ? '' : compTag([...new Set(list.map((s) => s.comp))])}`, tone: 'red', tag: 'fuori', to: '/statistiche' })),
+    ...injured.map((p) => ({ key: `i-${p.id}`, name: nomeCorto(p.fullName), sub: p.injury.expectedReturn ? `Rientro previsto ${fmtShort(p.injury.expectedReturn)}` : '', tone: 'purple', tag: 'infortunato', to: '/rosa' }))
+  ];
+  const diffidati = [
+    ...alerts.diffidati.map((p) => `${nomeCorto(p.fullName)}${compTag(insights[p.id]?.diffidaIn || [], true)}`),
+    ...staffWatch.diffidati.map(({ person, comps }) => `${person.name} (${ROLE_SHORT[person.role] || 'staff'})${compTag(comps, true)}`)
   ];
 
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>Ciao, {(user?.name || '').split(' ')[0]}</h1>
-          <p>{club.teamName} · {club.season}</p>
-        </div>
-      </div>
+      <h1 className="solo-lettori">Home</h1>
 
-      {/* 1. Prossimo impegno */}
+      {/* Direttore sportivo: come va la squadra, a colpo d'occhio. */}
+      {role === 'sporting_director' && (ours || lastPlayed) && (
+        <>
+          <h2 className="sez">Come va</h2>
+          <div className="lista">
+            {ours && <Riga icon="cup" title={`${ours.pos}° con ${ours.pts} punti`} sub={`${ours.g} giocate · ${ours.v} vinte, ${ours.n} pari, ${ours.p} perse`} onClick={() => navigate('/campionato')} />}
+            {lastPlayed && <Riga icon="flag" title={lastPlayed.home === false ? `${lastPlayed.opponent} ${lastPlayed.scoreHome}-${lastPlayed.scoreAway} ${club.clubName}` : `${club.clubName} ${lastPlayed.scoreHome}-${lastPlayed.scoreAway} ${lastPlayed.opponent}`}
+              sub={`Ultima gara, ${fmtShort(lastPlayed.date)}`} tag={ESITO[ourResult(lastPlayed)?.pts]?.[0]} tone={ESITO[ourResult(lastPlayed)?.pts]?.[1]} onClick={() => navigate(`/evento/${lastPlayed.id}`)} />}
+          </div>
+        </>
+      )}
+
+      {/* In campo: la seduta di oggi, con le presenze a un tocco. */}
+      {coach && canAttend && todaySession && (
+        <>
+          <h2 className="sez">Oggi, {fmtDay(todaySession.date)}</h2>
+          <section className="card adesso">
+            <span className="adesso__quando">{fmtTime(todaySession.date)}</span>
+            <span><b className="adesso__cosa">Allenamento</b><small>{[todaySession.venue, todaySession.focus].filter(Boolean).join(' · ')}</small></span>
+            {saved ? (
+              <>
+                <span className="adesso__esito"><Icon name="ok" size={22} /><span>Salvate: <b>{saved.present} presenti</b>, {saved.total - saved.present} {saved.total - saved.present === 1 ? 'assente' : 'assenti'}</span></span>
+                <Button variant="secondary" onClick={() => navigate(`/presenze/${todaySession.id}`)}>Correggi le presenze</Button>
+              </>
+            ) : <Button size="big" onClick={() => navigate(`/presenze/${todaySession.id}`)}>Segna le presenze</Button>}
+          </section>
+        </>
+      )}
+
+      {todo.length > 0 && (
+        <>
+          <h2 className="sez">Da fare</h2>
+          {main && (
+            <section className="card adesso">
+              <span className="adesso__quando">{giorno(main.when)}</span>
+              <span><b className="adesso__cosa">{main.text}</b><small>{main.meta}</small></span>
+              <Button size="big" onClick={() => navigate(main.to)}>{main.azione}</Button>
+            </section>
+          )}
+          {rows.length > 0 && <div className="lista">{rows.map((t) => <Riga key={t.key} icon={t.icon} title={t.text} sub={t.meta} onClick={() => navigate(t.to)} />)}</div>}
+        </>
+      )}
+
       {nextMatch ? (
-        <Card title="Prossima partita" action={<Badge tone="red">{countdown(nextMatch.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 700, lineHeight: 1.2 }}>
-            {nextMatch.home === false ? `${nextMatch.opponent} — ${club.clubName}` : `${club.clubName} — ${nextMatch.opponent}`}
+        <>
+          <h2 className="sez">{matchDay}</h2>
+          <div className="lista">
+            <Riga icon="ball" title={`${nextMatch.opponent}, ${nextMatch.home === false ? 'in trasferta' : 'in casa'}`}
+              sub={[nextMatch.meetingTime && `Ritrovo ${fmtTime(nextMatch.meetingTime)}`, nextMatch.home === false && nextMatch.venue, nextMatch.competition].filter(Boolean).join(' · ')}
+              onClick={staff ? () => navigate(`/evento/${nextMatch.id}`) : null} />
+            {opp && <OpponentRow opp={opp} name={nextMatch.opponent} onClick={() => navigate(`/avversari?nome=${encodeURIComponent(nextMatch.opponent)}`)} />}
+            {staff && callupReady && (
+              <Riga icon="clip" title="Convocazione" sub={called ? CALLUP_SUB[called.status] || '' : ''}
+                tag={called ? `${(called.players || []).length} giocatori` : 'da preparare'} tone={called && PUBLISHED.includes(called.status) ? 'green' : 'orange'}
+                onClick={called ? () => navigate(`/convocazioni/${called.id}`) : can(role, 'callup.draft') ? () => navigate(`/convocazioni/nuova?event=${nextMatch.id}`) : null} />
+            )}
+            {can(role, 'lineup.read') && lineupReady && (
+              <Riga icon="users" title="Formazione" sub={lineup?.ready ? `Pronta, da ${lineup.ready.byName || 'il mister'}` : ''}
+                tag={inLineup === 11 ? '11 titolari' : inLineup ? `${inLineup} su 11` : 'da fare'} tone={inLineup === 11 ? 'green' : 'orange'}
+                onClick={can(role, 'lineup.write') || inLineup ? () => navigate(`/formazioni?event=${nextMatch.id}`) : null} />
+            )}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 4 }}>
-            {capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)} · {nextMatch.competition}
-          </div>
-          <div style={{ fontSize: 13.5, marginTop: 4 }}>
-            📍 {nextMatch.venue || club.homeStadium}
-            {nextMatch.meetingTime && <> · ⏰ ritrovo {fmtTime(nextMatch.meetingTime)}</>}
-          </div>
-          {opp && <OpponentLine opp={opp} />}
-          <div className="btnrow" style={{ marginTop: 12 }}>
-            <HeroAction match={nextMatch} callup={callup} role={role} navigate={navigate} />
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/evento/${nextMatch.id}`)}>Scheda partita ›</Button>
-          </div>
-          {trainingFirst && (
-            <button className="prow" onClick={() => navigate(`/evento/${nextTraining.id}`)} style={{ width: '100%', textAlign: 'left', marginTop: 12 }}>
-              <span className="prow__num" aria-hidden="true">🏃</span>
-              <span className="prow__body">
-                <span className="prow__name">Prima: allenamento {fmtShort(nextTraining.date)} {fmtTime(nextTraining.date)}</span>
-                <span className="prow__meta"><span>{nextTraining.venue}</span>{nextTraining.focus && <span>🎯 {nextTraining.focus}</span>}</span>
-              </span>
-            </button>
-          )}
-        </Card>
-      ) : nextTraining ? (
-        <Card title="Prossimo allenamento" action={<Badge tone="grey">{countdown(nextTraining.date)}</Badge>}>
-          <div style={{ fontWeight: 600 }}>{capitalize(fmtLong(nextTraining.date))} · {fmtTime(nextTraining.date)}</div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{nextTraining.venue}{nextTraining.focus ? ` · 🎯 ${nextTraining.focus}` : ''}</div>
-          {can(role, 'events.write') && (
-            <div className="btnrow" style={{ marginTop: 12 }}>
-              <Button variant="secondary" size="sm" onClick={() => navigate('/partite')}>＋ Partita in calendario</Button>
-            </div>
-          )}
-        </Card>
+        </>
       ) : (
         <Card>
-          <Empty title="Nessun impegno in calendario"
-            action={can(role, 'events.write') && <Button onClick={() => navigate('/partite')}>Aggiungi partita</Button>}>
-            Inserisci il calendario per attivare convocazioni e promemoria.
+          <Empty title="Nessuna partita in calendario"
+            action={can(role, 'events.write') && <Button variant="secondary" onClick={() => navigate('/partite')}>Aggiungi una partita</Button>}>
+            Con il calendario partono convocazioni e promemoria.
           </Empty>
         </Card>
       )}
 
-      {/* 2. Da fare */}
-      {staff && (
-        <Card title="Da fare" action={todo.length > 0 && <Badge tone={todo.some((t) => t.urgent) ? 'red' : 'orange'}>{todo.length}</Badge>}>
-          {todo.length ? (
-            <div className="plist">
-              {todo.map((t) => (
-                <button key={t.text} className="prow" onClick={() => navigate(t.to)} style={{ width: '100%', textAlign: 'left' }}>
-                  <span className="prow__num" aria-hidden="true">{t.icon}</span>
-                  <span className="prow__body">
-                    <span className="prow__name">{t.text}</span>
-                    <span className="prow__meta"><span>{t.meta}</span></span>
-                  </span>
-                  <span aria-hidden="true" style={{ color: t.urgent ? 'var(--red)' : 'var(--muted)', fontSize: 18 }}>›</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div style={{ fontSize: 14, color: 'var(--muted)' }}>✅ Tutto in ordine</div>
-          )}
-          <div style={{ marginTop: todo.length ? 10 : 6 }}><PushCard compact /></div>
-        </Card>
+      {nextTrainings.length > 0 && (
+        <>
+          <h2 className="sez">Prossimi allenamenti</h2>
+          <div className="lista">
+            {nextTrainings.map((e) => <Riga key={e.id} icon="watch" title={`${capitalize(fmtDay(e.date))}, ${fmtTime(e.date)}`} sub={[e.venue, e.focus].filter(Boolean).join(' · ')} onClick={staff ? () => navigate(`/evento/${e.id}`) : null} />)}
+          </div>
+        </>
       )}
 
-      {/* 3. Attenzione */}
-      {staff && (watch.length > 0 || alerts.dimenticati.length > 0 || crlSusp.length > 0) && (
-        <Card title="Attenzione" action={<Button size="sm" variant="ghost" onClick={() => navigate('/rosa')}>Rosa</Button>}>
+      {staff && (out.length > 0 || diffidati.length > 0 || alerts.dimenticati.length > 0 || crlSusp.length > 0) && (
+        <>
+          <h2 className="sez">Da sapere</h2>
           {crlSusp.map((x) => (
             <Alert key={x.source} level="error">
-              <div style={{ fontSize: 14 }}>
-                <b>{x.item.doc}</b>: {x.player ? x.player.fullName : x.name} squalificato {x.games} {x.games === 1 ? 'giornata' : 'giornate'} in {COMPS[x.comp].label}
-                {!x.player && <div style={{ fontSize: 12.5 }}>Nome non trovato in rosa: controlla e segnalo a mano dalla scheda giocatore.</div>}
-              </div>
-              <div className="btnrow" style={{ marginTop: 6 }}>
-                {x.player && <Button size="sm" onClick={() => confirmSuspension(x)}>Conferma</Button>}
+              <b>{x.item.doc}</b>: {x.player ? x.player.fullName : x.name} squalificato {x.games} {x.games === 1 ? 'giornata' : 'giornate'} in {COMPS[x.comp].label}
+              {!x.player && <div>Nome non trovato in rosa: controlla e segnalo a mano dalla scheda giocatore.</div>}
+              <div className="btnrow" style={{ marginTop: 8 }}>
+                {x.player && <Button size="sm" variant="secondary" onClick={() => confirmSuspension(x)}>Conferma</Button>}
                 <Button size="sm" variant="ghost" onClick={() => ignore(x.source)}>Ignora</Button>
               </div>
             </Alert>
           ))}
-          {watch.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {watch.map((w) => <Badge key={w.id} tone={w.tone}>{w.label}</Badge>)}
-            </div>
-          )}
-          {alerts.dimenticati.length > 0 && (
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: watch.length ? 8 : 0 }}>
-              Si allenano ma non giocano da tempo: {alerts.dimenticati.map((p) => short(p.fullName)).join(', ')}.
-            </div>
-          )}
-        </Card>
+          <div className="lista">
+            {out.map((w) => <Riga key={w.key} title={w.name} sub={w.sub} tag={w.tag} tone={w.tone} onClick={() => navigate(w.to)} />)}
+            {diffidati.length > 0 && <Riga title={diffidati.join(', ')} sub="Alla prossima ammonizione saltano una gara" tag="in diffida" tone="orange" />}
+            {alerts.dimenticati.length > 0 && <Riga title={alerts.dimenticati.map((p) => nomeCorto(p.fullName)).join(', ')} sub="Si allenano ma non giocano da tempo" />}
+          </div>
+        </>
       )}
 
-      {/* 4. Novità */}
       {news.length > 0 && (
-        <Card title="Novità" action={can(role, 'scouting.read') && <Button size="sm" variant="ghost" onClick={() => navigate('/comunicati')}>Comunicati</Button>}>
-          <div className="stack" style={{ gap: 8 }}>
-            {news.map((n) => (
-              <div key={n.key} onClick={n.to ? () => navigate(n.to) : undefined}
-                style={{ display: 'flex', gap: 10, fontSize: 14, cursor: n.to ? 'pointer' : 'default' }}>
-                <span aria-hidden="true">{n.icon}</span><span>{n.text}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
+        <>
+          <h2 className="sez">Novità</h2>
+          <div className="lista">{news.map((n) => <Riga key={n.key} icon={n.icon} title={n.text} onClick={n.to ? () => navigate(n.to) : null} />)}</div>
+        </>
       )}
+
+      <div style={{ marginTop: 16 }}><PushCard compact staff={role !== 'sporting_director'} /></div>
     </>
   );
 }
 
-const titleName = (s = '') => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const ESITO = { 3: ['vinta', 'green'], 1: ['pari', 'grey'], 0: ['persa', 'red'] };
+const CALLUP_SUB = { bozza: 'Bozza', da_revisionare: 'Pronta da inviare', pubblicata: 'Inviata', condivisa: 'Già sul gruppo' };
 
-/** « · coppa» / « · camp.»; vuoto se vale ovunque (squalifica) o se non serve. */
+/** «dom 10», su due righe: il giorno della cosa da fare. */
+const giorno = (v) => {
+  const [sett, num] = fmtShort(v).split(' ');
+  return <><small style={{ display: 'block', fontFamily: 'var(--sans)' }}>{sett}</small>{Number(num)}</>;
+};
+
+/** Quanto manca, in parole: «domani», «fra 3 giorni». */
+function manca(ms) {
+  const h = Math.max(0, Math.round(ms / 3600000));
+  if (h < 24) return h <= 1 ? 'fra un\'ora' : `fra ${h} ore`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'fra un giorno' : `fra ${d} giorni`;
+}
+
+/** « in coppa» / « in campionato»; vuoto se vale ovunque (squalifica) o se non serve. */
 function compTag(list = [], always = false) {
   if (!list.length || (!always && list.length > 1)) return '';
-  return ` ${always ? '' : '· '}${list.map((b) => COMPS[b]?.short || b).join(' e ')}`;
+  return always ? ` (${list.map((b) => COMPS[b]?.short || b).join(' e ')})` : ` in ${list.map((b) => (b === 'coppa' ? 'Coppa' : 'campionato')).join(' e ')}`;
 }
 
-/** «COGNOME NOME» → «Cognome N.»: sulle etichette serve spazio. */
-function short(fullName = '') {
-  const parts = fullName.trim().split(/\s+/);
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-  if (parts.length < 2) return cap(fullName);
-  return `${cap(parts[0])} ${parts[1][0].toUpperCase()}.`;
-}
-
-function OpponentLine({ opp }) {
+/** Com'è messo l'avversario: con il nome, altrimenti «10°, 18 punti» sembrava la nostra classifica. */
+function OpponentRow({ opp, name, onClick }) {
   const st = opp.standing || {};
   const f = formOf(opp.results || [], 3);
-  const parts = [];
-  if (st.pos != null) parts.push(`${st.pos}° · ${st.pts} pt`);
-  if (f.played) parts.push(`ultime ${f.list.map(outcome).join(' ')}`);
   const absent = splitAbsent(opp.suspended);
-  if (absent.out.length) parts.push(`${absent.out.length} ${absent.out.length === 1 ? 'assente' : 'assenti'}`);
-  if (absent.diffidati.length) parts.push(`${absent.diffidati.length} in diffida`);
-  if (!parts.length) return null;
-  return (
-    <div style={{ fontSize: 13.5, marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'var(--red-soft)' }}>
-      🔍 {parts.join(' · ')}
-    </div>
-  );
-}
-
-/** Un solo pulsante principale, quello che serve adesso. */
-function HeroAction({ match, callup, role, navigate }) {
-  if (!can(role, 'callup.draft')) {
-    return callup ? <Button size="sm" onClick={() => navigate(`/convocazioni/${callup.id}`)}>Convocazione</Button> : null;
-  }
-  if (!callup) return <Button onClick={() => navigate(`/convocazioni/nuova?event=${match.id}`)}>Prepara convocazione</Button>;
-  if (!PUBLISHED.includes(callup.status)) return <Button onClick={() => navigate(`/convocazioni/${callup.id}`)}>Completa convocazione</Button>;
-  return (
-    <Button variant="secondary" onClick={() => navigate(`/convocazioni/${callup.id}`)}>
-      ✅ {(callup.players || []).length} convocati
-    </Button>
-  );
+  const sub = [
+    f.played && `ultime ${f.list.map(outcome).join(' ')}`,
+    absent.out.length && `${absent.out.length} ${absent.out.length === 1 ? 'assente' : 'assenti'}`,
+    absent.diffidati.length && `${absent.diffidati.length} in diffida`
+  ].filter(Boolean).join(' · ');
+  if (st.pos == null && !sub) return null;
+  return <Riga icon="search" title={st.pos != null ? `${name} è ${st.pos}° con ${st.pts} punti` : name} sub={sub} onClick={onClick} />;
 }

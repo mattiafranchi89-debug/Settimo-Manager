@@ -88,14 +88,14 @@ export default function DashboardClassica() {
 
       {nextMatch ? (
         <Card className="card" title="Prossima partita" action={<Badge tone="red">{countdown(nextMatch.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 24, fontWeight: 700 }}>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
             {nextMatch.home === false ? `${nextMatch.opponent} — ${club.clubName}` : `${club.clubName} — ${nextMatch.opponent}`}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 2 }}>
+          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 2 }}>
             {capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)} · {nextMatch.competition}
           </div>
-          <div style={{ fontSize: 13.5, marginTop: 6 }}>📍 {nextMatch.venue || club.homeStadium}</div>
-          {nextMatch.meetingTime && <div style={{ fontSize: 13.5 }}>⏰ Ritrovo {fmtTime(nextMatch.meetingTime)}</div>}
+          <div style={{ fontSize: 'var(--fs-small)', marginTop: 6 }}>📍 {nextMatch.venue || club.homeStadium}</div>
+          {nextMatch.meetingTime && <div style={{ fontSize: 'var(--fs-small)' }}>⏰ Ritrovo {fmtTime(nextMatch.meetingTime)}</div>}
           {can(user?.role, 'callup.draft') && (
             <div className="btnrow" style={{ marginTop: 12 }}>
               <Button onClick={() => navigate(`/convocazioni/nuova?event=${nextMatch.id}`)}>Prepara convocazione</Button>
@@ -161,8 +161,8 @@ export default function DashboardClassica() {
           {nextTraining ? (
             <>
               <div style={{ fontWeight: 600 }}>{capitalize(fmtLong(nextTraining.date))}</div>
-              <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{fmtTime(nextTraining.date)} · {nextTraining.venue}</div>
-              {nextTraining.focus && <div style={{ marginTop: 6, fontSize: 13.5 }}>🎯 {nextTraining.focus}</div>}
+              <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{fmtTime(nextTraining.date)} · {nextTraining.venue}</div>
+              {nextTraining.focus && <div style={{ marginTop: 6, fontSize: 'var(--fs-small)' }}>🎯 {nextTraining.focus}</div>}
               <div className="btnrow" style={{ marginTop: 10 }}>
                 <Button variant="secondary" size="sm" onClick={() => navigate('/allenamenti')}>Registra presenze</Button>
               </div>
@@ -176,7 +176,7 @@ export default function DashboardClassica() {
               <div style={{ fontWeight: 600 }}>
                 {lastMatch[0].home === false ? lastMatch[0].opponent : club.clubName} {lastMatch[0].scoreHome ?? '-'} – {lastMatch[0].scoreAway ?? '-'} {lastMatch[0].home === false ? club.clubName : lastMatch[0].opponent}
               </div>
-              <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{fmtShort(lastMatch[0].date)} · {lastMatch[0].competition}</div>
+              <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{fmtShort(lastMatch[0].date)} · {lastMatch[0].competition}</div>
               {lastMatch[0].scoreHome == null && <Alert level="info">Risultato non ancora registrato.</Alert>}
             </>
           ) : <Empty title="Nessuna partita giocata" />}

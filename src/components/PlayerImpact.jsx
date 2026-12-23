@@ -27,7 +27,7 @@ export default function PlayerImpact({ matches = [], sheets = [], players = [] }
 
   return (
     <>
-      <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 8px' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', margin: '0 0 8px' }}>
         Gare ufficiali con la scheda chiusa e i minuti completi (gol, cambi, espulsioni): {imp.games} su {imp.total}. Il più/meno dipende anche dai compagni e dagli avversari: va letto insieme al campo, non come voto.
       </p>
 
@@ -41,7 +41,7 @@ export default function PlayerImpact({ matches = [], sheets = [], players = [] }
               <tbody>
                 {rows.map((p) => (
                   <tr key={p.pid}>
-                    <td>{name(p.pid)}<div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{Math.round(p.minutes)}' · gol {p.gf}–{p.ga}</div></td>
+                    <td>{name(p.pid)}<div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>{Math.round(p.minutes)}' · gol {p.gf}–{p.ga}</div></td>
                     <td>{signed(p.pm90)}</td>
                     <td><b>{signed(p.onOff)}</b></td>
                   </tr>
@@ -65,8 +65,8 @@ export default function PlayerImpact({ matches = [], sheets = [], players = [] }
                 {startRows.map((p) => (
                   <tr key={p.pid}>
                     <td>{name(p.pid)}</td>
-                    <td>{n1(p.startPpg)} <span style={{ color: 'var(--muted)', fontSize: 12 }}>({p.starts})</span></td>
-                    <td>{n1(p.otherPpg)} <span style={{ color: 'var(--muted)', fontSize: 12 }}>({p.otherGames})</span></td>
+                    <td>{n1(p.startPpg)} <span style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>({p.starts})</span></td>
+                    <td>{n1(p.otherPpg)} <span style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>({p.otherGames})</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -93,11 +93,11 @@ export default function PlayerImpact({ matches = [], sheets = [], players = [] }
       </Card>
 
       <Card title="Panchina">
-        <p style={{ fontSize: 14, margin: 0 }}>
+        <p style={{ fontSize: 'var(--fs-small)', margin: 0 }}>
           Dai subentrati <b>{bench.goals} gol</b>{bench.teamGoals ? ` su ${bench.teamGoals} (${Math.round((bench.share || 0) * 100)}%)` : ''} e <b>{bench.assists} assist</b>.
         </p>
         {bench.timed > 0 && bench.before.min > 0 && bench.after.min > 0 && (
-          <p style={{ fontSize: 14, margin: '6px 0 0' }}>
+          <p style={{ fontSize: 'var(--fs-small)', margin: '6px 0 0' }}>
             Prima del primo cambio {n1(bench.before.gf90)} gol fatti e {n1(bench.before.ga90)} subiti ogni 90'; dopo, {n1(bench.after.gf90)} e {n1(bench.after.ga90)}
             <span style={{ color: 'var(--muted)' }}> ({bench.timed} gare con i minuti completi)</span>.
           </p>

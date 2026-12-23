@@ -1,4 +1,5 @@
 import { Badge } from '../components/ui';
+import Icon from '../components/Icon';
 import { useEffect, useState } from 'react';
 
 // Estratti dei comunicati CRL che citano la società. Il file lo aggiorna ogni
@@ -6,12 +7,12 @@ import { useEffect, useState } from 'react';
 export const CRL_URL = '/data/crl-settimo.json';
 
 export const CRL_TYPES = {
-  sanzione: { label: 'Giudice Sportivo', tone: 'red', icon: '🟥' },
-  risultato: { label: 'Risultato', tone: 'green', icon: '⚽' },
-  calendario: { label: 'Calendario', tone: 'blue', icon: '📅' },
-  variazione: { label: 'Variazione gara', tone: 'orange', icon: '🔁' },
-  classifica: { label: 'Classifica', tone: 'purple', icon: '🏆' },
-  altro: { label: 'Altro', tone: 'grey', icon: '📄' }
+  sanzione: { label: 'Giudice Sportivo', tone: 'red', icon: 'warn' },
+  risultato: { label: 'Risultato', tone: 'green', icon: 'ball' },
+  calendario: { label: 'Calendario', tone: 'blue', icon: 'cal' },
+  variazione: { label: 'Variazione gara', tone: 'orange', icon: 'refresh' },
+  classifica: { label: 'Classifica', tone: 'purple', icon: 'cup' },
+  altro: { label: 'Altro', tone: 'grey', icon: 'doc' }
 };
 
 export function useCrl() {
@@ -44,13 +45,13 @@ export function CrlItem({ item, showDoc }) {
   const t = CRL_TYPES[item.type] || CRL_TYPES.altro;
   return (
     <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-      <span aria-hidden="true" style={{ fontSize: 18, lineHeight: '22px' }}>{t.icon}</span>
+      <Icon name={t.icon} size={22} />
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 2 }}>
           <Badge tone={t.tone}>{t.label}</Badge>
           {item.category && <small style={{ color: 'var(--muted)' }}>{item.category}</small>}
         </div>
-        <div style={{ fontSize: 14.5 }}>{item.text}</div>
+        <div>{item.text}</div>
         {showDoc && <small style={{ color: 'var(--muted)' }}>{item.doc} · {fmtIso(item.date)}</small>}
       </div>
     </div>

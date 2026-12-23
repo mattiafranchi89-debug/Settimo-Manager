@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '../components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, addDocument, updateDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
-import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
+import { Card, Button, Field, Input, Select, Sheet, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate } from '../lib/format';
 import { can, isClassicUx } from '../lib/permissions';
 import { deleteEventCascade, countEventDependencies } from '../lib/remove';
@@ -36,25 +37,9 @@ export default function Partite() {
   const fixtures = useMemo(() => fixtureData?.fixtures || [], [fixtureData]);
   const missing = useMemo(() => missingFixtures(fixtures, matches), [fixtures, matches]);
 
-  const askDelete = async (m) => {
-    const deps = await countEventDependencies(m.id);
-    setRemoving({ match: m, deps });
-  };
-
   const save = async (form) => {
     try {
-    const payload = {
-      type: 'match',
-      opponent: form.opponent.trim(),
-      competition: form.competition,
-      home: form.home === 'casa',
-      date: new Date(form.date),
-      venue: form.venue,
-      venueAddress: form.venueAddress,
-      meetingTime: form.meetingTime ? new Date(form.meetingTime) : null,
-      seasonId: club.season,
-      updatedAt: serverTimestamp()
-    };
+    const payload = matchPayload(form, club);
     if (form.id) {
       await updateDocument('events', form.id, payload);
       toast('Partita aggiornata');
@@ -77,28 +62,27 @@ export default function Partite() {
   const Row = ({ m, past }) => (
     <div className="prow prow--card">
       <button className="prow__main" onClick={() => navigate(isClassicUx(user?.role) ? `/partite/${m.id}` : `/evento/${m.id}`)}>
-        <span className="prow__num">{past ? (m.scoreHome != null ? `${m.scoreHome}-${m.scoreAway}` : '—') : '⚽'}</span>
+        <span className="prow__num">{past ? (m.scoreHome != null ? `${m.scoreHome}-${m.scoreAway}` : '—') : <Icon name="ball" size={20} />}</span>
         <span className="prow__body">
           <span className="prow__name">{m.home === false ? `${m.opponent} (T)` : m.opponent}</span>
           <span className="prow__meta">
             <span>{capitalize(fmtShort(m.date))} · {fmtTime(m.date)}</span><span>{m.competition}</span>
             {/* Il punteggio è casa–trasferta: fuori casa «1-2» è una vittoria, e va detto. */}
             {past && ourResult(m) && <span>{{ 3: 'vinta', 1: 'pareggiata', 0: 'persa' }[ourResult(m).pts]}</span>}
-            {!past && m.kickoffSync && <span title={m.kickoffSync.source}>✓ orario CRL</span>}
+            {!past && m.kickoffSync && <span title={m.kickoffSync.source}>orario ufficiale</span>}
           </span>
         </span>
-        <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18 }}>›</span>
+        <Icon name="dx" size={20} />
       </button>
       <div className="prow__actions">
         {!past && can(user?.role, 'callup.draft') && (
-          <Button size="sm" onClick={() => navigate(`/convocazioni/nuova?event=${m.id}`)}>Convoca</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/convocazioni/nuova?event=${m.id}`)}>Convoca</Button>
         )}
         {canWrite && past && (
-          <Button size="sm" variant={m.scoreHome == null ? 'primary' : 'secondary'} onClick={() => setResult(m)}>Risultato</Button>
+          <Button size="sm" variant="secondary" onClick={() => setResult(m)}>{m.scoreHome == null ? 'Inserisci il risultato' : 'Risultato'}</Button>
         )}
         {past && <Button size="sm" variant="ghost" onClick={() => navigate(`/partite/${m.id}`)}>Scheda gara</Button>}
         {canWrite && !past && <Button size="sm" variant="ghost" onClick={() => setEditing(toForm(m))}>Modifica</Button>}
-        {canDelete && <button className="iconbtn" aria-label="Elimina partita" onClick={() => askDelete(m)} style={{ marginLeft: 'auto' }}>🗑</button>}
       </div>
     </div>
   );
@@ -108,8 +92,8 @@ export default function Partite() {
       <div className="pagehead">
         <div><h1>Partite</h1><p>{next.length} in calendario · {played.length} giocate</p></div>
         <div className="btnrow">
-          {canWrite && <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=partite')}>⬆ Importa</Button>}
-          {canWrite && <Button size="sm" onClick={() => setEditing(emptyForm(club))}>＋ Partita</Button>}
+          {canWrite && <Button icon="up" size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=partite')}>Importa</Button>}
+          {canWrite && <Button icon="plus" size="sm" onClick={() => setEditing(emptyForm(club))}>Partita</Button>}
         </div>
       </div>
 
@@ -144,24 +128,10 @@ export default function Partite() {
       {played.length > 0 && <div className="grouphead">Giocate</div>}
       <div className="plist">{played.map((m) => <Row key={m.id} m={m} past />)}</div>
 
-      {removing && (
-        <ConfirmDialog
-          title="Eliminare la partita?"
-          destructive
-          confirmLabel="Elimina"
-          message={`${removing.match.opponent} del ${fmtShort(removing.match.date)}. Verranno rimosse anche ${removing.deps.callups} convocazioni, formazione, scheda gara, voti${removing.deps.files ? ` e ${removing.deps.files} allegati (referto e distinte)` : ''}. L'operazione non è reversibile.`}
-          onConfirm={async () => {
-            try {
-              const r = await deleteEventCascade(removing.match.id, { role: user?.role, season: club.season });
-              await audit(user, 'match.delete', removing.match.id, { opponent: removing.match.opponent, deleted: r.deleted });
-              toast(r.statsRefreshed ? 'Partita eliminata e statistiche ricalcolate' : 'Partita eliminata');
-            } catch (e) { toast(e.code ? errorText(e) : e.message, 'error'); }
-          }}
-          onClose={() => setRemoving(null)}
-        />
-      )}
+      {removing && <EliminaPartita match={removing} user={user} club={club} onClose={() => setRemoving(null)} />}
 
       {editing && <MatchForm club={club} initial={editing} onSave={save} onClose={() => setEditing(null)}
+        onDelete={editing.id && canDelete ? () => { setRemoving(matches.find((m) => m.id === editing.id)); setEditing(null); } : null}
         official={editing.id ? fixtureFor({ ...editing, date: new Date(editing.date) }, fixtures) : null} />}
       {result && <ResultForm match={result} onClose={() => setResult(null)} onSave={async (r) => {
         try {
@@ -193,12 +163,53 @@ const fromFixture = (f, club) => {
   };
 };
 
-const toForm = (m) => ({
+/** Quello che si salva di una partita, dal modulo. */
+export const matchPayload = (form, club) => ({
+  type: 'match',
+  opponent: form.opponent.trim(),
+  competition: form.competition,
+  home: form.home === 'casa',
+  date: new Date(form.date),
+  venue: form.venue,
+  venueAddress: form.venueAddress,
+  meetingTime: form.meetingTime ? new Date(form.meetingTime) : null,
+  seasonId: club.season,
+  updatedAt: serverTimestamp()
+});
+
+/** Conferma di eliminazione: dice prima quante cose spariscono con la partita. */
+export function EliminaPartita({ match, user, club, onDone, onClose }) {
+  const toast = useToast();
+  const [deps, setDeps] = useState(null);
+  useEffect(() => { let alive = true; countEventDependencies(match.id).then((d) => { if (alive) setDeps(d); }).catch((e) => { toast(errorText(e), 'error'); onClose(); }); return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match.id]);
+  if (!deps) return null;
+  return (
+    <ConfirmDialog
+      title="Eliminare la partita?"
+      destructive
+      confirmLabel="Elimina"
+      message={`${match.opponent} del ${fmtShort(match.date)}. Verranno rimosse anche ${deps.callups} convocazioni, formazione, scheda gara, voti${deps.files ? ` e ${deps.files} allegati (referto e distinte)` : ''}. L'operazione non è reversibile.`}
+      onConfirm={async () => {
+        try {
+          const r = await deleteEventCascade(match.id, { role: user?.role, season: club.season });
+          await audit(user, 'match.delete', match.id, { opponent: match.opponent, deleted: r.deleted });
+          toast(r.statsRefreshed ? 'Partita eliminata e statistiche ricalcolate' : 'Partita eliminata');
+          onDone?.();
+        } catch (e) { toast(e.code ? errorText(e) : e.message, 'error'); }
+      }}
+      onClose={onClose}
+    />
+  );
+}
+
+export const toForm = (m) => ({
   ...m, home: m.home === false ? 'trasferta' : 'casa',
   date: toInputValue(m.date), meetingTime: toInputValue(m.meetingTime)
 });
 
-function MatchForm({ club, initial, onSave, onClose, official }) {
+export function MatchForm({ club, initial, onSave, onClose, onDelete, official }) {
   const [form, setForm] = useState(initial);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -238,6 +249,7 @@ function MatchForm({ club, initial, onSave, onClose, official }) {
       <div className="btnrow">
         <Button onClick={() => onSave(form)} disabled={!form.opponent.trim() || !form.date}>Salva</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
+        {onDelete && <Button icon="trash" variant="ghost" style={{ marginLeft: 'auto' }} onClick={onDelete}>Elimina partita</Button>}
       </div>
     </Sheet>
   );
@@ -257,13 +269,13 @@ export function ResultForm({ match, onSave, onClose }) {
   }, [match.id]);
   return (
     <Sheet title="Registra risultato" onClose={onClose}>
-      <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{capitalize(fmtLong(match.date))} · {match.opponent}</p>
+      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{capitalize(fmtLong(match.date))} · {match.opponent}</p>
       <div className="row2">
         <Field label={match.home === false ? match.opponent : 'Settimo Milanese'}>
-          <Input type="number" min="0" value={home} onChange={(e) => setHome(e.target.value)} />
+          <Input type="number" inputMode="numeric" min="0" value={home} onChange={(e) => setHome(e.target.value)} />
         </Field>
         <Field label={match.home === false ? 'Settimo Milanese' : match.opponent}>
-          <Input type="number" min="0" value={away} onChange={(e) => setAway(e.target.value)} />
+          <Input type="number" inputMode="numeric" min="0" value={away} onChange={(e) => setAway(e.target.value)} />
         </Field>
       </div>
       <Field label="Note tecniche" hint="Le legge solo lo staff.">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '../components/Icon';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, setDocument, serverTimestamp, where, limit } from '../lib/db';
@@ -148,7 +149,7 @@ export default function Avversari() {
     <>
       <div className="pagehead">
         <div><h1>Avversari</h1><p>Scheda per preparare la partita</p></div>
-        {canWrite && <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>＋ Squadra</Button>}
+        {canWrite && <Button icon="plus" size="sm" variant="secondary" onClick={() => setAdding(true)}>Squadra</Button>}
       </div>
 
       {error && (
@@ -178,8 +179,8 @@ export default function Avversari() {
           <OpponentCard scout={scout} name={name} match={match} auto={autoHere} />
 
           {canWrite && (
-            <Button block variant="secondary" onClick={() => setPastingTc(true)} style={{ marginBottom: 12 }}>
-              📋 Incolla da Tuttocampo
+            <Button block variant="secondary" icon="clip" onClick={() => setPastingTc(true)} style={{ marginBottom: 12 }}>
+              Incolla da Tuttocampo
             </Button>
           )}
 
@@ -190,16 +191,13 @@ export default function Avversari() {
               onPick={(team) => { setParams({ nome: shortTeam(team) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
           )}
 
-          <Card title="💡 Suggerimenti">
+          <Card title="Suggerimenti">
             {tips.length ? (
               <div className="stack" style={{ gap: 12 }}>
                 {tips.map((t, k) => (
-                  <div key={k} style={{ display: 'flex', gap: 10 }}>
-                    <span aria-hidden="true" style={{ fontSize: 20, lineHeight: '22px' }}>{t.icon}</span>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 14.5 }}>{t.title}</div>
-                      <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{t.text}</div>
-                    </div>
+                  <div key={k}>
+                    <div style={{ fontWeight: 600 }}>{t.title}</div>
+                    <div style={{ fontSize: 'var(--fs-small)', color: 'var(--ink-soft)' }}>{t.text}</div>
                   </div>
                 ))}
               </div>
@@ -212,13 +210,13 @@ export default function Avversari() {
           <TcStatsCard scout={scout} />
 
           <button className="grouphead grouphead--toggle" aria-expanded={details} onClick={() => setDetails((v) => !v)} style={{ marginTop: 8 }}>
-            <span>{details ? '▾' : '▸'} Dettagli e modifica</span> <small>rosa, note, dati</small>
+            <Icon name={details ? 'giu' : 'dx'} size={20} /><span>Dettagli e modifica</span> <small>rosa, note, dati</small>
           </button>
 
           {details && (
             <>
               <div className="btnrow" style={{ marginBottom: 12 }}>
-                <Button size="sm" onClick={share} disabled={!insights.length}>📤 Condividi riepilogo</Button>
+                <Button icon="send" size="sm" onClick={share} disabled={!insights.length}>Condividi riepilogo</Button>
                 <Button size="sm" variant="secondary" as="a" target="_blank" rel="noopener noreferrer"
                   href={scout.tuttocampoUrl || `https://www.google.com/search?q=${encodeURIComponent(`tuttocampo ${scout.name || name} rosa`)}`}>
                   Apri su Tuttocampo ↗
@@ -279,11 +277,11 @@ function OpponentCard({ scout, name, match, auto }) {
   return (
     <Card title={scout.name || name} action={match && <Badge tone={match.home === false ? 'orange' : 'green'}>{match.home === false ? 'Trasferta' : 'Casa'}</Badge>}>
       {match ? (
-        <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>
+        <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>
           {capitalize(fmtLong(match.date))} · {fmtTime(match.date)}
-          {match.venue && <div>📍 {match.venue}</div>}
+          {match.venue && <div><Icon name="pin" size={18} inline /> {match.venue}</div>}
         </div>
-      ) : <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>Nessuna partita in calendario contro questa squadra.</div>}
+      ) : <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>Nessuna partita in calendario contro questa squadra.</div>}
       {st.pos != null || st.pts != null ? (
         <div className="grid grid--kpi" style={{ marginTop: 12, gridTemplateColumns: 'repeat(3, 1fr)' }}>
           <Kpi value={st.pos != null ? `${st.pos}°` : '—'} label={st.of ? `su ${st.of}` : 'in classifica'} accent />
@@ -291,16 +289,16 @@ function OpponentCard({ scout, name, match, auto }) {
           <Kpi value={`${st.gf ?? 0}:${st.gs ?? 0}`} label="gol fatti:subiti" />
         </div>
       ) : null}
-      {absent.out.length > 0 && <div style={{ fontSize: 13.5, marginTop: 10 }}>🚫 Assenti: {absent.out.join(', ')}</div>}
-      {absent.diffidati.length > 0 && <div style={{ fontSize: 13.5, marginTop: absent.out.length ? 4 : 10 }}>⚠️ In diffida: {absent.diffidati.join(', ')}</div>}
-      {!absent.out.length && absent.info.length > 0 && <div style={{ fontSize: 12.5, marginTop: 4, color: 'var(--muted)' }}>{absent.info.join(' · ')}</div>}
+      {absent.out.length > 0 && <div style={{ fontSize: 'var(--fs-small)', marginTop: 10 }}><Icon name="error" size={18} inline /> Assenti: {absent.out.join(', ')}</div>}
+      {absent.diffidati.length > 0 && <div style={{ fontSize: 'var(--fs-small)', marginTop: absent.out.length ? 4 : 10 }}><Icon name="warn" size={18} inline /> In diffida: {absent.diffidati.join(', ')}</div>}
+      {!absent.out.length && absent.info.length > 0 && <div style={{ fontSize: 'var(--fs-small)', marginTop: 4, color: 'var(--muted)' }}>{absent.info.join(' · ')}</div>}
       {st.asOf?.startsWith('Tuttocampo') ? (
-        <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>📋 Classifica da {st.asOf}</small>
+        <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}><Icon name="clip" size={18} inline /> Classifica da {st.asOf}</small>
       ) : st.asOf?.startsWith('CRL') ? (
-        <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>🔄 Classifica e risultati dai comunicati {st.asOf}</small>
+        <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}><Icon name="refresh" size={18} inline /> Classifica e risultati dai comunicati {st.asOf}</small>
       ) : auto && (
         <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>
-          🔄 Dati dai comunicati CRL, aggiornati il {fmtDay(auto.availableFrom)}
+          Dati dai comunicati CRL, aggiornati il {fmtDay(auto.availableFrom)}
         </small>
       )}
     </Card>
@@ -407,7 +405,7 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
 
   return (
     <Sheet title="Incolla da Tuttocampo" onClose={onClose}>
-      <ol style={{ fontSize: 13.5, color: 'var(--ink-soft)', paddingLeft: 18, margin: '0 0 10px' }}>
+      <ol style={{ fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', paddingLeft: 18, margin: '0 0 10px' }}>
         <li>Apri su Tuttocampo la pagina di <b>{name}</b>: «Stats», classifica, risultati o rosa.</li>
         <li>Tieni premuto sul testo, «Seleziona tutto» e «Copia», oppure fai le <b>schermate</b>.</li>
         <li>Torna qui: incolla o carica le schermate. L'app riconosce da sola cosa c'è.</li>
@@ -415,10 +413,10 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
       <div className="btnrow" style={{ marginBottom: 10 }}>
         <Button size="sm" variant="secondary" as="a" href={url} target="_blank" rel="noopener noreferrer">Apri Tuttocampo ↗</Button>
         <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-          📷 Scegli schermate
+          <Icon name="image" size={18} />Scegli schermate
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addShots(e.target.files || []); e.target.value = ''; }} />
         </label>
-        {navigator.clipboard?.readText && <Button size="sm" variant="secondary" onClick={fromClipboard}>📋 Incolla dagli appunti</Button>}
+        {navigator.clipboard?.readText && <Button icon="clip" size="sm" variant="secondary" onClick={fromClipboard}>Incolla dagli appunti</Button>}
       </div>
 
       {shots.length > 0 && (
@@ -428,7 +426,7 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
               <div key={u} style={{ position: 'relative', flex: '0 0 auto' }}>
                 <img src={u} alt={`Schermata ${i + 1}`} style={{ height: 96, borderRadius: 8, border: '1px solid var(--line-soft)' }} />
                 <button className="iconbtn" aria-label="Togli schermata" style={{ position: 'absolute', top: 2, right: 2, minHeight: 0, padding: '0 6px' }}
-                  onClick={() => { setShots((cur) => cur.filter((_, j) => j !== i)); setFromShots(null); }}>✕</button>
+                  onClick={() => { setShots((cur) => cur.filter((_, j) => j !== i)); setFromShots(null); }}><Icon name="x" size={18} /></button>
               </div>
             ))}
           </div>
@@ -464,14 +462,14 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
       ) : (text.trim() || fromShots) && (found.length ? (
         <Alert level="ok">
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Trovato per {name}:</div>
-          {st && <div style={{ fontSize: 13.5 }}>🏆 Classifica: {st.pos ?? '?'}°{st.of ? ` su ${st.of}` : ''}, {st.pts ?? '?'} punti in {st.g ?? '?'} gare ({st.v ?? '?'}V {st.n ?? '?'}N {st.p ?? '?'}P{st.gf != null || st.gs != null ? `, gol ${st.gf ?? '?'}:${st.gs ?? '?'}` : ''})</div>}
+          {st && <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="cup" size={18} inline /> Classifica: {st.pos ?? '?'}°{st.of ? ` su ${st.of}` : ''}, {st.pts ?? '?'} punti in {st.g ?? '?'} gare ({st.v ?? '?'}V {st.n ?? '?'}N {st.p ?? '?'}P{st.gf != null || st.gs != null ? `, gol ${st.gf ?? '?'}:${st.gs ?? '?'}` : ''})</div>}
           {results.length > 0 && (
-            <div style={{ fontSize: 13.5 }}>⚽ Risultati: {sortResults(results).slice(0, 6).map((r) => `${r.round ? `${r.round}ª ` : ''}${r.home ? 'vs' : '@'} ${r.against} ${r.gf}-${r.gs} (${outcome(r)})`).join(' · ')}{results.length > 6 ? ` e altri ${results.length - 6}` : ''}</div>
+            <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="ball" size={18} inline /> Risultati: {sortResults(results).slice(0, 6).map((r) => `${r.round ? `${r.round}ª ` : ''}${r.home ? 'vs' : '@'} ${r.against} ${r.gf}-${r.gs} (${outcome(r)})`).join(' · ')}{results.length > 6 ? ` e altri ${results.length - 6}` : ''}</div>
           )}
-          {stats && <div style={{ fontSize: 13.5 }}>📊 Statistiche: {tcStatsSummary(stats) || 'nessun numero leggibile'}</div>}
+          {stats && <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="bars" size={18} inline /> Statistiche: {tcStatsSummary(stats) || 'nessun numero leggibile'}</div>}
           {parsed.players.length > 0 && (parsed.statsPage
-            ? <div style={{ fontSize: 13.5 }}>👥 Giocatori: {parsed.players.length} con presenze, minuti, gol, assist o MVP ({parsed.players.slice(0, 3).map((p) => p.name).join(', ')}…)</div>
-            : <div style={{ fontSize: 13.5 }}>👥 Rosa: {parsed.players.length} giocatori ({parsed.players.filter((p) => p.birthDate || p.birthYear).length} con età)</div>)}
+            ? <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="users" size={18} inline /> Giocatori: {parsed.players.length} con presenze, minuti, gol, assist o MVP ({parsed.players.slice(0, 3).map((p) => p.name).join(', ')}…)</div>
+            : <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="users" size={18} inline /> Rosa: {parsed.players.length} giocatori ({parsed.players.filter((p) => p.birthDate || p.birthYear).length} con età)</div>)}
         </Alert>
       ) : text.trim() && (
         <Alert level="warn">
@@ -498,11 +496,11 @@ function GironeCard({ girone, current, onPick }) {
   // Chiusa mostra le prime cinque più noi e la squadra aperta.
   const shown = open ? rows : rows.filter((r, i) => i < 5 || r === us || r === current);
   return (
-    <Card title={`🏆 Classifica ${girone.competition || 'girone'}`}
+    <Card title={`Classifica ${girone.competition || 'girone'}`}
       action={<small style={{ color: 'var(--muted)' }}>{girone.standing.asOf?.replace('Comunicato Ufficiale', 'CU')}</small>}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-small)' }}>
         <thead>
-          <tr style={{ color: 'var(--muted)', fontSize: 12, textAlign: 'right' }}>
+          <tr style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', textAlign: 'right' }}>
             <th style={{ textAlign: 'left', fontWeight: 600 }} colSpan={2}>Squadra</th>
             <th style={{ fontWeight: 600 }}>Pt</th><th style={{ fontWeight: 600 }}>G</th>
             <th style={{ fontWeight: 600 }}>V-N-P</th><th style={{ fontWeight: 600 }}>Gol</th>
@@ -569,15 +567,15 @@ function RecentCard({ scout }) {
 function AutoCard({ auto, applied, canWrite, onApply }) {
   const lm = auto.lastMatch;
   return (
-    <Card title="🔄 Aggiornamento automatico" action={<Badge tone="blue">{fmtDay(auto.availableFrom)}</Badge>}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+    <Card title="Aggiornamento automatico" action={<Badge tone="blue">{fmtDay(auto.availableFrom)}</Badge>}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
         Preparato due giorni dopo la nostra ultima partita{lm ? ` (${lm.score ? `${lm.score} ` : ''}${lm.home ? 'con' : 'a'} ${lm.opponent}, ${fmtDay(lm.date)})` : ''}
         {' '}dai comunicati CRL. Classifica, risultati e squalificati sono già inclusi nella scheda qui sotto.
       </p>
       {auto.standing?.asOf && <small style={{ display: 'block', color: 'var(--muted)' }}>Classifica: {auto.standing.asOf}</small>}
       {auto.notes && <Alert level="info">{auto.notes}</Alert>}
       {auto.sources?.length > 0 && (
-        <div style={{ fontSize: 13, marginTop: 6 }}>
+        <div style={{ fontSize: 'var(--fs-small)', marginTop: 6 }}>
           Fonti: {auto.sources.map((s, i) => (
             <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></span>
           ))}
@@ -625,7 +623,7 @@ const SECTION_HINTS = {
 
 /** Pulsante «📷» per l'intestazione di una sezione. */
 const ImagesButton = ({ onClick }) => (
-  <Button size="sm" variant="secondary" onClick={onClick} aria-label="Da immagini">📷</Button>
+  <Button size="sm" variant="secondary" onClick={onClick} aria-label="Da immagini"><Icon name="camera" size={20} /></Button>
 );
 
 /**
@@ -678,13 +676,13 @@ function ImageReader({ section, title, team, refDate = new Date(), preview, onAp
 
   return (
     <Sheet title={`${title} da immagini`} onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>{SECTION_HINTS[section]} Prendo solo i dati di <b>{team}</b>.</p>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>{SECTION_HINTS[section]} Prendo solo i dati di <b>{team}</b>.</p>
       <div className="btnrow" style={{ marginBottom: 10 }}>
         <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-          📷 Scegli immagini
+          <Icon name="image" size={18} />Scegli immagini
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addShots(e.target.files || []); e.target.value = ''; }} />
         </label>
-        {navigator.clipboard?.read && <Button size="sm" variant="secondary" onClick={fromClipboard}>📋 Incolla</Button>}
+        {navigator.clipboard?.read && <Button icon="clip" size="sm" variant="secondary" onClick={fromClipboard}>Incolla</Button>}
       </div>
 
       {shots.length > 0 && (
@@ -694,7 +692,7 @@ function ImageReader({ section, title, team, refDate = new Date(), preview, onAp
               <div key={u} style={{ position: 'relative', flex: '0 0 auto' }}>
                 <img src={u} alt={`Immagine ${i + 1}`} style={{ height: 96, borderRadius: 8, border: '1px solid var(--line-soft)' }} />
                 <button className="iconbtn" aria-label="Togli immagine" style={{ position: 'absolute', top: 2, right: 2, minHeight: 0, padding: '0 6px' }}
-                  onClick={() => { setShots((cur) => cur.filter((_, j) => j !== i)); setResult(null); }}>✕</button>
+                  onClick={() => { setShots((cur) => cur.filter((_, j) => j !== i)); setResult(null); }}><Icon name="x" size={18} /></button>
               </div>
             ))}
           </div>
@@ -774,7 +772,7 @@ function StandingCard({ scout, canWrite, onSave }) {
       )}
       {fromImages && (
         <ImageReader section="classifica" title="Classifica" team={scout.name} onClose={() => setFromImages(false)}
-          preview={([x]) => <div style={{ fontSize: 13.5 }}>🏆 {x.pos ?? '?'}°{x.of ? ` su ${x.of}` : ''}, {x.pts ?? '?'} punti in {x.g ?? '?'} gare ({x.v ?? '?'}V {x.n ?? '?'}N {x.p ?? '?'}P{x.gf != null || x.gs != null ? `, gol ${x.gf ?? '?'}:${x.gs ?? '?'}` : ''})</div>}
+          preview={([x]) => <div style={{ fontSize: 'var(--fs-small)' }}><Icon name="cup" size={18} inline /> {x.pos ?? '?'}°{x.of ? ` su ${x.of}` : ''}, {x.pts ?? '?'} punti in {x.g ?? '?'} gare ({x.v ?? '?'}V {x.n ?? '?'}N {x.p ?? '?'}P{x.gf != null || x.gs != null ? `, gol ${x.gf ?? '?'}:${x.gs ?? '?'}` : ''})</div>}
           onApply={async ([x]) => {
             // Un dato che l'immagine non mostra non cancella quello già in scheda.
             const day = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -798,7 +796,7 @@ function FormCard({ scout, canWrite, onSave, refDate }) {
   return (
     <Card title="Ultimi risultati" action={canWrite && (
       <div className="btnrow" style={{ gap: 4 }}>
-        <Button size="sm" variant="ghost" onClick={() => setManual(true)}>＋</Button>
+        <Button size="sm" variant="ghost" onClick={() => setManual(true)}><Icon name="plus" size={20} /></Button>
         <Button size="sm" variant="secondary" onClick={() => setPasting(true)}>Incolla</Button>
         <ImagesButton onClick={() => setFromImages(true)} />
       </div>
@@ -825,7 +823,7 @@ function FormCard({ scout, canWrite, onSave, refDate }) {
                 </span>
               </span>
               <OutcomeBadge o={outcome(r)} />
-              {canWrite && <button className="iconbtn" aria-label="Elimina risultato" onClick={() => remove(r)}>🗑</button>}
+              {canWrite && <button className="iconbtn" aria-label="Elimina risultato" onClick={() => remove(r)}><Icon name="trash" size={20} /></button>}
             </div>
           ))}
         </div>
@@ -842,7 +840,7 @@ function FormCard({ scout, canWrite, onSave, refDate }) {
       {fromImages && (
         <ImageReader section="risultati" title="Risultati" team={scout.name} refDate={refDate} onClose={() => setFromImages(false)}
           preview={(list) => sortResults(list).map((r, i) => (
-            <div key={i} style={{ fontSize: 13 }}>{r.round ? `${r.round}ª · ` : ''}{r.date ? fmtDay(r.date) : '—'} · {r.home ? 'vs' : '@'} {r.against} {r.gf}-{r.gs} ({outcome(r)})</div>
+            <div key={i} style={{ fontSize: 'var(--fs-small)' }}>{r.round ? `${r.round}ª · ` : ''}{r.date ? fmtDay(r.date) : '—'} · {r.home ? 'vs' : '@'} {r.against} {r.gf}-{r.gs} ({outcome(r)})</div>
           ))}
           onApply={async (list) => { if (await onSave({ results: mergeResults(results, list) }, `${list.length} risultati aggiunti dalle immagini`)) setFromImages(false); }} />
       )}
@@ -855,7 +853,7 @@ function PasteResults({ scout, refDate, onSave, onClose }) {
   const parsed = useMemo(() => parseResults(text, scout.name, refDate), [text, scout.name, refDate]);
   return (
     <Sheet title="Incolla risultati" onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
         Una partita per riga, con la data se c'è. Puoi incollare un'intera giornata: le gare di altre squadre vengono ignorate.
       </p>
       <Field>
@@ -867,7 +865,7 @@ function PasteResults({ scout, refDate, onSave, onClose }) {
           {parsed.results.length} partite di {scout.name} riconosciute
           {parsed.skipped ? `, ${parsed.skipped} righe ignorate` : ''}.
           {parsed.results.map((r, i) => (
-            <div key={i} style={{ fontSize: 13 }}>{r.date ? fmtDay(r.date) : '—'} · {r.home ? 'vs' : '@'} {r.against} {r.gf}-{r.gs} ({outcome(r)})</div>
+            <div key={i} style={{ fontSize: 'var(--fs-small)' }}>{r.date ? fmtDay(r.date) : '—'} · {r.home ? 'vs' : '@'} {r.against} {r.gf}-{r.gs} ({outcome(r)})</div>
           ))}
         </Alert>
       )}
@@ -921,7 +919,7 @@ function RosterCard({ scout, canWrite, onSave, refDate }) {
   return (
     <Card title="Rosa" action={canWrite && (
       <div className="btnrow" style={{ gap: 4 }}>
-        <Button size="sm" variant="ghost" onClick={() => setEditing({ player: { name: '', role: '' } })}>＋</Button>
+        <Button size="sm" variant="ghost" onClick={() => setEditing({ player: { name: '', role: '' } })}><Icon name="plus" size={20} /></Button>
         <Button size="sm" variant="secondary" onClick={() => setPasting(true)}>Incolla</Button>
         <ImagesButton onClick={() => setFromImages(true)} />
       </div>
@@ -954,7 +952,7 @@ function RosterCard({ scout, canWrite, onSave, refDate }) {
                         style={{ cursor: canWrite ? 'pointer' : 'default', textAlign: 'left', width: '100%' }}>
                         <span className="prow__num">{a ?? '—'}</span>
                         <span className="prow__body">
-                          <span className="prow__name">{p.name}{p.key ? ' ⭐' : ''}</span>
+                          <span className="prow__name">{p.name}{p.key && <> <Icon name="star" size={18} inline /></>}</span>
                           <span className="prow__meta">
                             {y && <span>classe {y}</span>}
                             {p.apps != null && <span>{p.apps} pres.{p.starts != null && p.starts !== p.apps ? ` (${p.starts} tit.)` : ''}</span>}
@@ -997,9 +995,9 @@ function RosterCard({ scout, canWrite, onSave, refDate }) {
         <ImageReader section="rosa" title="Rosa" team={scout.name} refDate={refDate} onClose={() => setFromImages(false)}
           preview={(list) => (
             <>
-              <div style={{ fontSize: 13.5, marginBottom: 4 }}>{list.length} giocatori, {list.filter((p) => playerAge(p, refDate) != null).length} con età</div>
+              <div style={{ fontSize: 'var(--fs-small)', marginBottom: 4 }}>{list.length} giocatori, {list.filter((p) => playerAge(p, refDate) != null).length} con età</div>
               {list.slice(0, 30).map((p) => (
-                <div key={p.id} style={{ fontSize: 13 }}>
+                <div key={p.id} style={{ fontSize: 'var(--fs-small)' }}>
                   {p.name} · {SCOUT_ROLES[p.role]?.short || '?'} · {birthYearOf(p) || '—'}{p.apps != null ? ` · ${p.apps} pres.` : ''}{p.goals != null ? ` · ${p.goals} gol` : ''}
                 </div>
               ))}
@@ -1017,7 +1015,7 @@ function PasteRoster({ refDate, hasPlayers, onSave, onClose }) {
   const withAge = parsed.filter((p) => playerAge(p, refDate) != null).length;
   return (
     <Sheet title="Incolla la rosa" onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
         Va bene il testo copiato da Tuttocampo o da un foglio Excel. Una riga per giocatore oppure nome, ruolo e dati su righe successive.
       </p>
       <Field>
@@ -1028,7 +1026,7 @@ function PasteRoster({ refDate, hasPlayers, onSave, onClose }) {
         <Alert level={parsed.length ? 'ok' : 'warn'}>
           {parsed.length} giocatori riconosciuti, {withAge} con età.
           {parsed.slice(0, 30).map((p) => (
-            <div key={p.id} style={{ fontSize: 13 }}>
+            <div key={p.id} style={{ fontSize: 'var(--fs-small)' }}>
               {p.name} · {SCOUT_ROLES[p.role]?.short || '?'} · {birthYearOf(p) || '—'}
               {p.apps != null ? ` · ${p.apps} pres.` : ''}{p.goals != null ? ` · ${p.goals} gol` : ''}
             </div>
@@ -1075,9 +1073,9 @@ function PlayerSheet({ initial, isNew, onSave, onRemove, onClose }) {
       <Field label="Note" hint="Piede, caratteristiche, ex squadre, categorie giocate…">
         <Textarea rows={3} value={f.note} onChange={set('note')} />
       </Field>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14, fontSize: 14 }}>
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14, fontSize: 'var(--fs-small)' }}>
         <input type="checkbox" checked={f.key} onChange={(e) => setF((x) => ({ ...x, key: e.target.checked }))} />
-        Giocatore chiave da tenere d'occhio ⭐
+        Giocatore chiave da tenere d'occhio
       </label>
       <div className="btnrow">
         <Button disabled={f.name.trim().length < 3} onClick={submit}>Salva</Button>
@@ -1107,12 +1105,12 @@ function AbsentCard({ scout, canWrite, onSave }) {
               {n}
               {canWrite && (
                 <button aria-label={`Togli ${n}`} onClick={() => onSave({ suspended: list.filter((_, j) => j !== i) }, 'Rimosso')}
-                  style={{ border: 0, background: 'none', marginLeft: 6, cursor: 'pointer', color: 'inherit' }}>✕</button>
+                  style={{ border: 0, background: 'none', marginLeft: 6, cursor: 'pointer', color: 'inherit' }}><Icon name="x" size={18} /></button>
               )}
             </span>
           ))}
         </div>
-      ) : <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>Le squalifiche sono nel comunicato CRL del giovedì, sezione Giudice Sportivo.</p>}
+      ) : <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Le squalifiche sono nel comunicato CRL del giovedì, sezione Giudice Sportivo.</p>}
       {canWrite && (
         <div className="btnrow">
           <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Nome (es. Rossi – 1 giornata)"
@@ -1122,7 +1120,7 @@ function AbsentCard({ scout, canWrite, onSave }) {
       )}
       {fromImages && (
         <ImageReader section="assenti" title="Squalificati e assenti" team={scout.name} onClose={() => setFromImages(false)}
-          preview={(items) => items.map((x, i) => <div key={i} style={{ fontSize: 13.5 }}>🚫 {x}</div>)}
+          preview={(items) => items.map((x, i) => <div key={i} style={{ fontSize: 'var(--fs-small)' }}><Icon name="error" size={18} inline /> {x}</div>)}
           onApply={async (items) => {
             const add = items.filter((x) => !list.includes(x));
             if (await onSave({ suspended: [...list, ...add] }, `${add.length} assenti aggiunti dalle immagini`)) setFromImages(false);
@@ -1183,7 +1181,7 @@ function NotesCard({ scout, canWrite, onSave }) {
       }}>Salva note</Button>
       {fromImages && (
         <ImageReader section="note" title="Note tecniche" team={scout.name} onClose={() => setFromImages(false)}
-          preview={([n]) => NOTE_FIELDS.filter(([k]) => n[k]).map(([k, label]) => <div key={k} style={{ fontSize: 13.5 }}><b>{label}:</b> {n[k]}</div>)}
+          preview={([n]) => NOTE_FIELDS.filter(([k]) => n[k]).map(([k, label]) => <div key={k} style={{ fontSize: 'var(--fs-small)' }}><b>{label}:</b> {n[k]}</div>)}
           onApply={([n]) => {
             // Si aggiungono a quelle scritte, da rileggere prima di «Salva note».
             setNotes((cur) => mergeNotes(cur, n)); setDirty(true); setFromImages(false);

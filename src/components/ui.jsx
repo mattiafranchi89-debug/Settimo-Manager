@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useState } from 'react';
+import Icon from './Icon';
 
 export const Card = ({ title, action, children, className = '' }) => (
   <section className={`card ${className}`}>
@@ -19,23 +20,44 @@ export const Kpi = ({ value, label, accent = false, tone }) => (
   </div>
 );
 
-export const Button = ({ variant = 'primary', size, block, as: As = 'button', children, ...rest }) => (
-  <As className={`btn btn--${variant} ${size === 'sm' ? 'btn--sm' : ''} ${block ? 'btn--block' : ''}`} {...rest}>
-    {children}
+export const Button = ({ variant = 'primary', size, block, icon, as: As = 'button', children, ...rest }) => (
+  <As className={`btn btn--${variant} ${size ? `btn--${size}` : ''} ${block ? 'btn--block' : ''}`} {...rest}>
+    {icon && <Icon name={icon} size={size === 'sm' ? 18 : 22} />}{children}
   </As>
 );
 
-export const Field = ({ label, hint, error, children }) => (
-  <div className="field">
-    {label && <label>{label}</label>}
-    {children}
-    {hint && !error && <div className="field__hint">{hint}</div>}
-    {error && <div className="field__error">{error}</div>}
-  </div>
-);
+/**
+ * Etichetta e campo collegati: toccare l'etichetta apre il campo, e chi usa un
+ * lettore di schermo la sente. Il collegamento va al primo campo dentro `Field`;
+ * un gruppo di pulsanti (nessun campo da aprire) prende il nome dall'etichetta.
+ */
+const CAMPI = ['Input', 'Textarea', 'Select'];
+const isCampo = (c) => isValidElement(c) && (['input', 'select', 'textarea'].includes(c.type) || (typeof c.type === 'function' && CAMPI.includes(c.type.campo)));
 
-export const Input = (props) => <input className="input" {...props} />;
+export function Field({ label, hint, error, children }) {
+  const auto = useId();
+  const list = Children.toArray(children);
+  const at = list.findIndex(isCampo);
+  const id = at >= 0 ? (list[at].props.id || auto) : undefined;
+  const note = `${auto}-nota`;
+  const linked = at < 0 ? children : list.map((c, i) => (i !== at ? c : cloneElement(c, {
+    id, ...(hint || error ? { 'aria-describedby': note } : {}), ...(error ? { 'aria-invalid': true } : {})
+  })));
+  return (
+    <div className="field" {...(at < 0 && label ? { role: 'group', 'aria-label': typeof label === 'string' ? label : undefined } : {})}>
+      {label && (at >= 0 ? <label htmlFor={id}>{label}</label> : <div className="field__label">{label}</div>)}
+      {linked}
+      {hint && !error && <div className="field__hint" id={note}>{hint}</div>}
+      {error && <div className="field__error" id={note}>{error}</div>}
+    </div>
+  );
+}
+
+/** I campi numerici aprono il tastierino: su iPhone `type="number"` da solo apre la tastiera intera. */
+export const Input = (props) => <input className="input" inputMode={props.type === 'number' ? 'numeric' : undefined} {...props} />;
+Input.campo = 'Input';
 export const Textarea = (props) => <textarea className="textarea" {...props} />;
+Textarea.campo = 'Textarea';
 export const Select = ({ options = [], children, ...rest }) => (
   <select className="select" {...rest}>
     {children || options.map((o) => (
@@ -43,13 +65,14 @@ export const Select = ({ options = [], children, ...rest }) => (
     ))}
   </select>
 );
+Select.campo = 'Select';
 
 export const Badge = ({ tone = 'grey', children }) => <span className={`badge badge--${tone}`}>{children}</span>;
 
 export const Alert = ({ level = 'info', children }) => (
   <div className={`alert alert--${level}`}>
-    <span aria-hidden="true">{level === 'error' ? '⛔' : level === 'warn' ? '⚠️' : level === 'ok' ? '✅' : 'ℹ️'}</span>
-    <div>{children}</div>
+    <Icon name={level === 'error' ? 'error' : level === 'warn' ? 'warn' : level === 'ok' ? 'ok' : 'info'} size={20} />
+    <div style={{ minWidth: 0 }}>{children}</div>
   </div>
 );
 
@@ -76,10 +99,10 @@ export function Sheet({ title, onClose, children, footer }) {
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="sheet__head">
           <h2>{title}</h2>
-          <button className="iconbtn" onClick={onClose} aria-label="Chiudi">✕</button>
+          <button className="iconbtn" onClick={onClose} aria-label="Chiudi"><Icon name="x" size={20} /></button>
         </div>
         {children}
-        {footer && <div className="btnrow" style={{ marginTop: 16 }}>{footer}</div>}
+        {footer && <div className="foot">{footer}</div>}
       </div>
     </div>
   );
@@ -91,7 +114,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Conferma', destr
     <Sheet title={title} onClose={onClose}>
       <p>{message}</p>
       {requireReason && (
-        <Field label="Motivazione (registrata nel log)" hint="Obbligatoria per procedere.">
+        <Field label="Motivazione (resta nel registro)" hint="Obbligatoria per procedere.">
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Es. portiere di riserva indisponibile, scelta tecnica…" />
         </Field>
       )}
@@ -108,22 +131,28 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Conferma', destr
 
 /* ---------- toast ---------- */
 const ToastCtx = createContext(() => {});
+/**
+ * `toast(testo, tono, { annulla })`: con `annulla` compare il pulsante «Annulla»,
+ * che resta più a lungo per dare il tempo di toccarlo.
+ */
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
-  const push = useCallback((message, tone = 'ok') => {
+  const close = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
+  const push = useCallback((message, tone = 'ok', { annulla } = {}) => {
     const id = Math.random().toString(36).slice(2);
-    setToasts((t) => [...t, { id, message, tone }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
-  }, []);
+    setToasts((t) => [...t, { id, message, tone, annulla }]);
+    setTimeout(() => close(id), annulla ? 8000 : 3200);
+  }, [close]);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div style={{ position: 'fixed', left: 12, right: 12, bottom: 'calc(var(--tabbar-h) + 74px)', zIndex: 80, display: 'grid', gap: 8, pointerEvents: 'none' }}>
+      <div className="toasts">
         {toasts.map((t) => (
-          <div key={t.id} className={`alert alert--${t.tone}`} style={{ boxShadow: 'var(--shadow-lg)', margin: 0 }} role="status">
-            <span aria-hidden="true">{t.tone === 'error' ? '⛔' : '✅'}</span><div>{t.message}</div>
+          <div key={t.id} className={`toast toast--${t.tone}`} role="status">
+            <Icon name={t.tone === 'error' ? 'error' : 'ok'} size={22} /><div>{t.message}</div>
+            {t.annulla && <button type="button" className="toast__undo" onClick={() => { close(t.id); t.annulla(); }}>Annulla</button>}
           </div>
         ))}
       </div>
@@ -133,13 +162,13 @@ export function ToastProvider({ children }) {
 
 /* ----------------------- barre disegnate senza librerie ----------------------- */
 
-export function Bars({ rows, max, unit = '', tone = 'var(--red)', labelWidth = 92 }) {
+export function Bars({ rows, max, unit = '', tone = 'var(--ink-soft)', labelWidth = 92 }) {
   const top = max || Math.max(1, ...rows.map((r) => r.value));
   return (
     <div className="stack" style={{ gap: 6 }}>
       {/* Chiave: `key` se c'è, altrimenti etichetta e posizione (due etichette uguali non si scambiano). */}
       {rows.map((r, i) => (
-        <div key={r.key ?? `${i}:${r.label}`} style={{ display: 'grid', gridTemplateColumns: `${labelWidth}px 1fr 48px`, gap: 8, alignItems: 'center', fontSize: 13 }}>
+        <div key={r.key ?? `${i}:${r.label}`} style={{ display: 'grid', gridTemplateColumns: `${labelWidth}px 1fr 48px`, gap: 8, alignItems: 'center', fontSize: 'var(--fs-small)' }}>
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.label}</span>
           <span style={{ background: 'var(--grey-50)', borderRadius: 6, height: 14, overflow: 'hidden' }}>
             <span style={{ display: 'block', height: '100%', width: `${Math.min(100, (r.value / top) * 100)}%`, background: r.color || tone, borderRadius: 6 }} />

@@ -36,7 +36,7 @@ export default function GameSituations({ matches = [], sheets = [] }) {
 
   return (
     <>
-      <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 8px' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', margin: '0 0 8px' }}>
         Gare ufficiali ricostruite minuto per minuto: {s.timed.length} su {official.length}. Servono la scheda chiusa e il minuto di ogni gol.
       </p>
       {s.timed.length === 0 ? (
@@ -68,7 +68,7 @@ export default function GameSituations({ matches = [], sheets = [] }) {
           </div>
 
           <Card title="Partita per partita">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', marginBottom: 6 }}>
               {['lead', 'level', 'trail'].map((k) => (
                 <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <span aria-hidden="true" style={{ width: 12, height: 8, borderRadius: 4, background: COLORS[k] }} />{NAMES[k]}
@@ -78,7 +78,7 @@ export default function GameSituations({ matches = [], sheets = [] }) {
             <div className="stack" style={{ gap: 10 }}>
               {[...s.timed].reverse().map((r) => (
                 <div key={r.match.id}>
-                  <div className="spread" style={{ fontSize: 13.5, gap: 8 }}>
+                  <div className="spread" style={{ fontSize: 'var(--fs-small)', gap: 8 }}>
                     <span><b>{r.us}-{r.them}</b> con {r.match.opponent} <span style={{ color: 'var(--muted)' }}>· {fmtShort(r.match.date)}{compBucket(r.match.competition || '') === 'coppa' ? ' · coppa' : ''}</span></span>
                     <span style={{ display: 'inline-flex', gap: 4 }}>
                       {r.states.wasAhead && r.pts < 3 && <Badge tone="red">−{3 - r.pts} da vantaggio</Badge>}
@@ -86,7 +86,7 @@ export default function GameSituations({ matches = [], sheets = [] }) {
                     </span>
                   </div>
                   <StateBar min={r.states.min} />
-                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
                     {Math.round(r.states.min.lead)}' in vantaggio · {Math.round(r.states.min.level)}' in parità · {Math.round(r.states.min.trail)}' sotto
                     {r.states.first ? ` · primo gol ${r.states.first === 'us' ? 'nostro' : 'loro'}` : ' · nessun gol'}
                   </div>
@@ -101,7 +101,7 @@ export default function GameSituations({ matches = [], sheets = [] }) {
         <Card title="Gare da completare">
           <div className="stack" style={{ gap: 4 }}>
             {missing.map(({ r, why }) => (
-              <div key={r.match.id} style={{ fontSize: 13.5 }}>
+              <div key={r.match.id} style={{ fontSize: 'var(--fs-small)' }}>
                 {r.match.opponent} <span style={{ color: 'var(--muted)' }}>· {fmtShort(r.match.date)} · {why}</span>
               </div>
             ))}

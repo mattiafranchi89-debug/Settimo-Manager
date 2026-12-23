@@ -21,6 +21,14 @@ const when = (v) => {
     : '';
 };
 
+/** «Inizio 14:30, ritrovo 13:15»: chi riceve l'avviso lo sa senza aprire l'app. */
+const matchTimes = (d) => {
+  const kick = toDate(d.matchDate);
+  const meet = String(d.logistics?.meetingTime || '').slice(11, 16);
+  return [kick && `Inizio ${kick.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}`, meet && `${kick ? 'ritrovo' : 'Ritrovo'} ${meet}`].filter(Boolean).join(', ');
+};
+const matchDay = (v) => toDate(v)?.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }) || '';
+
 /**
  * Dal salvataggio al messaggio. `null` = nessuna notifica (dati tecnici,
  * contatori, voti segreti). `many(n)` descrive n salvataggi ravvicinati.
@@ -32,7 +40,7 @@ export function describeWrite(op, path, id, data = {}) {
       const training = d.type === 'training';
       if (op === 'remove') return { tag: 'events-del', title: 'Evento eliminato', body: 'Una partita o un allenamento è stato eliminato', url: '/calendario', audience: 'all' };
       if (d.scoreHome != null && d.scoreAway != null && !d.opponent) {
-        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/', audience: 'all' };
+        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/', audience: 'all', corregge: true };
       }
       // Annullata o ripristinata: si dice, invece di un generico «aggiornato».
       if (op === 'update' && typeof d.cancelled === 'boolean' && !d.opponent) {
@@ -54,7 +62,8 @@ export function describeWrite(op, path, id, data = {}) {
       return { tag: 'players-upd', title: 'Rosa aggiornata', body: `Scheda di ${d.fullName || fromSlug(id)}`, url: '/rosa', many: (n) => `${n} schede giocatore aggiornate` };
     case 'callups':
       if (d.status === 'pubblicata' || d.status === 'condivisa') {
-        return { tag: `callup-${id}`, title: 'Convocazione pubblicata', body: `${d.opponent ? `vs ${d.opponent} · ` : ''}${(d.players || []).length} convocati`, url: `/convocazioni/${id}`, audience: 'all', urgent: true };
+        return { tag: `callup-${id}`, title: matchDay(d.matchDate) ? `Convocati ${matchDay(d.matchDate)}` : 'Convocazione pubblicata',
+          body: [matchTimes(d), d.opponent && `vs ${d.opponent}`, `${(d.players || []).length} convocati`].filter(Boolean).join(' · '), url: `/convocazioni/${id}`, audience: 'all', urgent: true };
       }
       if (d.status === 'da_revisionare') {
         return { tag: `callup-${id}`, title: 'Convocazione pronta da inviare', body: `${d.opponent ? `vs ${d.opponent} · ` : ''}${(d.players || []).length} convocati: tocca per mandarla al gruppo`, url: `/convocazioni/${id}`, urgent: true };
@@ -105,9 +114,11 @@ export function notifyWrite(op, path, id, data) {
     pending.set(msg.tag, entry);
     setTimeout(() => {
       pending.delete(msg.tag);
-      const last = lastSent.get(msg.tag) || 0;
-      if (Date.now() - last < QUIET_MS && !entry.msg.urgent) return;
-      lastSent.set(msg.tag, Date.now());
+      const last = lastSent.get(msg.tag);
+      // Un risultato corretto subito dopo riparte: sul telefono prende il posto di quello sbagliato.
+      const nuovo = entry.msg.corregge && last?.body !== entry.msg.body;
+      if (last && Date.now() - last.at < QUIET_MS && !entry.msg.urgent && !nuovo) return;
+      lastSent.set(msg.tag, { at: Date.now(), body: entry.msg.body });
       send(entry.msg, entry.count).catch(() => {});
     }, DEBOUNCE_MS);
   } catch { /* le notifiche non devono mai rompere un salvataggio */ }

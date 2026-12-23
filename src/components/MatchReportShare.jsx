@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Sheet, Button, Alert, useToast } from './ui';
 import { matchReportModel, renderMatchReport, reportFileName, logoForPdf } from '../lib/matchReport';
 
-const CHECK = { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 };
+const CHECK = { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 'var(--fs-small)' };
 
 /**
  * La scheda gara in PDF: si sceglie cosa includere, poi si condivide (WhatsApp,
@@ -57,7 +57,7 @@ export default function MatchReportShare({ data, club, onClose }) {
 
   return (
     <Sheet title="Scheda gara in PDF" onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
         {model.teams.home} – {model.teams.away}: {contents.join(', ')}.
       </p>
 
@@ -75,11 +75,11 @@ export default function MatchReportShare({ data, club, onClose }) {
       </div>
 
       <div className="btnrow" style={{ marginBottom: 8 }}>
-        {canShareFile && <Button onClick={share}>📤 Condividi</Button>}
-        <Button variant={canShareFile ? 'secondary' : 'primary'} disabled={!file} onClick={download}>⬇ Scarica PDF</Button>
+        {canShareFile && <Button icon="send" onClick={share}>Condividi</Button>}
+        <Button icon="down" variant={canShareFile ? 'secondary' : 'primary'} disabled={!file} onClick={download}>Scarica PDF</Button>
       </div>
       {error && <Alert level="error">{error}</Alert>}
-      <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
         {file ? `${file.name} · ${kb} KB. ` : 'Preparo il PDF… '}
         «Condividi» apre WhatsApp, la mail e le altre app del telefono. I minuti seguono titolari, cambi ed espulsioni registrati nella scheda.
       </p>

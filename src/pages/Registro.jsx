@@ -258,7 +258,7 @@ function EsportaPersona() {
 
   return (
     <Card title="Esporta l'attività di una persona">
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
         Giorni di apertura, operazioni registrate, partite, convocazioni, presenze, formazioni e schede salvate da quella persona.
         Solo conteggi e date: niente nomi dei giocatori, dati sanitari o importi.
       </p>

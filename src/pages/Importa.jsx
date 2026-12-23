@@ -136,7 +136,7 @@ export default function Importa() {
       <Card title={`1. Scarica il modello — ${schema.label}`}>
         <p>{schema.help}</p>
         <p><small>Colonne: {schema.headers.join(' · ')}<br />Obbligatorie: <strong>{schema.required.join(', ')}</strong></small></p>
-        <Button onClick={downloadTemplate}>⬇ Scarica {schema.file}</Button>
+        <Button icon="down" onClick={downloadTemplate}>Scarica {schema.file}</Button>
         <p style={{ marginTop: 10 }}><small>Il file contiene già una riga di esempio: cancellala prima di caricare. Si apre con Excel, Numbers o Google Fogli; salva sempre in formato CSV.</small></p>
       </Card>
 

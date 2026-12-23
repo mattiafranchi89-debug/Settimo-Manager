@@ -63,7 +63,9 @@ export const fmtTime = (v) => (toDate(v) ? dt({ hour: '2-digit', minute: '2-digi
 export const fmtDateTime = (v) => (toDate(v) ? `${fmtDate(v)} ${fmtTime(v)}` : '—');
 export const fmtLong = (v) =>
   toDate(v) ? dt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(toDate(v)) : '—';
-export const fmtShort = (v) => (toDate(v) ? dt({ weekday: 'short', day: '2-digit', month: 'short' }).format(toDate(v)) : '—');
+/** «venerdì 8 gennaio»: l'anno serve solo negli archivi. */
+export const fmtDay = (v) => (toDate(v) ? dt({ weekday: 'long', day: 'numeric', month: 'long' }).format(toDate(v)) : '—');
+export const fmtShort = (v) => (toDate(v) ? dt({ weekday: 'short', day: 'numeric', month: 'short' }).format(toDate(v)) : '—');
 
 export const capitalize = (s = '') => s.charAt(0).toUpperCase() + s.slice(1);
 

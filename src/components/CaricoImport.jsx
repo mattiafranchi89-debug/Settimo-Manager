@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from './Icon';
 import { Button, Textarea, Alert, Badge } from './ui';
 import { fmtShort, dayIso } from '../lib/format';
 import { RPE_LABELS } from '../lib/srpe';
@@ -56,12 +57,12 @@ export default function CaricoImport({ session, names, present, absent, onApply,
     <div className="card" style={{ marginBottom: 12, background: 'var(--grey-50)' }}>
       <div className="spread" style={{ marginBottom: 8 }}>
         <strong>Importa un elenco</strong>
-        <button className="chip" onClick={onClose} style={{ minHeight: 34, padding: '6px 12px' }}>Chiudi</button>
+        <button type="button" className="chip" onClick={onClose}>Chiudi</button>
       </div>
 
       {!rows && (
         <>
-          <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
             Una riga per giocatore: nome, RPE e, se diversi dalla durata, i minuti; poi una nota.
             Va bene copiato da Excel o Fogli, da WhatsApp o scritto a mano. Oppure scegli un file:
             dal foglio del preparatore si prendono le righe del {fmtShort(session.date)}.
@@ -71,19 +72,19 @@ export default function CaricoImport({ session, names, present, absent, onApply,
           <div className="btnrow" style={{ marginTop: 8 }}>
             <Button size="sm" disabled={busy || !text.trim()} onClick={() => read(null)}>Leggi l'elenco</Button>
             <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-              📄 Scegli file (.xlsx, .csv)
+              <Icon name="doc" size={18} />Scegli file (.xlsx, .csv)
               <input type="file" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) read(f); }} />
             </label>
           </div>
         </>
       )}
-      {busy && <p style={{ fontSize: 13 }}>Leggo…</p>}
+      {busy && <p style={{ fontSize: 'var(--fs-small)' }}>Leggo…</p>}
       {error && <Alert level="error">{error}</Alert>}
 
       {result && (
         <>
-          {file && <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 0 }}>📄 {file}</p>}
+          {file && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}><Icon name="doc" size={18} inline /> {file}</p>}
           {!result.entries.length ? (
             <Alert level="warn">
               {result.dates.length && !result.dates.includes(date)
@@ -105,10 +106,10 @@ export default function CaricoImport({ session, names, present, absent, onApply,
                   const options = (matched[i].status === 'ambiguous' ? matched[i].options : present).filter((pid) => present.includes(pid) && (!taken.has(pid) || pick[i] === pid));
                   return (
                     <div key={i} className="prow prow--card" style={{ gap: 6, minHeight: 0, padding: '8px 10px', opacity: ['absent', 'duplicate', 'error'].includes(e.status) ? 0.6 : 1 }}>
-                      <div style={{ flex: '1 1 100%', minWidth: 0, fontSize: 13.5 }}>
+                      <div style={{ flex: '1 1 100%', minWidth: 0, fontSize: 'var(--fs-small)' }}>
                         <b>{e.name}</b>
                         {e.status === 'ok' && <span> → {names[e.pid]}{e.manual ? ' (scelto)' : ''}</span>}
-                        <div style={{ fontSize: 12, color: e.status === 'ok' ? 'var(--muted)' : 'var(--orange)' }}>
+                        <div style={{ fontSize: 'var(--fs-small)', color: e.status === 'ok' ? 'var(--muted)' : 'var(--orange)' }}>
                           {e.error || [e.rpe != null && `RPE ${num(e.rpe)} · ${RPE_LABELS[Math.round(e.rpe)]}`, e.minutes != null && `${e.minutes}′`, e.note, STATUS[e.status]].filter(Boolean).join(' · ')}
                         </div>
                       </div>
@@ -129,7 +130,7 @@ export default function CaricoImport({ session, names, present, absent, onApply,
             <Button size="sm" disabled={!ok.length} onClick={() => onApply(ok)}>Inserisci {ok.length} nel modulo</Button>
             <Button size="sm" variant="ghost" onClick={() => { setRows(null); setFile(null); setPick({}); }}>Rifai</Button>
           </div>
-          <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
             Sostituisce i valori già scritti per questi giocatori; gli altri restano come sono. Poi controlla e premi Salva.
           </p>
         </>

@@ -27,8 +27,8 @@ export default class ErrorBoundary extends Component {
             <button className="btn btn--ghost" onClick={() => window.location.reload()}>Ricarica</button>
           </div>
           <details style={{ marginTop: 16 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--muted)' }}>Dettaglio tecnico da inviare</summary>
-            <pre style={{ fontSize: 11, whiteSpace: 'pre-wrap', wordBreak: 'break-word', background: 'var(--grey-50)', padding: 10, borderRadius: 8 }}>{detail}</pre>
+            <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Dettaglio tecnico da inviare</summary>
+            <pre style={{ fontSize: 'var(--fs-tiny)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', background: 'var(--grey-50)', padding: 10, borderRadius: 8 }}>{detail}</pre>
           </details>
         </div>
       </div>
