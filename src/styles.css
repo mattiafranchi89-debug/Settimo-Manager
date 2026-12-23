@@ -162,6 +162,17 @@ small { font-size: var(--fs-small); color: var(--muted); }
 /* Dove sono: rosso, più scuro e con il filo sopra. Non solo il colore. */
 .tabbar .active { color: var(--red-text); border-top-color: var(--red-text); }
 
+/* Pagine di lavoro (convocazione, formazione, scheda gara): al posto della barra c'è l'azione. */
+[data-lavoro] { --piede: 84px; }
+@media (max-width: 1023px) { [data-lavoro] .tabbar { display: none; } [data-lavoro] .main { padding-bottom: 0; } }
+.azioni {
+  position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
+  margin: 16px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(16, 24, 40, .08);
+}
+.azioni__testo { flex: 1; min-width: 0; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
+.azioni__testo b { font-size: var(--fs-body); color: var(--ink); }
+
 .fab {
   position: fixed; right: 16px; z-index: 46;
   bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));
@@ -273,6 +284,9 @@ button.grouphead.grouphead--toggle {
 .prow__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; padding-left: 40px; }
 /* Scelta fatta: neutra. Il verde e il rosso restano a «dentro» e «manca». */
 .prow--selected { border-color: var(--ink); background: var(--grey-bg); }
+/* Dentro (convocato, titolare) e manca (assente): verde e rosso, sempre con una parola o un segno. */
+.prow--in { border-color: var(--green-fill); background: var(--green-bg); }
+.prow--out { border-color: var(--err); background: var(--red-soft); }
 /* Già passato: testo più chiaro ma leggibile (con l'opacità scendeva sotto il minimo). */
 .prow--past .prow__name { color: var(--muted); font-weight: 500; }
 .prow--past .prow__num { background: var(--grey-bg); color: var(--muted); }
@@ -326,7 +340,7 @@ table.data tr:last-child td { border-bottom: none; }
 .cartellino--red { background: #D40000; }
 
 /* Conferma breve, sopra la barra in basso; con «Annulla» quando si può tornare indietro. */
-.toasts { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom)); z-index: 80; display: grid; gap: 8px; pointer-events: none; justify-items: center; }
+.toasts { position: fixed; left: 12px; right: 12px; bottom: calc(var(--piede, var(--tabbar-h)) + 12px + env(safe-area-inset-bottom)); z-index: 80; display: grid; gap: 8px; pointer-events: none; justify-items: center; }
 .toast { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 520px; padding: 12px 14px; border-radius: var(--r); background: #1F2937; color: #fff; font-size: var(--fs-body); box-shadow: var(--shadow-lg); }
 .toast > div { flex: 1; min-width: 0; }
 .toast--error { background: #A80000; }
@@ -383,7 +397,7 @@ table.data tr:last-child td { border-bottom: none; }
 }
 .slot__shirt--empty { background: rgba(255,255,255,.8); border-style: dashed; color: #4B5563; font-size: var(--fs-head); }
 .slot__shirt--active { box-shadow: 0 0 0 4px rgba(255,255,255,.9); transform: scale(1.12); }
-.slot__name { font-size: var(--fs-tiny); color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.6); line-height: 1.15; }
+.slot__name { display: block; font-size: var(--fs-tiny); color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.6); line-height: 1.15; }
 
 /* ---------- misc ---------- */
 .empty { text-align: center; padding: 24px 16px; color: var(--muted); }
@@ -430,7 +444,8 @@ table.data tr:last-child td { border-bottom: none; }
 /* ---------- responsive: desktop ---------- */
 @media (min-width: 1024px) {
   .tabbar, .fab { display: none; }
-  .main { padding: 26px 32px 60px; }
+  .main { padding: 24px 32px 64px; }
+  .azioni { margin: 16px 0 0; border: 1px solid var(--line); border-radius: var(--r); }
   .sidebar {
     display: block; width: 236px; flex: 0 0 236px;
     background: var(--surface); border-right: 1px solid var(--line-soft);
@@ -649,3 +664,7 @@ table.data tr:last-child td { border-bottom: none; }
 .tc-prow__name { font-weight: 600; }
 .tc-prow__name small { color: var(--muted); font-weight: 400; }
 .tc-prow__nums { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------- formazione: il numero di maglia, che si tocca per cambiarlo ---------- */
+.maglia { width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--r); background: var(--tile); color: var(--tile-ink); font-family: var(--display); font-size: var(--fs-head); font-weight: 700; cursor: pointer; }
+.prow--in .maglia { background: var(--green-fill); color: #fff; }

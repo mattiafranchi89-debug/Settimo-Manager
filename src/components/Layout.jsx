@@ -111,6 +111,13 @@ export default function Layout({ theme, toggleTheme }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid, user?.role]);
 
+  // Le conferme brevi stanno sopra al pulsante della pagina, non sopra alla barra che non c'è.
+  const lavoro = !!testata?.lavoro;
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-lavoro', lavoro);
+    return () => document.documentElement.removeAttribute('data-lavoro');
+  }, [lavoro]);
+
   const go = (to) => { setMore(false); navigate(to); };
   // Senza una pagina precedente nell'app (link aperto da una notifica) la freccia porta alla sezione.
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(testata?.indietro || '/'));

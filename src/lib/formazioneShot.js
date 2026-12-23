@@ -53,6 +53,22 @@ export function placeStarters(starters, slotList, numbers = {}) {
 }
 
 /**
+ * Gli stessi titolari in un altro modulo. Chi ha una posizione che esiste anche
+ * nel nuovo ci resta (portiere, difensori, attaccanti); gli altri vanno nei posti
+ * liberi per ruolo. Nessuno esce dagli undici.
+ */
+export function moveToModule(slots, from, to, byId = {}, numbers = {}) {
+  const kept = {};
+  const placed = new Set();
+  to.forEach((s) => {
+    const id = from.some((x) => x.id === s.id && x.label === s.label) ? slots[s.id] : '';
+    if (id && !placed.has(id)) { kept[s.id] = id; placed.add(id); }
+  });
+  const rest = from.map((s) => slots[s.id]).filter((id) => id && !placed.has(id)).map((id) => byId[id] || { id, position: '' });
+  return { ...kept, ...placeStarters(rest, to.filter((s) => !kept[s.id]), numbers) };
+}
+
+/**
  * Dalle righe (eventualmente corrette a mano) alla formazione da applicare,
  * con quello che va controllato prima: righe senza giocatore, stesso
  * giocatore su più righe, chi non è nella convocazione.

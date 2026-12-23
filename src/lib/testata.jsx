@@ -8,11 +8,15 @@ import { createContext, useContext, useLayoutEffect } from 'react';
 const TestataCtx = createContext(() => {});
 export const TestataProvider = TestataCtx.Provider;
 
-/** `indietro`: dove porta la freccia se non c'è una pagina precedente nell'app. */
-export function useTestata(titolo, sotto = '', indietro = '/') {
+/**
+ * `indietro`: dove porta la freccia se non c'è una pagina precedente nell'app.
+ * `lavoro`: pagina in cui si compila qualcosa; la barra in basso lascia il posto
+ * al pulsante che chiude il lavoro (classe `azioni`).
+ */
+export function useTestata(titolo, sotto = '', { indietro = '/', lavoro = false } = {}) {
   const set = useContext(TestataCtx);
   useLayoutEffect(() => {
-    set(titolo ? { titolo, sotto, indietro } : null);
+    set(titolo ? { titolo, sotto, indietro, lavoro } : null);
     return () => set(null);
-  }, [set, titolo, sotto, indietro]);
+  }, [set, titolo, sotto, indietro, lavoro]);
 }

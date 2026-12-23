@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAutosave, AutosaveBadge } from '../lib/autosave';
+import { useTestata } from '../lib/testata';
+import Icon from '../components/Icon';
 
 const stableKey = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter((key) => x[key] !== undefined && x[key] !== '').map((key) => [key, x[key]])) : x));
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, replaceFields, serverTimestamp, where, limit } from '../lib/db';
-import { Card, Button, Field, Input, Select, Badge, Empty, Loading, useToast, Alert, Textarea, Sheet } from '../components/ui';
+import { Card, Button, Field, Input, Select, Badge, Empty, Loading, useToast, Alert, Textarea, Sheet, ConfirmDialog } from '../components/ui';
 import { buildLineupMessage, copyText, shareMessage, whatsappLink, callupFor, lineupNumbers, duplicateNumbers } from '../lib/callup';
 import { errorText } from './Rosa';
 import { can, isClassicUx } from '../lib/permissions';
 import { fmtShort, sortPlayers, shortName, toDate } from '../lib/format';
 import { MODULES } from '../lib/modules';
-import { readFormazioneShot, rowsFromShot, planLineup } from '../lib/formazioneShot';
+import { readFormazioneShot, rowsFromShot, planLineup, moveToModule } from '../lib/formazioneShot';
 import { GROUPS, groupOf } from '../lib/format';
 /** Chi ha già quel numero, in poco spazio: «BELLINI G.» (i gemelli Bellini restano distinti). */
 const numberTag = (fullName = '') => {
@@ -43,6 +45,7 @@ function Lettura() {
   const { data: players } = useCollection('players');
   const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
   const match = matches.find((m) => m.id === eventId);
+  useTestata('Formazione', match ? `${match.opponent} · ${fmtShort(match.date)}` : '', { indietro: '/calendario' });
   const slotList = MODULES[lineup?.module] || [];
   const message = match && lineup?.starters?.length ? buildLineupMessage({
     club, match, module: lineup.module, byId, captain: lineup.captain, vice: lineup.vice, numbers: lineup.numbers || {},
@@ -54,7 +57,7 @@ function Lettura() {
   if (!matches.length) return <Card><Empty title="Nessuna partita">Le formazioni compaiono dopo aver aggiunto una gara.</Empty></Card>;
   return (
     <>
-      <div className="pagehead"><div><h1>Formazione</h1><p>{lineup?.ready ? `Segnata come pronta da ${lineup.ready.byName || 'il mister'}` : 'Preparata da allenatore e vice'}</p></div></div>
+      <p style={{ color: 'var(--muted)' }}>{lineup?.ready ? `Segnata come pronta da ${lineup.ready.byName || 'il mister'}` : 'Preparata da allenatore e vice'}</p>
       <Field label="Partita">
         <Select value={eventId} onChange={(e) => setPicked(e.target.value)}>
           {matches.map((m) => <option key={m.id} value={m.id}>{fmtShort(m.date)} — {m.opponent}</option>)}
@@ -141,6 +144,7 @@ function Editor() {
   }, [eventId, saved, lineupsLoading, club.defaultModule]);
 
   const match = matches.find((m) => m.id === eventId);
+  useTestata('Formazione', match ? `${match.opponent} · ${fmtShort(match.date)}` : '', { indietro: '/calendario', lavoro: true });
   const callup = useMemo(() => callupFor(callups, eventId, { drafts: true }), [callups, eventId]);
   const pool = useMemo(() => {
     const ids = callup?.players;
@@ -163,17 +167,55 @@ function Editor() {
 
   const [picking, setPicking] = useState(null);
   const [fromChat, setFromChat] = useState(false);
+  const [emptying, setEmptying] = useState(false);
+  // Arrivando da una gara (Home, scheda della partita) la scelta della partita resta chiusa.
+  const [choosing, setChoosing] = useState(!params.get('event'));
 
-  // Due modi di fare la stessa formazione: «Rapida» (lista, per il mister dal
-  // telefono) e «Campo» (modulo e posizioni). Salvano lo stesso documento.
+  // Due modi di fare la stessa formazione: «Rapida» (l'elenco dei convocati, da
+  // cui si parte sempre) e «Campo» (modulo e posizioni). Salvano lo stesso documento.
   // Esperienza classica (9 ottobre): solo campo e modulo, pulsante «Salva».
   const classic = isClassicUx(user?.role);
-  const [modeState, setModeState] = useState(() => {
-    try { return localStorage.getItem('sm-lineup-mode') || (user?.role === 'head_coach' ? 'rapida' : 'campo'); }
-    catch { return 'rapida'; }
-  });
+  const [modeState, setMode] = useState('rapida');
   const mode = classic ? 'campo' : modeState;
-  const setMode = (m) => { setModeState(m); try { localStorage.setItem('sm-lineup-mode', m); } catch { /* ignorabile */ } };
+
+  /**
+   * Cambiare modulo sposta i titolari, non li toglie: prima li cancellava tutti
+   * e undici, e il salvataggio automatico registrava la perdita.
+   */
+  const changeModule = (next) => {
+    const before = { module, slots };
+    setSlots(moveToModule(slots, slotList, MODULES[next], byId, numbers));
+    setModule(next);
+    setPicking(null);
+    if (starters.length) {
+      toast(`${next}: i titolari restano, controlla le posizioni`, 'ok', { annulla: () => { setModule(before.module); setSlots(before.slots); } });
+    }
+  };
+
+  /**
+   * Ogni convocato ha un numero, anche in panchina e anche se la formazione si fa
+   * sul campo: titolari 1-11 (1 al portiere) e, quando gli undici ci sono tutti,
+   * panchina dal 12. Senza, il referto dell'arbitro non riconosceva chi era
+   * entrato. Si numera se la gara è ancora da giocare, o dopo una modifica fatta
+   * qui: aprire una formazione vecchia non deve riscriverla.
+   */
+  useEffect(() => {
+    if (classic || !starters.length || playersLoading) return;
+    if (!dirtyRef.current && !(toDate(match?.date) > new Date())) return;
+    // La panchina aspetta gli undici: numerata prima, finiva al 30 invece che al 20.
+    const list = [...starters.map((id) => byId[id]).filter(Boolean), ...(starters.length >= slotList.length ? bench : [])];
+    const taken = new Set(Object.values(lineupNumbers(numbers, lineupIds)).map(Number).filter(Boolean));
+    const next = { ...numbers };
+    let changed = false;
+    const free = (from, to) => { for (let i = from; i <= to; i++) if (!taken.has(i)) { taken.add(i); return String(i); } return ''; };
+    list.forEach((p) => {
+      if (next[p.id]) return;
+      const n = starters.includes(p.id) ? (p.position === 'POR' ? free(1, 1) || free(2, 11) : free(2, 11) || free(1, 11)) : free(12, 40);
+      if (n) { next[p.id] = n; changed = true; }
+    });
+    if (changed) setNumbers(next);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pool, slots, playersLoading]);
 
   /** Primo numero libero, così non si devono ricordare quelli già dati. */
   const freeNumber = (preferred) => {
@@ -231,12 +273,12 @@ function Editor() {
     <>
       <button className="iconbtn" aria-label="Capitano" aria-pressed={captain === id}
         onClick={(e) => { e.stopPropagation(); toggleCaptain(id); }}
-        style={captain === id ? { borderColor: 'var(--red)', color: 'var(--red-text)' } : undefined}>
+        style={captain === id ? { borderColor: 'var(--ink)', background: 'var(--ink)', color: 'var(--surface)' } : undefined}>
         Ⓒ
       </button>
       <button className="iconbtn" aria-label="Vice capitano" aria-pressed={vice === id}
         onClick={(e) => { e.stopPropagation(); toggleVice(id); }}
-        style={vice === id ? { borderColor: 'var(--blue)', color: 'var(--blue)' } : undefined}>
+        style={vice === id ? { borderColor: 'var(--ink)', background: 'var(--ink)', color: 'var(--surface)' } : undefined}>
         Ⓥ
       </button>
     </>
@@ -314,24 +356,21 @@ function Editor() {
 
   return (
     <>
-      <div className="pagehead noprint">
-        <div><h1>Formazione</h1><p>{starters.length}/11 titolari · {bench.length} in panchina</p></div>
+      <div className="spread noprint" style={{ marginBottom: 12 }}>
+        <span><b>{starters.length}/11</b> titolari · <b>{bench.length}</b> in panchina</span>
         {classic ? <Button size="sm" onClick={save}>Salva</Button> : <AutosaveBadge status={autosave} />}
       </div>
 
       <div className="noprint">
-        <Field label="Partita">
-          <Select value={eventId} onChange={(e) => setEventId(e.target.value)}>
-            {matches.map((m) => (
-              <option key={m.id} value={m.id}>{fmtShort(m.date)} — {m.opponent}</option>
-            ))}
-          </Select>
-        </Field>
-        {mode === 'campo' && (
-          <Field label="Modulo">
-            <Select value={module} onChange={(e) => { setModule(e.target.value); setSlots({}); }} options={Object.keys(MODULES)} />
+        {choosing ? (
+          <Field label="Partita">
+            <Select value={eventId} onChange={(e) => setEventId(e.target.value)}>
+              {matches.map((m) => (
+                <option key={m.id} value={m.id}>{fmtShort(m.date)} — {m.opponent}</option>
+              ))}
+            </Select>
           </Field>
-        )}
+        ) : <Button size="sm" variant="ghost" style={{ marginLeft: -8 }} onClick={() => setChoosing(true)}>Cambia partita</Button>}
         {!callup && <Alert level="info">Nessuna convocazione collegata: puoi scegliere fra tutti i giocatori in rosa.</Alert>}
         {notCalled.length > 0 && (
           <Alert level="warn">
@@ -340,8 +379,8 @@ function Editor() {
           </Alert>
         )}
         {match && can(user?.role, 'lineup.write') && (
-          <Button size="sm" variant="secondary" onClick={() => setFromChat(true)} style={{ marginBottom: 8 }}>
-            📷 Da WhatsApp: carica lo screenshot del mister
+          <Button block icon="camera" variant="secondary" onClick={() => setFromChat(true)} style={{ marginBottom: 12 }}>
+            Leggi lo screenshot del mister
           </Button>
         )}
       </div>
@@ -356,15 +395,21 @@ function Editor() {
           }} />
       )}
 
-      {!classic && <div className="subtabs noprint" style={{ marginTop: 4 }}>
+      {!classic && <div className="ps-seg noprint" role="group" aria-label="Come vederla">
         {[['rapida', 'Rapida'], ['campo', 'Campo e modulo']].map(([k, l]) => (
-          <button key={k} className={`subtab${mode === k ? ' subtab--on' : ''}`} onClick={() => setMode(k)}
-            style={{ border: 0, background: mode === k ? undefined : 'none', cursor: 'pointer' }}>{l}</button>
+          <button key={k} type="button" className={`ps-seg__b ${mode === k ? 'ps-seg__b--on' : ''}`} aria-pressed={mode === k} onClick={() => setMode(k)}>{l}</button>
         ))}
       </div>}
+      {mode === 'campo' && (
+        <div className="noprint">
+          <Field label="Modulo">
+            <Select value={module} onChange={(e) => changeModule(e.target.value)} options={Object.keys(MODULES)} />
+          </Field>
+        </div>
+      )}
 
       {saved?.ready && saved.ready.byUid !== user?.uid && (
-        <Card title="📝 Pronta per la distinta" className="noprint">
+        <Card title="Pronta per la distinta" className="noprint">
           <p style={{ marginTop: 0, fontSize: 'var(--fs-small)' }}>
             {saved.ready.byName || 'Il mister'} l'ha segnata come pronta{toDate(saved.ready.at) ? ` alle ${toDate(saved.ready.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : ''}.
           </p>
@@ -408,7 +453,7 @@ function Editor() {
         <div className="btnrow" style={{ marginBottom: 12 }}>
           <Button size="sm" variant="secondary" onClick={autoFill}>Compila per ruolo</Button>
           <Button size="sm" variant="secondary" onClick={autoNumber} disabled={!starters.length}>Numera 1-11</Button>
-          <Button size="sm" variant="ghost" onClick={() => { setSlots({}); setNumbers({}); setPicking(null); }}>Svuota</Button>
+          <Button size="sm" variant="ghost" disabled={!starters.length} onClick={() => setEmptying(true)}>Svuota</Button>
         </div>
 
         {duplicates.size > 0 && (
@@ -428,8 +473,8 @@ function Editor() {
                         onChange={(e) => setNumber(p.id, e.target.value)}
                         inputMode="numeric" placeholder="–"
                         style={{
-                          width: 52, minHeight: 40, padding: '6px 4px', textAlign: 'center', fontWeight: 700,
-                          borderColor: duplicates.has(numbers[p.id]) ? 'var(--red)' : undefined
+                          width: 52, minHeight: 44, padding: '6px 4px', textAlign: 'center', fontWeight: 700,
+                          borderColor: duplicates.has(numbers[p.id]) ? 'var(--err)' : undefined
                         }} />
                     ) : <span className="prow__num">{s.label}</span>}
                     <span className="prow__body" onClick={() => setPicking(s.id)} style={{ cursor: 'pointer' }}>
@@ -453,8 +498,8 @@ function Editor() {
                         onChange={(e) => setNumber(b.id, e.target.value)}
                         inputMode="numeric" placeholder="–"
                         style={{
-                          width: 52, minHeight: 40, padding: '6px 4px', textAlign: 'center', fontWeight: 700,
-                          borderColor: duplicates.has(numbers[b.id]) ? 'var(--red)' : undefined
+                          width: 52, minHeight: 44, padding: '6px 4px', textAlign: 'center', fontWeight: 700,
+                          borderColor: duplicates.has(numbers[b.id]) ? 'var(--err)' : undefined
                         }} />
                       <span className="prow__body">
                         <span className="prow__name">{b.fullName}</span>
@@ -474,6 +519,12 @@ function Editor() {
             </div>
       </Card>
 
+      {emptying && (
+        <ConfirmDialog title="Svuotare la formazione?" destructive confirmLabel="Svuota"
+          message={`Tolgo ${starters.length === 1 ? 'il titolare' : `i ${starters.length} titolari`} e tutti i numeri di maglia. Le fasce e le note restano.`}
+          onConfirm={() => { setSlots({}); setNumbers({}); setPicking(null); }} onClose={() => setEmptying(false)} />
+      )}
+
       {picking && (
         <Sheet title={`Posizione ${slotList.find((s) => s.id === picking)?.label}`} onClose={() => setPicking(null)}>
           <Field label="Giocatore" hint="Chi è già schierato altrove viene spostato in questa posizione.">
@@ -483,7 +534,7 @@ function Editor() {
                 const list = sortPlayers(pool.filter((p) => groupOf(p.position) === g.key));
                 if (!list.length) return null;
                 return (
-                  <optgroup key={g.key} label={`${g.emoji} ${g.label}`}>
+                  <optgroup key={g.key} label={g.label}>
                     {list.map((p) => {
                       const usedIn = slotList.find((x) => slots[x.id] === p.id && x.id !== picking);
                       return (
@@ -565,23 +616,6 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
   const bench = sortPlayers(pool.filter((p) => !starterIds.has(p.id)));
   const hasGk = starters.some((p) => p.position === 'POR');
 
-  // Ogni convocato ha sempre un numero: titolari 1-11 (1 al portiere), panchina dal 12.
-  // Contano solo i numeri di chi è in lista: quello di chi è uscito dalla
-  // convocazione resta salvato e lasciava un titolare senza numero.
-  useEffect(() => {
-    const taken = new Set(Object.values(lineupNumbers(numbers, pool.map((p) => p.id))).map(Number).filter(Boolean));
-    const next = { ...numbers };
-    let changed = false;
-    const free = (from, to) => { for (let i = from; i <= to; i++) if (!taken.has(i)) { taken.add(i); return String(i); } return ''; };
-    [...starters, ...bench].forEach((p) => {
-      if (next[p.id]) return;
-      const n = starterIds.has(p.id) ? (p.position === 'POR' ? free(1, 1) || free(2, 11) : free(2, 11) || free(1, 11)) : free(12, 40);
-      if (n) { next[p.id] = n; changed = true; }
-    });
-    if (changed) setNumbers(next);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, slots]);
-
   const toggleStarter = (p) => {
     if (starterIds.has(p.id)) {
       setSlots((v) => Object.fromEntries(Object.entries(v).map(([k, id]) => [k, id === p.id ? '' : id])));
@@ -638,66 +672,56 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
   };
 
   const Row = ({ p, starter }) => (
-    <div className="prow" style={starter ? { borderColor: 'var(--red)', background: 'var(--red-soft)' } : undefined}>
-      <button onClick={() => setEditing(p)} aria-label={`Numero di ${p.fullName}: ${numbers[p.id] || 'nessuno'}`}
-        style={{ width: 44, height: 44, borderRadius: 10, border: 0, flex: '0 0 auto', cursor: 'pointer',
-          background: starter ? 'var(--red)' : 'var(--ink)', color: '#fff', fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
+    <div className={`prow ${starter ? 'prow--in' : ''}`} style={{ padding: '6px 12px 6px 6px' }}>
+      <button type="button" className="maglia" onClick={() => setEditing(p)} aria-label={`Numero di ${p.fullName}: ${numbers[p.id] || 'nessuno'}`}>
         {numbers[p.id] || '–'}
       </button>
-      <button onClick={() => toggleStarter(p)} style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, padding: '6px 0', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
-        <span className="prow__name" style={{ display: 'block' }}>
-          {p.fullName}{captain === p.id ? ' Ⓒ' : vice === p.id ? ' Ⓥ' : ''}
+      <button type="button" className="prow__main" style={{ flex: 1, minHeight: 44 }} aria-pressed={starter} onClick={() => toggleStarter(p)}>
+        <span className="prow__body">
+          <span className="prow__name">{p.fullName}</span>
+          <span className="prow__meta">
+            <span>{p.position}</span>
+            {captain === p.id && <span>capitano</span>}{vice === p.id && <span>vice capitano</span>}
+            {p.injury?.active && <span>infortunato</span>}
+          </span>
         </span>
-        <span className="prow__meta"><span>{p.position}</span>{p.injury?.active && <span>🩹 infortunato</span>}</span>
-      </button>
-      <button onClick={() => toggleStarter(p)} className="chip" style={{ minHeight: 36, padding: '6px 12px', ...(starter ? { background: 'var(--red)', color: '#fff', borderColor: 'var(--red)' } : {}) }}>
-        {starter ? 'Titolare' : '+ Titolare'}
+        {starter ? <Badge tone="green">Titolare</Badge> : <Badge tone="grey">Panchina</Badge>}
       </button>
     </div>
   );
 
   return (
     <div className="noprint">
-      <Alert level="info">
-        Tocca un nome per metterlo <b>titolare</b>. Il numero si assegna da solo: tocca il riquadro col numero per cambiarlo o dare la fascia.
-      </Alert>
+      <p style={{ color: 'var(--muted)' }}>Tocca un nome per metterlo titolare, il riquadro del numero per cambiarlo o dare la fascia.</p>
 
       <div className="grouphead">Titolari <small>{starters.length}/11</small></div>
       {starters.length === 0
-        ? <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Nessun titolare ancora: scegli dalla lista dei convocati qui sotto.</p>
+        ? <p style={{ color: 'var(--muted)' }}>Ancora nessuno: scegli dai convocati qui sotto.</p>
         : <div className="plist">{[...starters].sort((a, b) => (Number(numbers[a.id]) || 99) - (Number(numbers[b.id]) || 99)).map((p) => <Row key={p.id} p={p} starter />)}</div>}
 
       <div className="grouphead">{starters.length ? 'Panchina' : 'Convocati'} <small>{bench.length}</small></div>
       <div className="plist">{bench.map((p) => <Row key={p.id} p={p} />)}</div>
 
-      <div className="btnrow" style={{ marginTop: 10 }}>
+      <div className="btnrow" style={{ marginTop: 8 }}>
         <Button size="sm" variant="ghost" onClick={renumber} disabled={!starters.length}>Rinumera per ruolo</Button>
+        {onReady && <Button size="sm" variant="ghost" onClick={send} disabled={starters.length !== 11 || sending}>Mandala su WhatsApp</Button>}
       </div>
 
-      {/* Barra fissa sopra le schede in basso: stato e invio sempre a portata di pollice. */}
-      <div style={{ position: 'sticky', bottom: 'calc(var(--tabbar-h) + 10px + env(safe-area-inset-bottom))', marginTop: 16, zIndex: 20 }}>
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ flex: 1, fontSize: 'var(--fs-small)' }}>
-            <b style={{ color: starters.length === 11 ? 'var(--green)' : 'var(--red)' }}>{starters.length}/11</b> titolari
-            {starters.length > 0 && !hasGk && <div style={{ color: 'var(--red-text)', fontSize: 'var(--fs-small)' }}>Manca il portiere</div>}
-            {starters.length === 11 && !captain && <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>Capitano non indicato</div>}
-          </div>
-          {onReady ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-              <Button disabled={starters.length !== 11 || sending} onClick={async () => { setSending(true); try { await onReady(); } catch (e) { toast(errorText(e), 'error'); } setSending(false); }}>
-                {isReady ? '✅ Pronta · aggiorna' : `✅ Pronta per ${readyName}`}
-              </Button>
-              <button onClick={send} disabled={starters.length !== 11 || sending}
-                style={{ background: 'none', border: 0, color: 'var(--muted)', fontSize: 'var(--fs-small)', textDecoration: 'underline', cursor: 'pointer' }}>
-                oppure mandala su WhatsApp
-              </button>
-            </div>
-          ) : (
-            <Button disabled={starters.length !== 11 || sending} onClick={send}>
-              {club.distintaPhone ? `Invia a ${club.distintaNome || 'distinta'}` : 'Invia formazione'}
-            </Button>
-          )}
+      <div className="azioni">
+        <div className="azioni__testo">
+          <b style={starters.length === 11 ? { color: 'var(--green)' } : undefined}>{starters.length}/11</b> titolari
+          {starters.length > 0 && !hasGk && <div style={{ color: 'var(--err)' }}>Manca il portiere</div>}
+          {starters.length === 11 && !captain && <div>Capitano da indicare</div>}
         </div>
+        {onReady ? (
+          <Button disabled={starters.length !== 11 || sending} onClick={async () => { setSending(true); try { await onReady(); } catch (e) { toast(errorText(e), 'error'); } setSending(false); }}>
+            {isReady ? 'Aggiorna la formazione pronta' : `Pronta per ${readyName}`}
+          </Button>
+        ) : (
+          <Button disabled={starters.length !== 11 || sending} onClick={send}>
+            {club.distintaPhone ? `Invia a ${club.distintaNome || 'chi fa la distinta'}` : 'Invia la formazione'}
+          </Button>
+        )}
       </div>
 
       {editing && (
@@ -712,9 +736,9 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
               return (
                 <button key={n} onClick={() => { pickNumber(editing, n); setEditing(null); }}
                   style={{ minHeight: 48, borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-head)',
-                    border: `2px solid ${mine ? 'var(--red)' : 'var(--line)'}`,
-                    background: mine ? 'var(--red)' : owner ? 'var(--grey-50, #f3f3f3)' : 'var(--surface)',
-                    color: mine ? '#fff' : owner ? 'var(--muted)' : 'var(--ink)' }}>
+                    border: `2px solid ${mine ? 'var(--ink)' : 'var(--line)'}`,
+                    background: mine ? 'var(--ink)' : owner ? 'var(--grey-bg)' : 'var(--surface)',
+                    color: mine ? 'var(--surface)' : owner ? 'var(--muted)' : 'var(--ink)' }}>
                   {n}
                   {owner && <span style={{ display: 'block', fontSize: 'var(--fs-tiny)', fontWeight: 600 }}>{numberTag(owner.fullName)}</span>}
                 </button>
@@ -722,8 +746,8 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
             })}
           </div>
           <div className="btnrow" style={{ marginTop: 14 }}>
-            <Button variant={captain === editing.id ? 'primary' : 'secondary'} onClick={() => toggleCaptain(editing.id)}>Ⓒ Capitano</Button>
-            <Button variant={vice === editing.id ? 'primary' : 'secondary'} onClick={() => toggleVice(editing.id)}>Ⓥ Vice</Button>
+            <Button variant="secondary" icon={captain === editing.id ? 'check' : undefined} aria-pressed={captain === editing.id} onClick={() => toggleCaptain(editing.id)}>Capitano</Button>
+            <Button variant="secondary" icon={vice === editing.id ? 'check' : undefined} aria-pressed={vice === editing.id} onClick={() => toggleVice(editing.id)}>Vice capitano</Button>
             <Button variant="ghost" onClick={() => { toggleStarter(editing); setEditing(null); }}>
               {starterIds.has(editing.id) ? 'Metti in panchina' : 'Metti titolare'}
             </Button>
@@ -745,12 +769,16 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
   const [error, setError] = useState('');
   const [rows, setRows] = useState(null);
   const [doubts, setDoubts] = useState([]);
+  const busy = useRef(false);
 
-  const pick = (f) => { if (f?.type?.startsWith('image/')) { setFile(f); setRows(null); setError(''); } };
+  // Scelta la foto, la lettura parte da sola: un tocco in meno, e non c'è altro da decidere.
+  const pick = (f) => { if (f?.type?.startsWith('image/') && !busy.current) { setFile(f); setRows(null); read(f); } };
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
   useEffect(() => {
     const onPaste = (e) => {
       const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
-      if (f) { e.preventDefault(); pick(f); }
+      if (f) { e.preventDefault(); pickRef.current(f); }
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
@@ -758,14 +786,15 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  const read = async () => {
+  const read = async (f) => {
+    busy.current = true;
     setReading(true); setError('');
     try {
-      const data = await readFormazioneShot(file, players);
+      const data = await readFormazioneShot(f, players);
       if (!data?.leggibile || !data.righe?.length) setError('Nello screenshot non trovo una formazione: serve la lista con numeri e cognomi.');
       else { setRows(rowsFromShot(data)); setDoubts((data.dubbi || []).filter(Boolean)); }
     } catch (e) { setError(e.message); }
-    setReading(false);
+    setReading(false); busy.current = false;
   };
 
   const plan = useMemo(() => (rows ? planLineup(rows, { byId, slotList, callupIds: callup?.players || null }) : null), [rows, byId, slotList, callup]);
@@ -784,12 +813,12 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
             Fai lo screenshot della lista che ti ha mandato il mister (numero e cognome per riga, «cap» e «v cap» per le fasce) e caricalo qui.
           </p>
           <div className="btnrow" style={{ marginBottom: 10 }}>
-            <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-              🖼️ Scegli screenshot
-              <input type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+            <label className="btn btn--primary" style={{ cursor: 'pointer', ...(reading ? { opacity: .5, pointerEvents: 'none' } : {}) }}>
+              <Icon name="image" size={22} /> Scegli lo screenshot
+              <input type="file" accept="image/*" hidden disabled={reading} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
             {navigator.clipboard?.read && (
-              <Button size="sm" variant="secondary" onClick={async () => {
+              <Button icon="clip" variant="secondary" disabled={reading} onClick={async () => {
                 try {
                   for (const it of await navigator.clipboard.read()) {
                     const type = it.types.find((t) => t.startsWith('image/'));
@@ -797,13 +826,14 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
                   }
                   setError('Negli appunti non c\'è un\'immagine.');
                 } catch { /* permesso negato: si sceglie dalla galleria */ }
-              }}>📋 Incolla immagine</Button>
+              }}>Incolla immagine</Button>
             )}
           </div>
           {preview && <img src={preview} alt="Screenshot della formazione" style={{ maxHeight: 220, borderRadius: 8, border: '1px solid var(--line-soft)', display: 'block', marginBottom: 10 }} />}
+          {reading && <p role="status">Leggo la formazione…</p>}
           {error && <Alert level="error">{error}</Alert>}
           <div className="btnrow">
-            <Button disabled={!file || reading} onClick={read}>{reading ? 'Leggo la formazione…' : 'Leggi la formazione'}</Button>
+            {error && file && <Button variant="secondary" disabled={reading} onClick={() => read(file)}>Riprova</Button>}
             <Button variant="ghost" onClick={onClose}>Annulla</Button>
           </div>
         </>
