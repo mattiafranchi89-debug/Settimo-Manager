@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:11:53+00:00",
+  "generatedAt": "2026-12-23T17:51:52+00:00",
   "team": "SETTIMO MILANESE",
   "provvedimenti": [
     {
@@ -199,6 +199,23 @@
       "gara": "2026-12-06",
       "nome": "LAMONACA JACOPO",
       "ruolo": "calciatore",
+      "titolo": "SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)",
+      "tipo": "squalifica",
+      "gare": 1,
+      "fino": null,
+      "infrazione": 5,
+      "diffida": false
+    },
+    {
+      "id": "cu64-campionato-2026-12-20-allenatore-pugliese-luca-squalifica1",
+      "doc": "Comunicato Ufficiale n. 64",
+      "numero": 64,
+      "pubblicato": "2026-12-23",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64",
+      "competizione": "campionato",
+      "gara": "2026-12-20",
+      "nome": "PUGLIESE LUCA",
+      "ruolo": "allenatore",
       "titolo": "SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)",
       "tipo": "squalifica",
       "gare": 1,
