@@ -81,7 +81,7 @@ export function CambiSheet({ events, setEvents, rosa, onRemove, onMinute, onClos
           <><span><b>{rosa.nomi[fatto.playerId]}</b>, entra <b>{rosa.nomi[fatto.playerInId]}</b></span>
             <Minuto value={fatto.minute} label={`Minuto del cambio di ${rosa.nomi[fatto.playerId]}`} onChange={(m) => onMinute(fatto.id, m)} onPieno={() => setUltimo(null)} /></>
         ) : esce ? (
-          <><span>Esce <b>{rosa.nomi[esce]}</b>. Chi entra?</span><Button size="sm" variant="ghost" onClick={() => setEsce(null)}>Cambia</Button></>
+          <><span>Esce <b>{rosa.nomi[esce]}</b>, chi entra?</span><Button size="sm" variant="ghost" onClick={() => setEsce(null)}>Cambia</Button></>
         ) : <b>Chi esce?</b>}
       </div>
       {esce
@@ -185,7 +185,7 @@ export function MarcatoriSheet({ events, setEvents, rosa, us, onRemove, onClose 
     <Sheet title="Marcatori" onClose={onClose} footer={fatto ? <Button block variant="secondary" onClick={() => assist(null)}>Nessun assist</Button> : <Button block variant="secondary" onClick={autogol}>Autogol avversario</Button>}>
       <div className="ora" aria-live="polite">
         {fatto ? (
-          <><span>Ha segnato <b>{rosa.nomi[fatto.playerId]}</b>. Con l'assist di?</span><Button size="sm" variant="ghost" onClick={() => { onRemove(gol, { zitto: true }); setGol(null); }}>Cambia</Button></>
+          <><span>Ha segnato <b>{rosa.nomi[fatto.playerId]}</b>, con l'assist di?</span><Button size="sm" variant="ghost" onClick={() => { onRemove(gol, { zitto: true }); setGol(null); }}>Cambia</Button></>
         ) : <span><b>Gol {segnati + 1}{us ? ` di ${us}` : ''}.</b> Chi ha segnato?</span>}
       </div>
       {fatto

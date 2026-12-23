@@ -375,7 +375,7 @@ function Editor() {
         {notCalled.length > 0 && (
           <Alert level="warn">
             Non convocat{notCalled.length === 1 ? 'o' : 'i'} ma in formazione: {notCalled.map((p) => p.fullName).join(', ')}.
-            {mode === 'rapida' ? 'Tocca il nome per toglierl' : 'Tocca la posizione sul campo per sostituirl'}{notCalled.length === 1 ? 'o' : 'i'}.
+            {mode === 'rapida' ? ' Tocca il nome per toglierl' : ' Tocca la posizione sul campo per sostituirl'}{notCalled.length === 1 ? 'o' : 'i'}.
           </Alert>
         )}
         {match && can(user?.role, 'lineup.write') && (
