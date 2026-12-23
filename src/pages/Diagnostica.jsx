@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firest
 import { db, auth } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { Card, Button, Alert, Badge, Loading } from '../components/ui';
+import DatiRiservati from '../components/DatiRiservati';
 
 const OK = (v) => <Badge tone="green">{v}</Badge>;
 const KO = (v) => <Badge tone="red">{v}</Badge>;
@@ -52,7 +53,9 @@ export default function Diagnostica() {
 
   return (
     <>
-      <div className="pagehead"><div><h1>Diagnostica</h1><p>Serve solo a capire perché una scrittura viene rifiutata</p></div></div>
+      <div className="pagehead"><div><h1>Diagnostica</h1><p>Dati riservati, collegamento a Firebase e prove di scrittura</p></div></div>
+
+      <DatiRiservati />
 
       <Card title="Collegamento">
         <table className="data" style={{ minWidth: 0 }}>

@@ -71,7 +71,8 @@ export function validateCallup({ selected, maxCallup, competition = '', insights
  * giocatori. `callup`: le convocazioni salvate prima la tengono ancora lì.
  */
 export function lastOverride(versions = [], callup = null) {
-  const v = [...versions].sort((a, b) => (b.version || 0) - (a.version || 0)).find((x) => x.reason);
+  // A pari versione quella con gli avvisi: le voci più vecchie hanno solo il motivo.
+  const v = [...versions].sort((a, b) => (b.version || 0) - (a.version || 0) || !!b.warnings - !!a.warnings).find((x) => x.reason);
   if (v) return { reason: v.reason, warnings: v.warnings || [] };
   return callup?.overrideReason ? { reason: callup.overrideReason, warnings: callup.overrideWarnings || [] } : null;
 }

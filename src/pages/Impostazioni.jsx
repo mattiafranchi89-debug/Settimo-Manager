@@ -10,7 +10,7 @@ import { CLUB_STAFF } from '../lib/staffDiscipline';
 import { MODULES } from '../lib/modules';
 import { ConfirmDialog } from '../components/ui';
 import { dayIso } from '../lib/format';
-import { BACKUP_COLLECTIONS, backupRows } from '../lib/backup';
+import { BACKUP_COLLECTIONS, BACKUP_SUBCOLLECTIONS, backupRows } from '../lib/backup';
 import { rolloverPatch } from '../lib/season';
 import { errorText } from './Rosa';
 import { storage } from '../lib/firebase';
@@ -117,17 +117,30 @@ export default function Impostazioni() {
     const day = dayIso(new Date());
     const failed = [];
     let files = 0;
+    const ids = {};
+    const write = async (name, docs) => {
+      if (!docs.length) return;
+      const { headers, rows } = backupRows(docs);
+      downloadCsv(`${name}-${day}.csv`, headers, rows);
+      files++;
+      await new Promise((r) => { setTimeout(r, 400); }); // browsers throttle rapid downloads
+    };
     // Una raccolta che non si legge non ferma le altre: si dice alla fine quale manca.
     for (const name of BACKUP_COLLECTIONS) {
       try {
         const snap = await getDocs(collection(db, name));
-        if (snap.empty) continue;
-        const { headers, rows } = backupRows(snap.docs.map((d) => ({ id: d.id, data: d.data() })));
-        downloadCsv(`${name}-${day}.csv`, headers, rows);
-        files++;
-        await new Promise((r) => { setTimeout(r, 400); }); // browsers throttle rapid downloads
+        ids[name] = snap.docs.map((d) => d.id);
+        await write(name, snap.docs.map((d) => ({ id: d.id, data: d.data() })));
       } catch {
         failed.push(name);
+      }
+    }
+    for (const [parent, sub] of BACKUP_SUBCOLLECTIONS) {
+      try {
+        const found = await Promise.all((ids[parent] || []).map(async (id) => (await getDocs(collection(db, parent, id, sub))).docs.map((d) => ({ id: `${id}/${d.id}`, data: d.data() }))));
+        await write(`${parent}-${sub}`, found.flat());
+      } catch {
+        failed.push(`${parent}-${sub}`);
       }
     }
     try { await audit(user, 'backup.export', 'all', { files, failed }); } catch { /* il backup è già scaricato */ }
@@ -365,7 +378,7 @@ export default function Impostazioni() {
       </Card>
 
       <Card title="Backup dei dati">
-        <p>Firestore non fa copie automatiche sul piano gratuito. Questa esportazione scarica un file CSV per ogni raccolta: conservali su Drive una volta al mese.</p>
+        <p>Firestore non fa copie automatiche sul piano gratuito. Questa esportazione scarica un file CSV per ogni raccolta: conservali su Drive una volta al mese, in una cartella solo tua. Contengono anche infortuni, contatti e numeri di documento.</p>
         <Button variant="secondary" onClick={exportAll} disabled={!!exporting}>
           {exporting ? 'Esporto…' : '⬇ Esporta tutto in CSV'}
         </Button>

@@ -52,6 +52,8 @@ const ACTIONS = {
   'season.start': ['Nuova stagione avviata', 'orange'],
   'users.bulk_approve': ['Utenti abilitati', 'orange'],
   'seed.squad': ['Rosa iniziale caricata', 'blue'],
+  'data.move': ['Dati riservati spostati', 'blue'],
+  'data.restore': ['Dati riservati ripristinati', 'orange'],
   'seed.club': ['Impostazioni di partenza caricate', 'blue'],
   'backup.export': ['Backup esportato', 'grey'],
   'diagnostica': ['Diagnostica', 'grey']
