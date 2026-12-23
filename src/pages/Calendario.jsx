@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth';
 import { can } from '../lib/permissions';
 import { useCollection, useClub, where, orderBy } from '../lib/db';
 import { buildIcs, downloadIcs } from '../lib/ics';
+import { ourResult } from '../lib/gameStates';
 import { Button } from '../components/ui';
 import SostaNatalizia from '../components/SostaNatalizia';
 import { Card, Badge, Empty, Loading } from '../components/ui';
@@ -51,7 +52,7 @@ export default function Calendario() {
           <span>{e.venue}</span>
         </span>
       </span>
-      {e.type === 'match' && e.scoreHome != null && <Badge tone="grey">{e.scoreHome}–{e.scoreAway}</Badge>}
+      {e.type === 'match' && ourResult(e) && <Badge tone={{ 3: 'green', 1: 'grey', 0: 'red' }[ourResult(e).pts]}>{e.scoreHome}–{e.scoreAway}</Badge>}
       {e.cancelled && <Badge tone="red">Annullato</Badge>}
       {staff && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18, marginLeft: 4 }}>›</span>}
     </button>

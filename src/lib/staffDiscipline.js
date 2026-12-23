@@ -185,7 +185,8 @@ export function staffDiscipline({ club = {}, sheets = [], matches = [], provvedi
       const next = thresholdAfter(list, counted);
       const blocked = suspensions.some((s) => s.active && s.comp === comp);
       comps[comp] = {
-        yellow: hist.reduce((a, h) => a + h.y, 0), red: hist.reduce((a, h) => a + h.r, 0),
+        // Due ammonizioni nella stessa gara sono un'espulsione, come per i giocatori.
+        yellow: hist.reduce((a, h) => a + h.y, 0), red: hist.reduce((a, h) => a + (h.r || (h.y >= 2 ? 1 : 0)), 0),
         counted, next, toSuspension: next - counted, rule: thresholdsText(list),
         diffidato: !blocked && counted > 0 && next - counted === 1
       };

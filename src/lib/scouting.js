@@ -452,6 +452,33 @@ export function headToHead(events = [], name = '') {
     .sort((a, b) => b.date - a.date);
 }
 
+/* ---------------- assenti ---------------- */
+
+/**
+ * L'elenco «Squalificati e assenti» diviso per ciò che dice ogni voce. Lo
+ * riempiono lo staff («Rossi – 1 giornata») e l'aggiornamento automatico, che
+ * ci scrive anche i diffidati, le squalifiche già scontate e «Nessuna
+ * squalifica…»: contati tutti insieme, la Home annunciava squalificati che non
+ * c'erano. `out`: non giocano; `diffidati`: giocano ma rischiano; `info`: il resto.
+ */
+export function splitAbsent(list = []) {
+  const res = { out: [], diffidati: [], info: [] };
+  (list || []).filter((x) => typeof x === 'string' && x.trim()).forEach((raw) => {
+    const s = raw.trim();
+    const name = s.split(/\s[–-]\s/)[0].trim();
+    if (/^nessun/i.test(s)) res.info.push(s);
+    // «diffidato: alla prossima ammonizione salta la gara dopo»: contro di noi gioca.
+    else if (/diffid/i.test(s) && /(prossima|altra) ammonizione|se (viene )?ammonito/i.test(s)) res.diffidati.push(name);
+    // «scontate 8/11 e 15/11, resta fuori contro di noi (4ª su 5)»: scontata solo in parte, manca ancora.
+    else if (/salta la gara|\bresta fuori|\bnon disponibile|indisponibile|\bnon (ancora )?scontat/i.test(s)) res.out.push(s);
+    else if (/squalificat/i.test(s) && !/scontat/i.test(s)) res.out.push(s);
+    else if (/diffid/i.test(s)) res.diffidati.push(name);
+    else if (/scontat|\bdisponibile contro di noi/i.test(s)) res.info.push(s);
+    else res.out.push(s);
+  });
+  return res;
+}
+
 /* ---------------- sintesi ---------------- */
 
 const one = (x) => x.toLocaleString('it-IT', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -541,8 +568,9 @@ export function buildScoutInsights(scout = {}, { match, ref = new Date(), h2h = 
     else out.push({ tone: 'info', text: `Gol distribuiti: il migliore è ${top.name} con ${top.goals}.` });
   }
 
-  const absent = (scout.suspended || []).filter(Boolean);
-  if (absent.length) out.push({ tone: 'ok', text: `Assenti: ${absent.join(', ')}.` });
+  const absent = splitAbsent(scout.suspended);
+  if (absent.out.length) out.push({ tone: 'ok', text: `Assenti: ${absent.out.join(', ')}.` });
+  if (absent.diffidati.length) out.push({ tone: 'info', text: `In diffida: ${absent.diffidati.join(', ')}.` });
 
   if (h2h.length) {
     const last = h2h[0];
@@ -597,7 +625,7 @@ export function shareText(scout = {}, { match, insights = [], ref = new Date(), 
   // Chi non ci sarà: dai comunicati ufficiali, poi quanto segnato a mano.
   const squal = crl?.squalificati || [];
   const diff = crl?.diffidati || [];
-  const others = (scout.suspended || []).filter((x) => !squal.some((q) => x.toUpperCase().includes(q.nome.split(' ')[0])));
+  const others = splitAbsent(scout.suspended).out.filter((x) => !squal.some((q) => x.toUpperCase().includes(q.nome.split(' ')[0])));
   if (crl) {
     section('🟥 Squalificati', [
       ...squal.map((q) => `• ${teamTitle(q.nome)}${q.ruolo && q.ruolo !== 'calciatore' ? ` (${q.ruolo})` : ''} – ${q.sanzione}${q.doc ? ` _(${q.doc.replace('Comunicato Ufficiale', 'CU')}${q.date ? ` del ${fmtDay(q.date)}` : ''})_` : ''}`),

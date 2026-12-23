@@ -12,7 +12,7 @@ import { deleteEventCascade } from '../lib/remove';
 import { refreshStats } from '../lib/stats';
 import { errorText } from './Rosa';
 import { buildTrainingMessage, copyText } from '../lib/callup';
-import { attendanceSummary, ensureAttendanceSummaries } from '../lib/trainings';
+import { attendanceSummary, dayKey, ensureAttendanceSummaries } from '../lib/trainings';
 import { collection, setDoc, serverTimestamp as ts } from 'firebase/firestore';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
@@ -102,13 +102,16 @@ export default function Allenamenti() {
 
   if (loading) return <Loading />;
 
+  // Una seduta annullata non riceve presenze: prima si ripristina (dalla seduta).
+  const attendOn = (s) => (canAttend && !s.cancelled ? () => setAttendFor(s) : null);
+  const twinOf = (s) => sessions.find((x) => x.id !== s.id && !x.cancelled && toDate(x.date) && toDate(s.date) && dayKey(toDate(x.date)) === dayKey(toDate(s.date)));
   const upcoming = sessions.filter((s) => (s.date?.toDate?.() || new Date(s.date)) >= new Date()).reverse();
   const past = sessions.filter((s) => (s.date?.toDate?.() || new Date(s.date)) < new Date());
 
   return (
     <>
       <div className="pagehead">
-        <div><h1>Allenamenti</h1><p>{upcoming.length} sedute in programma</p></div>
+        <div><h1>Allenamenti</h1><p>{upcoming.filter((s) => !s.cancelled).length} sedute in programma</p></div>
         <div className="btnrow">
           {canWrite && <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=allenamenti')}>⬆ Importa</Button>}
           {canWrite && <Button size="sm" variant="secondary" onClick={() => setGenerating(true)}>🗓 Genera</Button>}
@@ -133,7 +136,7 @@ export default function Allenamenti() {
       )}
       {openPast && (
         <div className="plist">
-          {past.map((s) => <SessionRow key={s.id} s={s} onAttend={canAttend ? () => setAttendFor(s) : null} onDelete={canDelete ? () => setRemoving(s) : null} past
+          {past.map((s) => <SessionRow key={s.id} s={s} onAttend={attendOn(s)} onDelete={canDelete ? () => setRemoving(s) : null} past
             onLoad={canLoad && loadable(s) ? () => setLoadFor(s) : null} load={votesOf.get(s.id)} counts={canAttend || canWrite} waiting={canLoad && !canAttend && !loadable(s)} />)}
         </div>
       )}
@@ -145,14 +148,15 @@ export default function Allenamenti() {
       )}
       {openUpcoming && (
         <div className="plist">
-          {upcoming.map((s) => <SessionRow key={s.id} s={s} onAttend={canAttend ? () => setAttendFor(s) : null} onDelete={canDelete ? () => setRemoving(s) : null} onAnnounce={canWrite ? () => announce(s) : null} counts={canAttend || canWrite} />)}
+          {upcoming.map((s) => <SessionRow key={s.id} s={s} onAttend={attendOn(s)} onDelete={canDelete ? () => setRemoving(s) : null} onAnnounce={canWrite ? () => announce(s) : null} counts={canAttend || canWrite} />)}
         </div>
       )}
 
-      {removing && (autoFuture(removing) ? (
+      {removing && (autoFuture(removing) && !twinOf(removing) ? (
         // Una seduta futura del calendario automatico, eliminata, verrebbe
         // ricreata il giorno dopo (si rigenera dopo l'ultima in calendario):
-        // si annulla, così resta il segno e non torna.
+        // si annulla, così resta il segno e non torna. Un doppione (stesso giorno di
+        // un'altra seduta) invece si elimina davvero: il giorno resta occupato.
         <ConfirmDialog
           title="Annullare la seduta?"
           destructive
@@ -205,13 +209,13 @@ const SessionRow = ({ s, onAttend, onDelete, onAnnounce, onLoad, load, past, cou
   const votes = onLoad ? Object.entries(load?.players || {}).filter(([pid, e]) => e.rpe != null && sum.players.includes(pid) && !sum.absent?.[pid]).length : 0;
   return (
     <div className="prow">
-      <span className="prow__num">{recorded ? '✓' : past ? '!' : '🏃'}</span>
+      <span className="prow__num">{s.cancelled ? '✕' : recorded ? '✓' : past ? '!' : '🏃'}</span>
       <span className="prow__body" onClick={onAttend || onLoad || undefined} style={onAttend || onLoad ? { cursor: 'pointer' } : undefined}>
         <span className="prow__name">{capitalize(fmtShort(s.date))} · {fmtTime(s.date)}</span>
         <span className="prow__meta">
           <span>{s.venue}</span>
           {s.focus && <span>🎯 {s.focus}</span>}
-          {recorded && counts && <span>{sum.present} presenti · {absent} assenti</span>}
+          {recorded && counts && !s.cancelled && <span>{sum.present} presenti · {absent} assenti</span>}
         </span>
       </span>
       {onAnnounce && !past && <button className="iconbtn" aria-label="Avvisa il gruppo" title="Avvisa il gruppo" onClick={onAnnounce}>💬</button>}
@@ -427,11 +431,10 @@ function GeneraSedute({ club, sessions, matches, user, onClose }) {
     matches.map((e) => toDate(e.date)).filter(Boolean).map(isoWeek)
   ), [matches]);
 
+  // I giorni che hanno già una seduta, a qualunque ora: con l'ora nel confronto,
+  // generare alle 20:00 raddoppiava le sedute automatiche delle 19:15.
   const existing = useMemo(() => new Set(
-    sessions.map((e) => {
-      const d = toDate(e.date);
-      return d ? `${toInputValue(d).slice(0, 10)}T${toInputValue(d).slice(11, 16)}` : '';
-    })
+    sessions.flatMap((e) => [toDate(e.date) && dayKey(toDate(e.date)), e.movedFrom]).filter(Boolean)
   ), [sessions]);
 
   const planned = useMemo(() => {
@@ -444,9 +447,8 @@ function GeneraSedute({ club, sessions, matches, user, onClose }) {
       if (days.includes(cursor.getDay())) {
         const d = new Date(cursor);
         d.setHours(h || 0, m || 0, 0, 0);
-        const key = `${toInputValue(d).slice(0, 10)}T${toInputValue(d).slice(11, 16)}`;
         const inMatchWeek = matchWeeks.has(isoWeek(d));
-        if ((!onlyMatchWeeks || inMatchWeek) && !existing.has(key) && d > new Date()) out.push(d);
+        if ((!onlyMatchWeeks || inMatchWeek) && !existing.has(dayKey(d)) && d > new Date()) out.push(d);
       }
       cursor.setDate(cursor.getDate() + 1);
     }
@@ -528,7 +530,7 @@ function GeneraSedute({ club, sessions, matches, user, onClose }) {
       <Alert level={planned.length ? 'ok' : 'info'}>
         {planned.length
           ? `${planned.length} sedute da creare, dalla prima del ${fmtShort(planned[0])}.`
-          : 'Nessuna seduta da creare con questi criteri: le date già presenti e quelle passate vengono saltate.'}
+          : 'Nessuna seduta da creare con questi criteri: i giorni che hanno già una seduta e quelli passati vengono saltati.'}
       </Alert>
 
       <div className="btnrow">

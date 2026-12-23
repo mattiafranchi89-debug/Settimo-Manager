@@ -45,6 +45,7 @@ export function playerInsight(player, cfg) {
   const yellow = league.yellow;
   const toSuspension = league.toSuspension;
   const lastPlayed = s.lastPlayedAt?.toDate ? s.lastPlayedAt.toDate() : s.lastPlayedAt ? new Date(s.lastPlayedAt) : null;
+  const weeks = lastPlayed ? Math.floor((Date.now() - lastPlayed.getTime()) / 604800000) : null;
 
   return {
     // I campi «semplici» restano quelli del campionato; la coppa sta in `cup`.
@@ -60,7 +61,11 @@ export function playerInsight(player, cfg) {
     matchesConsidered: Math.min(3, s.matchesPlayedTotal || 0),
     lastPlayed,
     lastMinutes: s.lastMatchMinutes || 0,
-    weeksSincePlayed: lastPlayed ? Math.floor((Date.now() - lastPlayed.getTime()) / 604800000) : null,
+    weeksSincePlayed: weeks,
+    // Settimane «vere» senza giocare, per le soglie: con una gara a settimana sono
+    // le stesse; durante una sosta non crescono, altrimenti a fine pausa tutta la
+    // rosa risultava ferma da tre settimane per scelta tecnica.
+    idleWeeks: weeks == null || s.missedMatches == null ? weeks : Math.min(weeks, s.missedMatches + 1),
     neverPlayed: !lastPlayed && (s.matchesPlayedTotal || 0) > 0,
     trainingStreak: s.trainingStreak || 0,
     startStreak: s.startStreak || 0,
@@ -84,7 +89,7 @@ export function insightLine(i) {
   if (i.totalTrainings) parts.push(`${i.attended}/${i.totalTrainings} allen.`);
   if (i.matchesConsidered) parts.push(`${i.minutesLast3}\u2032 nelle ultime ${i.matchesConsidered}`);
   if (i.neverPlayed) parts.push('mai sceso in campo');
-  else if (i.weeksSincePlayed >= 3) parts.push(`non gioca da ${i.weeksSincePlayed} sett.`);
+  else if (i.idleWeeks >= 3) parts.push(`non gioca da ${i.weeksSincePlayed} sett.`);
   return parts.join(' \u00b7 ');
 }
 
@@ -98,7 +103,7 @@ export function squadAlerts(players, insights, bucket = null) {
   const squalificati = players.filter((p) => isSuspendedFor(p, bucket, insights[p.id]));
   const dimenticati = players.filter((p) => {
     const i = insights[p.id];
-    return i && i.totalTrainings >= 4 && i.attendancePct >= 70 && (i.neverPlayed || i.weeksSincePlayed >= 4);
+    return i && i.totalTrainings >= 4 && i.attendancePct >= 70 && (i.neverPlayed || i.idleWeeks >= 4);
   });
   return { diffidati, squalificati, dimenticati };
 }

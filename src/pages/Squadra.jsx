@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { suspendedIn, compBucket } from '../lib/discipline';
+import { isSuspendedFor, compBucket } from '../lib/discipline';
+import { playerInsight } from '../lib/insights';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, where } from '../lib/db';
 import { Card, Kpi, Badge, Empty, Loading } from '../components/ui';
@@ -102,7 +103,8 @@ export default function Squadra() {
                     <span className="prow__meta"><span>{positionLabel(p.position)}</span></span>
                   </span>
                   {p.injury?.active && <Badge tone="blue">Infortunato</Badge>}
-                  {suspendedIn(p).length > 0 && <Badge tone="purple">Squalificato</Badge>}
+                  {/* Anche le automatiche (espulsione, soglia), come nel profilo di ognuno. */}
+                  {isSuspendedFor(p, null, playerInsight(p, club)) && <Badge tone="purple">Squalificato</Badge>}
                 </div>
               ))}
             </div>

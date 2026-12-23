@@ -75,7 +75,7 @@ export function countedYellows({ y = 0, hist } = {}) {
  * ammonizione nella stessa gara) o quando le ammonizioni raggiungono una soglia
  * (`per`: elenco di soglie o, per compatibilità, ogni N ammonizioni).
  * È «da scontare» se dopo la gara che l'ha fatta scattare non si è ancora
- * chiusa un'altra gara della stessa competizione. Una sola giornata: squalifiche
+ * giocata un'altra gara della stessa competizione (scheda chiusa o risultato). Una sola giornata: squalifiche
  * più lunghe decise dal Giudice Sportivo si segnano a mano in Rosa.
  */
 export function pendingSuspension({ hist }, per, played) {
@@ -95,7 +95,7 @@ export function pendingSuspension({ hist }, per, played) {
 
 /**
  * Squalifica a giornate (dal comunicato): attiva finché, dopo la data del
- * comunicato, non si sono chiuse `games` gare di quella competizione.
+ * comunicato, non si sono giocate `games` gare di quella competizione.
  * `served`: già scontata in una stagione chiusa (la tiene il cambio stagione).
  */
 export function activeSuspension(s, stats = {}) {
@@ -104,10 +104,12 @@ export function activeSuspension(s, stats = {}) {
   return played < (Number(s.games) || 1);
 }
 
+/** Competizioni con la squalifica segnata a mano in Rosa: si toglie solo a mano. */
+export const manualSuspensions = (p) => (p?.suspended ? (p.suspendedIn?.length ? p.suspendedIn : ['campionato', 'coppa']) : []);
+
 /** Competizioni in cui il giocatore è squalificato ([] = nessuna). */
 export function suspendedIn(p) {
-  const out = new Set();
-  if (p?.suspended) (p.suspendedIn?.length ? p.suspendedIn : ['campionato', 'coppa']).forEach((c) => out.add(c));
+  const out = new Set(manualSuspensions(p));
   (p?.suspensions || []).forEach((s) => { if (activeSuspension(s, p.stats)) out.add(s.comp); });
   return [...out];
 }

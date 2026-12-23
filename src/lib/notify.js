@@ -32,7 +32,7 @@ export function describeWrite(op, path, id, data = {}) {
       const training = d.type === 'training';
       if (op === 'remove') return { tag: 'events-del', title: 'Evento eliminato', body: 'Una partita o un allenamento è stato eliminato', url: '/calendario', audience: 'all' };
       if (d.scoreHome != null && d.scoreAway != null && !d.opponent) {
-        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/partite', audience: 'all' };
+        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/', audience: 'all' };
       }
       // Annullata o ripristinata: si dice, invece di un generico «aggiornato».
       if (op === 'update' && typeof d.cancelled === 'boolean' && !d.opponent) {

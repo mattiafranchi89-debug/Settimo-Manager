@@ -8,6 +8,7 @@ import { downloadCsv } from '../lib/bulk';
 import { refreshStats } from '../lib/stats';
 import { parseThresholds, LEAGUE_THRESHOLDS } from '../lib/discipline';
 import { CLUB_STAFF } from '../lib/staffDiscipline';
+import { MODULES } from '../lib/modules';
 import { ConfirmDialog } from '../components/ui';
 import { dayIso } from '../lib/format';
 import { BACKUP_COLLECTIONS, backupRows } from '../lib/backup';
@@ -229,7 +230,9 @@ export default function Impostazioni() {
         </div>
         <div className="row2">
           <Field label="Stagione"><Input value={form.season} onChange={set('season')} /></Field>
-          <Field label="Modulo di riferimento"><Input value={form.defaultModule} onChange={set('defaultModule')} /></Field>
+          <Field label="Modulo di riferimento" hint="Quello da cui parte ogni nuova formazione.">
+            <Select value={MODULES[form.defaultModule] ? form.defaultModule : '4-3-1-2'} onChange={set('defaultModule')} options={Object.keys(MODULES)} />
+          </Field>
         </div>
         <Field label="Frase di chiusura dei messaggi"><Input value={form.closingLine} onChange={set('closingLine')} /></Field>
       </Card>
@@ -289,9 +292,9 @@ export default function Impostazioni() {
 
       <Card title="Come aggiungere una persona">
         <ol style={{ paddingLeft: 20, margin: '0 0 8px' }}>
-          <li>Console Firebase → Authentication → Users → <strong>Aggiungi utente</strong>: inserisci email e una password provvisoria.</li>
-          <li>Comunica email e password all'interessato e digli di fare un primo accesso al sito.</li>
-          <li>Dopo quell'accesso comparirà qui sotto come <em>in attesa</em>: assegnagli il ruolo e diventa operativo.</li>
+          <li>Mandagli l'indirizzo dell'app: nella pagina di accesso tocca <strong>Registrati</strong> e sceglie da sé email e password.</li>
+          <li>Comparirà qui sotto come <em>in attesa</em>: assegnagli il ruolo e diventa operativo.</li>
+          <li>Se è un giocatore, collegalo anche alla sua scheda della rosa.</li>
         </ol>
         <p><small>Chi non ha ancora un ruolo vede solo un avviso di attesa. Le password si cambiano da soli con "Password dimenticata" nella pagina di accesso.</small></p>
       </Card>
@@ -338,7 +341,7 @@ export default function Impostazioni() {
           hint="È la parte finale dell'indirizzo dei widget: .../WidgetV2/Classifica/CODICE. Cambia a ogni stagione.">
           <Input value={form.tuttocampoId || ''} onChange={set('tuttocampoId')} placeholder="bc1d2cc7-2af1-4ed3-bf50-b4c12bf0afaa" />
         </Field>
-        <p><small>Lascia vuoto per nascondere la sezione Campionato.</small></p>
+        <p><small>Serve per risultati, classifica e marcatori di Tuttocampo nella pagina Campionato. Vuoto: la pagina resta, senza quei riquadri.</small></p>
       </Card>
 
       {pending.length > 0 && (
@@ -418,10 +421,14 @@ export default function Impostazioni() {
           ))}
         </div>
         <Alert level="info">
-          <strong>Sola lettura</strong>: vede rosa, calendario, partite e convocazioni, senza poter modificare nulla — adatto ai giocatori.<br />
-          <strong>Direttore sportivo</strong>: come sola lettura, più la visibilità su quote e multe.<br />
-          <strong>Allenatore</strong>: unico ruolo che può pubblicare le convocazioni, oltre a formazioni, presenze e valutazioni.<br />
-          <strong>Dirigente accompagnatore</strong>: come sola lettura ma può gestire logistica, documenti, quote e condividere le convocazioni.<br />
+          <strong>Giocatore</strong> e <strong>Sola lettura</strong>: home con la prossima partita e la convocazione, calendario, squadra, campionato, cassa e il proprio profilo. Nessuna pagina di gestione.<br />
+          <strong>Direttore sportivo</strong>: vede rosa, partite, convocazioni, statistiche, avversari, quote e multe, senza modificare nulla.<br />
+          <strong>Dirigente accompagnatore</strong>: gestisce calendario, rosa, documenti, quote e multe; prepara e invia le convocazioni.<br />
+          <strong>Preparatore portieri</strong>: presenze, bozze di convocazione e scheda avversari.<br />
+          <strong>Preparatore atletico</strong>: solo allenamenti e carico (RPE).<br />
+          <strong>Vice allenatore</strong>: presenze, bozze di convocazione, formazione e scheda gara.<br />
+          <strong>Allenatore</strong>: come il vice; in più infortuni e, con l'amministratore, l'unico che può superare gli avvisi della convocazione.<br />
+          <strong>Amministratore</strong>: tutto, comprese impostazioni, utenti e ruoli.<br />
           I giocatori vanno collegati alla scheda della rosa per vedere i propri dati.
         </Alert>
       </Card>

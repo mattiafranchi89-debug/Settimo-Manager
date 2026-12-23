@@ -10,6 +10,8 @@ import { ResultForm } from './Partite';
 import { Attendance } from './Allenamenti';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
+import { dayKey } from '../lib/trainings';
+import { refreshActiveStats } from '../lib/stats';
 import { errorText } from './Rosa';
 
 const PUBLISHED = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
@@ -85,7 +87,8 @@ function Match({ ev }) {
           <p>{capitalize(fmtLong(ev.date))} · {fmtTime(ev.date)} · {ev.competition}</p>
         </div>
         {hasScore
-          ? <Badge tone={us > them ? 'green' : us === them ? 'grey' : 'red'}>{us}-{them}</Badge>
+          // Nell'ordine del titolo (casa — trasferta), come in Partite e Calendario.
+          ? <Badge tone={us > them ? 'green' : us === them ? 'grey' : 'red'}>{ev.scoreHome}-{ev.scoreAway}</Badge>
           : !past && <Badge tone="red">{countdown(ev.date)}</Badge>}
       </div>
 
@@ -117,7 +120,7 @@ function Match({ ev }) {
       <div className="grouphead">Dopo la partita</div>
       <div className="plist">
         <Step icon="🏁" title="Risultato"
-          status={hasScore ? `${us}-${them}` : past ? 'Da registrare' : 'Non ancora'}
+          status={hasScore ? `${ev.scoreHome}-${ev.scoreAway}` : past ? 'Da registrare' : 'Non ancora'}
           tone={hasScore ? (us > them ? 'green' : us === them ? 'grey' : 'red') : past ? 'orange' : 'grey'}
           meta={ev.resultNotes || (past ? null : 'Si registra a fine gara')}
           onClick={can(role, 'events.write') && past ? () => setEditingResult(true) : null} disabled={!past} />
@@ -138,6 +141,8 @@ function Match({ ev }) {
           try {
             await updateDocument('events', ev.id, { ...r, updatedAt: serverTimestamp() });
             toast('Risultato registrato');
+            // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
+            refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
             setEditingResult(false);
           } catch (e) { toast(errorText(e), 'error'); }
         }} />
@@ -148,6 +153,7 @@ function Match({ ev }) {
 
 function Training({ ev }) {
   const { user } = useAuth();
+  const { club } = useClub();
   const navigate = useNavigate();
   const toast = useToast();
   const role = user?.role;
@@ -160,6 +166,11 @@ function Training({ ev }) {
   const update = async (patch, msg) => {
     try { await updateDocument('events', ev.id, { ...patch, updatedAt: serverTimestamp() }); toast(msg); }
     catch (e) { toast(errorText(e), 'error'); }
+  };
+  /** Annulla o ripristina. Con le presenze già segnate cambia il conto delle sedute di tutti. */
+  const toggleCancelled = async () => {
+    await update({ cancelled: !ev.cancelled, date: ev.date, staffSet: true }, ev.cancelled ? 'Seduta ripristinata' : 'Seduta annullata');
+    if (ev.attendanceSummary?.total) refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
   };
   const canAttend = can(role, 'attendance.write');
 
@@ -194,7 +205,7 @@ function Training({ ev }) {
           <div className="btnrow" style={{ marginTop: 10 }}>
             {!ev.cancelled && <Button size="sm" variant="secondary" onClick={() => setMoving((v) => !v)}>Sposta</Button>}
             <Button size="sm" variant={ev.cancelled ? 'secondary' : 'ghost'}
-              onClick={() => update({ cancelled: !ev.cancelled, date: ev.date }, ev.cancelled ? 'Seduta ripristinata' : 'Seduta annullata')}>
+              onClick={toggleCancelled}>
               {ev.cancelled ? 'Ripristina' : 'Annulla seduta'}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => navigate('/allenamenti')}>Avvisa il gruppo</Button>
@@ -203,7 +214,11 @@ function Training({ ev }) {
         {moving && (
           <div className="btnrow" style={{ marginTop: 10, alignItems: 'center' }}>
             <Input type="datetime-local" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={{ flex: 1 }} />
-            <Button size="sm" disabled={!newDate} onClick={async () => { await update({ date: new Date(newDate) }, 'Seduta spostata'); setMoving(false); }}>Salva</Button>
+            <Button size="sm" disabled={!newDate} onClick={async () => {
+              // Il giorno di partenza resta segnato: il calendario automatico non ci rimette una seduta.
+              await update({ date: new Date(newDate), staffSet: true, movedFrom: ev.movedFrom || dayKey(toDate(ev.date)) }, 'Seduta spostata');
+              setMoving(false);
+            }}>Salva</Button>
           </div>
         )}
       </Card>

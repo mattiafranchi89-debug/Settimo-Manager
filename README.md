@@ -83,7 +83,7 @@ Due regole non negoziabili: i dati sanitari sono visibili solo a chi è autorizz
 2. **Disponibilità della rosa.** Infortuni, squalifiche (dalle schede chiuse e dai comunicati CRL) e assenze della settimana compaiono accanto a ogni nome in convocazione e nella scheda Disponibilità di Andamento (vedi la sezione dedicata più sotto).
 3. **Allenamento.** Crea la seduta → «Segna tutti presenti» → correggi le eccezioni. Tre tap per una seduta.
 4. **Carico interno (sRPE).** Il mister salva le presenze → il preparatore atletico apre la seduta (Allenamenti, chip «RPE», o Statistiche → Carico) → durata della seduta e RPE 0–10 di ogni presente, minuti propri per chi è entrato tardi o uscito prima → TL = RPE × minuti. Si può salvare a metà: chi non ha risposto resta «voto mancante», e la Home del preparatore lo ricorda. Con «Importa elenco» i voti entrano in blocco: un elenco incollato (da Excel, Fogli, WhatsApp: nome, RPE, minuti, nota) o un file .xlsx/.csv, compreso il foglio del preparatore (si prendono le righe del giorno della seduta); i nomi si abbinano ai presenti (anche solo cognome o «Cognome N.»), gli omonimi e i nomi sconosciuti si scelgono a mano, gli assenti per il mister non entrano. Le righe riempiono il modulo: si controlla e si salva. Uno storico intero (il foglio del preparatore con più giorni, data in «Data» o «Giorno») si carica da Carico → «⬆ Importa»: ogni giorno va sulla seduta di quel giorno, solo dove il mister ha registrato le presenze, e nelle sedute già compilate si aggiornano solo i giocatori del file. In Carico c'è anche il «TL settimanale medio» del vecchio foglio (media per giocatore). Il tipo di file si riconosce dal contenuto (anche un Excel scaricato senza estensione); vanno bene anche le risposte di un modulo («Cognome Nome», «Valore RPE», «Giorno allenamento»: se un giocatore risponde due volte vale l'ultima). In Carico: settimana per seduta e per giocatore, andamento della «settimana tipo» e il file Excel con registro (stesse colonne del foglio del preparatore), sedute, giocatori e andamento. Dati in `trainingLoad/{eventId}`: li scrivono solo preparatore e amministratore, e solo su sedute con le presenze registrate; li legge anche l'allenatore.
-5. **Giorno gara.** Formazione sul campo verticale → messaggio con i titolari per chi compila la distinta → scheda gara con gol, cartellini e cambi in tempo reale → «Chiudi gara» → statistiche aggiornate. I minuti si calcolano da soli: i titolari giocano fino al cambio, all'espulsione (anche per doppia ammonizione) o al fischio finale; chi entra conta dal minuto del cambio.
+5. **Giorno gara.** Formazione sul campo verticale → messaggio con i titolari per chi compila la distinta → scheda gara con gol, cartellini e cambi in tempo reale → «Chiudi gara» → statistiche aggiornate. I minuti si calcolano da soli: i titolari giocano fino al cambio, all'espulsione (anche per doppia ammonizione) o al fischio finale; chi entra conta dal minuto del cambio. Due ammonizioni nella stessa gara contano come un'espulsione ovunque (scheda, statistiche, report, disciplina), anche se il rosso non è segnato.
 6. **Statistiche alla squadra.** Statistiche → Giocatori → «📤 Manda alla squadra» (amministratore, allenatore, dirigente accompagnatore): la tabella nell'ordine scelto, con le colonne da tenere (presenze, minuti, gol, cartellini, allenamenti), diventa un'immagine col logo e i totali, da condividere su WhatsApp o scaricare, oppure un testo da incollare. Solo i numeri della tabella: nessun dato sanitario né contatto.
 7. **La stagione del giocatore nel dettaglio.** Nel profilo del giocatore («Il mio profilo», `/io`) la sezione «La tua stagione nel dettaglio» ha due viste (`/io?vista=allenamenti`, `/io?vista=partite`). **Allenamenti**: percentuale di presenza con la media dei compagni, ultime 10 sedute, striscia in corso e migliore, sedute per motivo (presente, giustificato, infortunato, assente), percentuale senza le sedute saltate per infortunio, mese per mese e tutte le sedute del mese con il motivo delle assenze. **Partite**: ogni gara di stagione con risultato, casa/trasferta, competizione, ruolo (titolare fino al minuto dell'uscita, entrato al minuto, in panchina, non convocato, scheda ancora aperta), minuti con la barra del tempo in campo, gol, assist e cartellini; campionato e coppa separati dalle amichevoli, come nelle statistiche. La home del giocatore mostra le ultime sedute e porta alle due viste. I numeri si calcolano con le stesse regole del ricalcolo (`src/lib/playerLog.js`) e tornano con i totali della scheda; si vedono solo i propri dati.
 8. **Scheda gara in PDF.** Scheda gara → «📄 PDF»: un PDF A4 da condividere dal telefono (WhatsApp, mail) o scaricare. Contiene:
@@ -262,6 +262,31 @@ gara in un grafico, i punti a partita con la settimana sopra o sotto la media e
 con pochi o tanti indisponibili (confronto mostrato solo con almeno 3 gare per
 parte) e le settimane senza presenze registrate.
 
+## Squalifiche dei giocatori
+
+Una squalifica si sconta **giocando** le gare della stessa competizione: conta
+la scheda chiusa o il risultato registrato, come per lo staff. Quando arriva un
+risultato (dal comunicato, da Tuttocampo o a mano) le statistiche si
+ricalcolano, così la squalifica scade senza aspettare la chiusura della scheda.
+Le squalifiche confermate dai comunicati scadono da sole; quelle «segnate a
+mano» nella scheda del giocatore restano finché non si tolgono.
+
+Gli avvisi «non gioca da N settimane» e «scelta tecnica» contano anche le gare
+saltate: durante una sosta le settimane passano, le partite no.
+
+## Programma della sosta
+
+`public/data/sosta-natalizia.json` elenca giorno per giorno allenamenti,
+riposi, amichevoli e gare; il Calendario lo mostra fino all'ultimo giorno.
+All'apertura dell'app, chi gestisce il calendario allinea le sedute
+automatiche: annulla quelle nei giorni senza allenamento e crea quelle
+mancanti (`src/lib/trainings.js`). Ciò che decide lo staff vince: una seduta
+ripristinata, spostata (`staffSet`, `movedFrom`) o fatta a mano non si tocca.
+
+Una seduta annullata non conta da nessuna parte (statistiche, report, carico,
+prossimo allenamento, calendario del telefono) e non riceve presenze finché
+non si ripristina.
+
 ## Risultati ufficiali delle partite
 
 All'apertura dell'app, chi gestisce il calendario completa da solo i
@@ -330,7 +355,10 @@ partita** del Settimo (campionato o coppa) e lo rinfresca se esce un nuovo
 comunicato prima della gara. Il campo `availableFrom` fa comparire
 l'aggiornamento in Dashboard e nella scheda Avversari da quel giorno fino
 alla partita; i dati si sommano a quelli inseriti a mano e con «Salva nella
-scheda» diventano parte della scheda in Firestore.
+scheda» diventano parte della scheda in Firestore. Nel campo `suspended` ogni
+voce dice se il giocatore manca: chi è «diffidato», ha già «scontato» o la frase
+«Nessuna squalifica…» non contano fra gli assenti (`splitAbsent` in
+`src/lib/scouting.js`).
 
 ## Statistiche dell'avversario da Tuttocampo
 

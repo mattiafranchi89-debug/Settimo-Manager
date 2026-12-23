@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, addDocument, updateDocument, serverTimestamp, audit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Badge, Sheet, Empty, Loading, useToast, Alert, ConfirmDialog } from '../components/ui';
-import { readDocumentNumber, saveDocumentNumber, deletePlayer } from '../lib/players';
+import { readDocumentNumber, saveDocumentNumber, readCertificateExpiry, deletePlayer } from '../lib/players';
 import { buildInsights } from '../lib/insights';
 import { useClub } from '../lib/db';
 import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, toInputValue, toDate } from '../lib/format';
 import DisciplineRows from '../components/Discipline';
-import { suspendedIn, COMPS, activeSuspension } from '../lib/discipline';
+import { suspendedIn, manualSuspensions, COMPS, activeSuspension } from '../lib/discipline';
 import { can } from '../lib/permissions';
 
 const EMPTY = {
@@ -32,16 +32,29 @@ export default function Rosa() {
   const [editing, setEditing] = useState(null);
   const [detail, setDetail] = useState(null);
   const [removing, setRemoving] = useState(null);
-  const [detailDoc, setDetailDoc] = useState('');
+  // undefined = in lettura; null = non letto (non autorizzato o senza rete); '' = non inserito.
+  const [detailDoc, setDetailDoc] = useState(undefined);
+  // Il certificato medico sta in Documenti, con la sua scadenza: qui si leggeva un
+  // campo della scheda che nessuno compila, e la riga restava sempre vuota.
+  const [detailCert, setDetailCert] = useState(undefined);
   const [injuryFor, setInjuryFor] = useState(null);
   // Come in firestore.rules (isMedical): il dirigente vedeva i pulsanti ma ogni
   // salvataggio veniva rifiutato.
-  const canInjury = ['admin', 'head_coach', 'athletic_trainer'].includes(user?.role);
-  // Lo storico è un campo in più: le regole lo lasciano scrivere solo ad amministratore e allenatore.
-  const canHistory = ['admin', 'head_coach'].includes(user?.role);
+  const canInjury = can(user?.role, 'medical.write');
 
   const writable = can(user?.role, 'players.write');
   const seeMedical = can(user?.role, 'medical.read');
+
+  // La risposta può arrivare quando è già aperto un altro giocatore: vale solo per
+  // chi l'ha chiesta, altrimenti gli si attribuiva il documento del precedente.
+  const openId = useRef(null);
+  const openDetail = async (p) => {
+    openId.current = p.id;
+    setDetail(p); setDetailDoc(undefined); setDetailCert(undefined);
+    const [number, cert] = await Promise.all([readDocumentNumber(p.id), seeMedical ? readCertificateExpiry(p.id) : null]);
+    if (openId.current !== p.id) return;
+    setDetailDoc(number); setDetailCert(cert);
+  };
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -131,7 +144,7 @@ export default function Rosa() {
               <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
               <div className="plist">
                 {list.map((p) => (
-                  <button key={p.id} className="prow" onClick={async () => { setDetail(p); setDetailDoc(await readDocumentNumber(p.id)); }}>
+                  <button key={p.id} className="prow" onClick={() => openDetail(p)}>
                     <span className="prow__num">{p.position}</span>
                     <span className="prow__body">
                       <span className="prow__name">{p.fullName}</span>
@@ -179,14 +192,15 @@ export default function Rosa() {
             ))}
             <div className="spread">
               <span>Ultima partita giocata</span>
-              <Badge tone={insights[detail.id]?.weeksSincePlayed >= 4 ? 'orange' : 'grey'}>
+              <Badge tone={insights[detail.id]?.idleWeeks >= 4 ? 'orange' : 'grey'}>
                 {insights[detail.id]?.lastPlayed ? `${fmtDate(insights[detail.id].lastPlayed)} · ${insights[detail.id].lastMinutes}′` : 'mai'}
               </Badge>
             </div>
             <div className="spread">
               <span>Infortunio</span>
               {detail.injury?.active ? (
-                <Badge tone="blue">{detail.injury.type || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
+                // Il tipo è un dato sanitario: solo a chi è autorizzato, come scritto in fondo alla scheda.
+                <Badge tone="blue">{(seeMedical && detail.injury.type) || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
               ) : <Badge tone="grey">nessuno</Badge>}
             </div>
             {canInjury && (
@@ -201,7 +215,7 @@ export default function Rosa() {
                       await updateDocument('players', detail.id, {
                         // L'ultimo infortunio resta leggibile anche senza storico.
                         injury: { active: false, type: detail.injury.type || '', date: detail.injury.date || null, expectedReturn: null, closedAt: new Date(), daysOut: days },
-                        ...(canHistory ? { injuryHistory: [...(detail.injuryHistory || []), { ...detail.injury, closedAt: new Date(), daysOut: days }] } : {}),
+                        injuryHistory: [...(detail.injuryHistory || []), { ...detail.injury, closedAt: new Date(), daysOut: days }],
                         updatedAt: serverTimestamp()
                       });
                     } catch (e) { toast(errorText(e), 'error'); return; }
@@ -214,17 +228,19 @@ export default function Rosa() {
             )}
             <div className="spread">
               <span>
-                Squalifica decisa dal Giudice Sportivo
-                <small style={{ display: 'block', color: 'var(--muted)' }}>Per squalifiche di più giornate: si toglie a mano quando è scontata.</small>
+                Squalifica segnata a mano
+                <small style={{ display: 'block', color: 'var(--muted)' }}>Resta finché non la togli tu. Quelle confermate dai comunicati sono qui sopra e scadono da sole.</small>
               </span>
               {writable ? (
                 <div className="btnrow" style={{ gap: 4, flexWrap: 'nowrap' }}>
                   {Object.entries(COMPS).map(([key, c]) => {
-                    const on = suspendedIn(detail).includes(key);
+                    // Solo quelle a mano: accendere «Coppa» con una squalifica di campionato
+                    // dal comunicato la trasformava in una a mano, che non scadeva più.
+                    const on = manualSuspensions(detail).includes(key);
                     return (
                       <button key={key} className={`chip ${on ? 'chip--on' : ''}`} style={{ minHeight: 36, padding: '6px 10px' }}
                         onClick={async () => {
-                          const current = suspendedIn(detail);
+                          const current = manualSuspensions(detail);
                           const list = on ? current.filter((k) => k !== key) : [...current, key];
                           const patch = { suspended: list.length > 0, suspendedIn: list, updatedAt: serverTimestamp() };
                           try { await updateDocument('players', detail.id, patch); } catch (e) { toast(errorText(e), 'error'); return; }
@@ -237,7 +253,7 @@ export default function Rosa() {
                     );
                   })}
                 </div>
-              ) : <Badge tone={detail.suspended ? 'purple' : 'grey'}>{detail.suspended ? suspendedIn(detail).map((k) => COMPS[k].label).join(' e ') : 'No'}</Badge>}
+              ) : <Badge tone={suspendedIn(detail).length ? 'purple' : 'grey'}>{suspendedIn(detail).length ? suspendedIn(detail).map((k) => COMPS[k].label).join(' e ') : 'No'}</Badge>}
             </div>
           </div>
 
@@ -246,9 +262,13 @@ export default function Rosa() {
               <tr><th>Ruolo</th><td>{positionLabel(detail.position)}{detail.secondaryPosition ? ` · ${positionLabel(detail.secondaryPosition)}` : ''}</td></tr>
               <tr><th>Nato il</th><td>{fmtDate(detail.birthDate)} ({age(detail.birthDate)} anni)</td></tr>
               {can(user?.role, 'players.contacts') && (
-                <tr><th>Carta d'identità</th><td>{detailDoc === null ? 'non autorizzato' : detailDoc || 'non inserito'}</td></tr>
+                <tr><th>Carta d'identità</th><td>{detailDoc === undefined ? '…' : detailDoc === null ? 'non letto' : detailDoc || 'non inserito'}</td></tr>
               )}
-              {seeMedical && <tr><th>Certificato</th><td>{fmtDate(detail.medicalCertExpiry)}</td></tr>}
+              {seeMedical && (
+                <tr><th>Certificato medico</th><td>{detailCert
+                  ? <span style={certExpired(detailCert) ? { color: 'var(--red)', fontWeight: 600 } : undefined}>{certExpired(detailCert) ? 'scaduto il' : 'scade il'} {fmtDate(detailCert)}</span>
+                  : detailCert === undefined ? '…' : 'non in Documenti'}</td></tr>
+              )}
               {seeMedical && detail.injury?.active && (
                 <tr><th>Infortunio</th><td>{detail.injury.type} — rientro previsto {fmtDate(detail.injury.expectedReturn)}</td></tr>
               )}
@@ -259,7 +279,7 @@ export default function Rosa() {
 
           {writable && (
             <div className="btnrow" style={{ marginTop: 16 }}>
-              <Button onClick={() => { setEditing({ ...detail, numeroDocumento: detailDoc || '', birthDate: toInputValue(detail.birthDate).slice(0, 10) }); setDetail(null); }}>Modifica</Button>
+              <Button onClick={() => { setEditing({ ...detail, numeroDocumento: detailDoc ?? null, birthDate: toInputValue(detail.birthDate).slice(0, 10) }); setDetail(null); }}>Modifica</Button>
               {can(user?.role, 'players.archive') && (
                 <Button variant="ghost" onClick={() => archive(detail)}>
                   {detail.active === false ? 'Riattiva' : 'Archivia'}
@@ -301,6 +321,9 @@ export default function Rosa() {
   );
 }
 
+/** Scaduto da ieri in poi: il giorno della scadenza vale ancora (come in Documenti). */
+const certExpired = (d) => d < new Date(new Date().setHours(0, 0, 0, 0));
+
 function PlayerForm({ initial, onSave, onClose }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
@@ -330,7 +353,8 @@ function PlayerForm({ initial, onSave, onClose }) {
       </div>
       <Field label="Data di nascita"><Input type="date" value={form.birthDate || ''} onChange={set('birthDate')} /></Field>
       <Field label="Numero carta d'identità" hint="Visibile solo ad amministratore, allenatore e dirigente. Serve per compilare la distinta.">
-        <Input value={form.numeroDocumento || ''} onChange={set('numeroDocumento')} placeholder="CA12345AB" />
+        {/* null: il numero salvato non è stato letto; se non lo si riscrive resta com'è (vedi saveDocumentNumber). */}
+        <Input value={form.numeroDocumento || ''} onChange={set('numeroDocumento')} placeholder={form.numeroDocumento === null ? 'non letto: resta quello salvato' : 'CA12345AB'} />
       </Field>
       <div className="btnrow">
         <Button onClick={submit}>Salva</Button>
