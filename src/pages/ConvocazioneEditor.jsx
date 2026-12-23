@@ -13,7 +13,7 @@ import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
 import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
-import { ensureAttendanceSummaries } from '../lib/trainings';
+import { ensureAttendanceSummaries, readReasons } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
 import { useStaffDiscipline, staffAlerts, dayIso } from '../lib/staffDiscipline';
@@ -90,7 +90,8 @@ export default function ConvocazioneEditor() {
     if (!sessions.length) { setUnexcused({}); return undefined; }
     let alive = true;
     ensureAttendanceSummaries(sessions)
-      .then((summaries) => { if (alive) setUnexcused(unexcusedAbsences(sessions, summaries)); })
+      .then((summaries) => readReasons(sessions, summaries))
+      .then((reasons) => { if (alive) setUnexcused(unexcusedAbsences(sessions, reasons)); })
       // Senza i riepiloghi delle sedute vecchie si usano almeno quelli già salvati.
       .catch(() => { if (alive) setUnexcused(unexcusedAbsences(sessions, {})); });
     return () => { alive = false; };

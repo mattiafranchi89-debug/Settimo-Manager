@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit } from '../lib/db';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit, doc, getDoc } from '../lib/db';
+import { db } from '../lib/firebase';
 import { Card, Kpi, Button, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, toDate, countdown, euro } from '../lib/format';
 import { mapsLink, callupFor } from '../lib/callup';
@@ -51,7 +52,17 @@ export default function HomeGiocatore() {
   const insight = useMemo(() => (me ? playerInsight(me, club) : null), [me, club]);
   const s = me?.stats || {};
   // Le ultime sedute segnate, dalle stesse letture della pagina (nessuna in più).
-  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, season: club.season }).slice(0, 8).reverse() : []), [pid, past, club.season]);
+  // Il motivo delle proprie assenze sta nella riga di presenza: si leggono solo quelle (al massimo otto).
+  const [reasons, setReasons] = useState([]);
+  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, rows: reasons, season: club.season }).slice(0, 8).reverse() : []), [pid, past, reasons, club.season]);
+  const awayKey = lastSessions.filter((r) => r.status !== 'presente').map((r) => r.eventId).join('|');
+  useEffect(() => {
+    if (!pid || !awayKey) return undefined;
+    let alive = true;
+    Promise.all(awayKey.split('|').map((id) => getDoc(doc(db, 'attendance', `${id}_${pid}`)).then((d) => (d.exists() ? d.data() : null)).catch(() => null)))
+      .then((rows) => { if (alive) setReasons(rows.filter(Boolean)); });
+    return () => { alive = false; };
+  }, [pid, awayKey]);
   const openMoney = [...myFines, ...myPayments].filter((r) => r.status !== 'saldato');
 
   const birthdays = useMemo(() => {

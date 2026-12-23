@@ -106,7 +106,7 @@ export const TRAINING_STATUS = {
 /**
  * Le sedute di stagione già arrivate (non annullate) in cui il giocatore era in
  * elenco, con il suo stato, dalla più recente. Lo stato viene dal riepilogo salvato sulla
- * seduta; per le sedute senza riepilogo, dalle righe di /attendance.
+ * seduta; il motivo di un'assenza (e le sedute senza riepilogo) dalle proprie righe di /attendance.
  */
 export function trainingLog({ pid, events = [], rows = [], season = null, now = new Date() }) {
   const limit = endOfDay(now);
@@ -116,7 +116,9 @@ export function trainingLog({ pid, events = [], rows = [], season = null, now = 
     .filter((e) => e.type === 'training' && !e.cancelled && (!season || !e.seasonId || e.seasonId === season) && ms(e.date) && ms(e.date) <= limit)
     .map((e) => {
       const s = e.attendanceSummary;
-      const status = s ? ((s.players || []).includes(pid) ? (s.absent?.[pid] || 'presente') : null) : fromRows[e.id] || null;
+      // Con il riepilogo senza motivi (`reserved`) il perché dell'assenza viene dalla propria riga.
+      const away = s?.absent?.[pid];
+      const status = s ? ((s.players || []).includes(pid) ? (away ? (s.reserved && fromRows[e.id]) || away : 'presente') : null) : fromRows[e.id] || null;
       return status ? { eventId: e.id, date: toDate(e.date), status, focus: e.focus || '' } : null;
     })
     .filter(Boolean)

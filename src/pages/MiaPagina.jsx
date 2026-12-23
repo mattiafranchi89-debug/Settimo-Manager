@@ -27,11 +27,8 @@ export default function MiaPagina() {
   const { data: squad } = useCollection('players', useMemo(() => [where('active', '==', true)], []), !!user?.playerId);
   const { data: myVotes } = useCollection('votes', useMemo(() => [where('voterUid', '==', user?.uid || '-')], [user?.uid]), !!user?.playerId);
   const { data: matchStats, loading: sheetsLoading } = useCollection('matchStats', useMemo(() => [where('date', '>=', since)], [since]), !!user?.playerId);
-  // Le righe di presenza servono solo per le sedute vecchie senza riepilogo salvato.
-  // (quella di oggi non ancora segnata non conta: non ha righe comunque).
-  const today0 = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
-  const needRows = events.some((e) => e.type === 'training' && !e.attendanceSummary && toDate(e.date) < today0);
-  const { data: myRows, loading: rowsLoading } = useCollection('attendance', useMemo(() => [where('playerId', '==', user?.playerId || '-')], [user?.playerId]), !!user?.playerId && needRows);
+  // Le proprie righe di presenza: dicono il motivo delle assenze, che sulla seduta (letta da tutti) non c'è.
+  const { data: myRows, loading: rowsLoading } = useCollection('attendance', useMemo(() => [where('playerId', '==', user?.playerId || '-')], [user?.playerId]), !!user?.playerId);
   const [params, setParams] = useSearchParams();
   const view = params.get('vista') === 'partite' ? 'partite' : 'allenamenti';
   const setView = (v) => setParams((p) => { const n = new URLSearchParams(p); n.set('vista', v); return n; }, { replace: true });
@@ -116,7 +113,7 @@ export default function MiaPagina() {
       </div>
 
       <PlayerSeason view={view} onView={setView} matches={myMatches} trainings={myTrainings} teamPct={teamPct}
-        callups={officialCallups} loading={eventsLoading || sheetsLoading || (needRows && rowsLoading)} />
+        callups={officialCallups} loading={eventsLoading || sheetsLoading || rowsLoading} />
 
       {(i.trainingStreak >= 2 || i.startStreak >= 2) && (
         <Card title="Strisce aperte">

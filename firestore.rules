@@ -28,6 +28,8 @@ service cloud.firestore {
     // convocazioni, formazioni, schede gara, presenze, avversari, documenti).
     function isStaff()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach','team_manager']; }
     function isCoach()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach']; }
+    // Chi gestisce il calendario (events.write in src/lib/permissions.js).
+    function isPlanner() { return active() && role() in ['admin','head_coach','assistant_coach','team_manager']; }
     function isMedical() { return active() && role() in ['admin','head_coach']; }
     function isTrainer() { return active() && role() == 'athletic_trainer'; }
     // Reading the ledger: the sporting director is included.
@@ -90,38 +92,66 @@ service cloud.firestore {
     }
 
     // ---------- players ----------
-    // Medical + financial fields are protected at write level here; the app also
-    // hides them at read level. For hard read-level isolation move medical data to
-    // players/{id}/medical/* (sub-collection rule below).
+    // Questo documento lo legge ogni account attivo: niente dati di salute né
+    // contatti. Di un infortunio resta «infortunato» e il rientro previsto; tipo,
+    // date, note e storico stanno in medical, telefono e indirizzo in riservato.
+    // Il controllo vale su ciò che cambia: una versione vecchia dell'app rimasta
+    // aperta su un telefono non può riscriverli qui.
     match /players/{playerId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        let d = request.resource.data;
+        return (!changed.hasAny(['injury']) || d.get('injury', {}).keys().hasOnly(['active','expectedReturn']))
+          && !changed.intersection(d.keys().toSet()).hasAny(['injuryHistory','medicalNotes','medicalCertExpiry',
+                                                             'phone','email','address','emergencyContact','emergencyPhone']);
+      }
+
       allow read: if active();
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isHead()
-                    || (isMedical() && onlyChanged(['injury','updatedAt']))
-                    || (isStaff() && unchanged(['injury','medicalNotes','medicalCertExpiry']))
-                    || (isSelfPlayer(playerId) && onlyChanged(['phone','email','address','emergencyContact','emergencyPhone','photoUrl','updatedAt']));
+      allow create: if isAdmin() && onlyPublic();
+      allow delete: if isAdmin();
+      allow update: if ((isAdmin() || isHead()) && onlyPublic())
+                    || (isTeamManager() && unchanged(['injury']) && onlyPublic())
+                    // Vice e preparatore portieri: solo i numeri ricalcolati dopo presenze e schede gara.
+                    || (isStaff() && onlyChanged(['stats','updatedAt']));
 
       match /medical/{docId} {
         allow read, write: if isMedical();
       }
 
-      // Identity document number: never readable by team-mates.
+      // Numero del documento d'identità e contatti: mai ai compagni.
       match /riservato/{docId} {
         allow read, write: if isAdmin() || isHead() || isTeamManager();
       }
     }
 
     // ---------- events (matches + trainings) ----------
+    // Anche questo lo leggono tutti: il riepilogo delle presenze dice chi c'era,
+    // non perché mancava (i motivi stanno in attendance), e le note tecniche sul
+    // risultato stanno in matchFiles.
     match /events/{eventId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        let d = request.resource.data;
+        return (!changed.hasAny(['attendanceSummary']) || d.attendanceSummary.reserved == true)
+          && !(changed.hasAny(['resultNotes']) && 'resultNotes' in d);
+      }
+
       allow read: if active();
-      allow create, update: if isStaff();
+      allow create: if isPlanner() && onlyPublic();
+      allow update: if (isPlanner() && onlyPublic())
+                    // Il preparatore portieri registra presenze e prepara convocazioni, non sposta le gare.
+                    || (isStaff() && onlyPublic() && onlyChanged(['attendanceSummary','venue','venueAddress','meetingTime','updatedAt']));
       allow delete: if isAdmin() || isHead() || isTeamManager();
     }
 
     // ---------- training attendance ----------
+    // Con il motivo dell'assenza (giustificato, infortunato): lo staff legge tutto,
+    // ognuno solo le proprie righe. I riepiloghi «motivi_…» non hanno playerId.
     match /attendance/{docId} {
-      allow read: if active() && !isTrainer();
-      allow write: if isStaff();
+      allow read: if isStaff() || isSelfPlayer(resource.data.playerId);
+      allow create, update: if isCoach();
+      // Il dirigente può eliminare una seduta: con lei se ne vanno le presenze.
+      allow delete: if isCoach() || isTeamManager();
     }
 
     // ---------- carico interno (sRPE) ----------

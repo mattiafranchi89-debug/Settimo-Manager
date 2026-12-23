@@ -316,6 +316,7 @@ export function unexcusedAbsences(trainings = [], summaries = {}) {
   const out = {};
   trainings.forEach((t) => {
     const s = summaries[t.id] || t.attendanceSummary;
+    if (s?.reserved) return; // senza i motivi non si sa chi era giustificato
     Object.entries(s?.absent || {}).forEach(([pid, status]) => {
       if (status === 'assente') (out[pid] ||= []).push(toDate(t.date));
     });

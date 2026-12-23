@@ -2,6 +2,7 @@ import { collection, doc, getDoc, getDocs, query, where, writeBatch, deleteDoc, 
 import { db } from './firebase';
 import { docRef as reservedRef } from './players';
 import { removeAttachment } from './attachments';
+import { reasonsRef } from './trainings';
 
 /** Deletes documents in chunks — Firestore batches cap at 500 operations. */
 async function deleteRefs(refs, updates = []) {
@@ -52,8 +53,8 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
 
   // Anche eliminare un documento che non esiste passa dalle regole: si tocca
   // solo ciò che c'è.
-  const [event, lineup, stats, load] = await Promise.all([
-    getDoc(doc(db, 'events', eventId)),
+  const [event, reasons, lineup, stats, load] = await Promise.all([
+    getDoc(doc(db, 'events', eventId)), getDoc(reasonsRef(eventId)),
     getDoc(doc(db, 'lineups', eventId)), getDoc(doc(db, 'matchStats', eventId)),
     LOAD_WRITERS.includes(role) ? getDoc(doc(db, 'trainingLoad', eventId)) : null
   ]);
@@ -62,6 +63,7 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
   }
   const closedSheet = stats.exists() && !!stats.data()?.closed;
   const hadResult = event.exists() && event.data().scoreHome != null && event.data().scoreAway != null;
+  if (reasons.exists()) refs.push(reasons.ref);
   if (lineup.exists()) refs.push(lineup.ref);
   if (stats.exists()) refs.push(stats.ref);
   if (load?.exists()) refs.push(load.ref);

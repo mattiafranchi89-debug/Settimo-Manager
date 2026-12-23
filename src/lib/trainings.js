@@ -1,8 +1,10 @@
 // Sedute generate da sole nei giorni fissi, così il calendario corrisponde
 // agli allenamenti reali senza doverle creare a mano.
 
-import { collection, doc, getDocs, query, where, writeBatch, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { useMemo } from 'react';
+import { collection, doc, getDoc, getDocs, query, where, writeBatch, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { useCollection } from './db';
 import { toDate } from './format';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -158,6 +160,44 @@ export function attendanceSummary(rows) {
   return { players, absent, present: players.length - Object.keys(absent).length, total: players.length };
 }
 
+/**
+ * Il riepilogo salvato sulla seduta, che legge ogni account attivo: chi c'era e
+ * chi no, senza il perché. `reserved` dice che «assente» qui non distingue
+ * giustificati e infortunati: i motivi stanno in `reasonsRef`.
+ */
+export const publicSummary = (s) => ({
+  players: s.players || [], absent: Object.fromEntries(Object.keys(s.absent || {}).map((id) => [id, 'assente'])),
+  present: s.present || 0, total: s.total || 0, reserved: true
+});
+
+/** Il riepilogo con i motivi, uno per seduta: in /attendance, che legge solo lo staff (e ognuno le proprie righe). */
+export const reasonsRef = (eventId) => doc(db, 'attendance', `motivi_${eventId}`);
+// Senza `eventId` né `playerId`: non deve comparire fra le righe di presenza di una seduta o di un giocatore.
+export const reasonsDoc = (event, s) => ({
+  summaryOf: event.id, summaryDate: toDate(event.date), players: s.players || [], absent: s.absent || {}, present: s.present || 0, total: s.total || 0
+});
+
+/** I riepiloghi con i motivi delle sedute dal giorno `since`: { idSeduta: riepilogo }. Solo per lo staff. */
+export function useReasons(since, enabled = true) {
+  const { data } = useCollection('attendance', useMemo(() => [where('summaryDate', '>=', since)], [since]), enabled);
+  return useMemo(() => Object.fromEntries(data.map((d) => [d.summaryOf, d])), [data]);
+}
+/** Le sedute con i motivi al posto del riepilogo pubblico, per i calcoli dello staff. */
+export const withReasons = (sessions, reasons) => sessions.map((s) => (s.attendanceSummary && reasons[s.id] ? { ...s, attendanceSummary: reasons[s.id] } : s));
+
+/** Come useReasons, ma per poche sedute e una volta sola: legge solo quelle con assenti. */
+export async function readReasons(sessions, summaries = {}) {
+  const out = {};
+  await Promise.all(sessions.map(async (s) => {
+    const sum = summaries[s.id] || s.attendanceSummary;
+    if (!sum) return;
+    if (!sum.reserved || !Object.keys(sum.absent || {}).length) { out[s.id] = sum; return; }
+    const snap = await getDoc(reasonsRef(s.id));
+    if (snap.exists()) out[s.id] = snap.data();
+  }));
+  return out;
+}
+
 /** Le righe di presenza ricostruite dal riepilogo, nella forma di /attendance. */
 export const rowsFromSummary = (eventId, s) =>
   (s?.players || []).map((playerId) => ({ eventId, playerId, status: s.absent?.[playerId] || 'presente' }));
@@ -189,9 +229,12 @@ export async function ensureAttendanceSummaries(sessions) {
   missing.forEach((id) => { out[id] = attendanceSummary(byEvent[id] || []); });
 
   try {
-    for (let i = 0; i < missing.length; i += 400) {
+    for (let i = 0; i < missing.length; i += 200) {
       const batch = writeBatch(db);
-      missing.slice(i, i + 400).forEach((id) => batch.update(doc(db, 'events', id), { attendanceSummary: out[id] }));
+      missing.slice(i, i + 200).forEach((id) => {
+        batch.update(doc(db, 'events', id), { attendanceSummary: publicSummary(out[id]) });
+        if (out[id].total) batch.set(reasonsRef(id), reasonsDoc(sessions.find((s) => s.id === id), out[id]));
+      });
       await batch.commit();
     }
   } catch (e) {

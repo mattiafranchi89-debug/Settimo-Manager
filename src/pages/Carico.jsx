@@ -7,7 +7,7 @@ import CaricoSheet from '../components/CaricoSheet';
 import CaricoStorico from '../components/CaricoStorico';
 import { can } from '../lib/permissions';
 import { fmtShort, capitalize, seasonStart, toDate, dayIso } from '../lib/format';
-import { ensureAttendanceSummaries } from '../lib/trainings';
+import { ensureAttendanceSummaries, useReasons, withReasons } from '../lib/trainings';
 import { registerRows, sessionStats, weekStats, playerWeek, weekRange, loadable, exportSheets } from '../lib/srpe';
 import { downloadXlsx } from '../lib/xlsx';
 import { errorText } from './Rosa';
@@ -39,7 +39,10 @@ export default function Carico() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canAttend, loading]);
 
-  const sessions = useMemo(() => events.filter((e) => e.type === 'training'), [events]);
+  // I motivi delle assenze (colonna dell'Excel) solo a chi gestisce le presenze.
+  const since = useMemo(() => seasonStart(club.season), [club.season]);
+  const reasons = useReasons(since, canAttend);
+  const sessions = useMemo(() => withReasons(events.filter((e) => e.type === 'training'), reasons), [events, reasons]);
   const names = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p.fullName])), [players]);
   const rows = useMemo(() => registerRows({ sessions, loads, names }), [sessions, loads, names]);
   const stats = useMemo(() => sessionStats(rows), [rows]);

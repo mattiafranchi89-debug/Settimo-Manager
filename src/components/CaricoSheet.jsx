@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { useClub, useCollection, audit } from '../lib/db';
+import { useClub, useCollection, useDoc, audit } from '../lib/db';
 import { Sheet, Button, Field, Input, Alert, Loading, useToast } from './ui';
 import { fmtShort, fmtLong, capitalize, toDate } from '../lib/format';
 import { errorText } from '../pages/Rosa';
@@ -50,6 +50,9 @@ export default function CaricoSheet({ session, user, onClose }) {
   const present = useMemo(() => presentIds(session).sort((a, b) => (names[a] || '').localeCompare(names[b] || '', 'it')), [session, names]);
   const away = (session.attendanceSummary?.players || []).filter((pid) => !present.includes(pid));
   const title = `Carico · ${fmtShort(session.date)}`;
+  const canAttend = can(user.role, 'attendance.write');
+  const { data: reasons } = useDoc('attendance', `motivi_${session.id}`, canAttend);
+  const reasonOf = (pid) => (reasons || session.attendanceSummary)?.absent?.[pid];
 
   if (!loadable(session)) {
     return (
@@ -213,7 +216,7 @@ export default function CaricoSheet({ session, user, onClose }) {
       {away.length > 0 && (
         <p style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10 }}>
           {/* Il motivo dell'assenza (giustificato, infortunato) solo a chi gestisce le presenze. */}
-          Non presenti: {away.map((pid) => `${names[pid] || 'giocatore non più in rosa'}${can(user.role, 'attendance.write') ? ` (${statusLabel(session.attendanceSummary.absent?.[pid]).toLowerCase()})` : ''}`).join(', ')}.
+          Non presenti: {away.map((pid) => `${names[pid] || 'giocatore non più in rosa'}${canAttend ? ` (${statusLabel(reasonOf(pid)).toLowerCase()})` : ''}`).join(', ')}.
           Se qualcuno manca o è di troppo, va corretto nelle presenze.
         </p>
       )}

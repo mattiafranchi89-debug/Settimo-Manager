@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth';
 import { useCollection, addDocument, updateDocument, serverTimestamp, audit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Badge, Sheet, Empty, Loading, useToast, Alert, ConfirmDialog } from '../components/ui';
 import { readDocumentNumber, saveDocumentNumber, readCertificateExpiry, deletePlayer } from '../lib/players';
+import { readMedical, openInjury, closeInjury, publicInjury } from '../lib/medical';
 import { buildInsights } from '../lib/insights';
 import { useClub } from '../lib/db';
 import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, toInputValue, toDate } from '../lib/format';
@@ -37,6 +38,8 @@ export default function Rosa() {
   // Il certificato medico sta in Documenti, con la sua scadenza: qui si leggeva un
   // campo della scheda che nessuno compila, e la riga restava sempre vuota.
   const [detailCert, setDetailCert] = useState(undefined);
+  // Dettagli dell'infortunio dall'archivio riservato: undefined = in lettura, null = non letti.
+  const [detailMed, setDetailMed] = useState(undefined);
   const [injuryFor, setInjuryFor] = useState(null);
   // Come in firestore.rules (isMedical): il dirigente vedeva i pulsanti ma ogni
   // salvataggio veniva rifiutato.
@@ -50,10 +53,10 @@ export default function Rosa() {
   const openId = useRef(null);
   const openDetail = async (p) => {
     openId.current = p.id;
-    setDetail(p); setDetailDoc(undefined); setDetailCert(undefined);
-    const [number, cert] = await Promise.all([readDocumentNumber(p.id), seeMedical ? readCertificateExpiry(p.id) : null]);
+    setDetail(p); setDetailDoc(undefined); setDetailCert(undefined); setDetailMed(undefined);
+    const [number, cert, med] = await Promise.all([readDocumentNumber(p.id), seeMedical ? readCertificateExpiry(p.id) : null, seeMedical ? readMedical(p) : null]);
     if (openId.current !== p.id) return;
-    setDetailDoc(number); setDetailCert(cert);
+    setDetailDoc(number); setDetailCert(cert); setDetailMed(med);
   };
 
   const filtered = useMemo(() => {
@@ -199,28 +202,23 @@ export default function Rosa() {
             <div className="spread">
               <span>Infortunio</span>
               {detail.injury?.active ? (
-                // Il tipo è un dato sanitario: solo a chi è autorizzato, come scritto in fondo alla scheda.
-                <Badge tone="blue">{(seeMedical && detail.injury.type) || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
+                // Il tipo è un dato sanitario: arriva dall'archivio riservato, solo a chi è autorizzato.
+                <Badge tone="blue">{detailMed?.current?.type || 'in corso'}{detail.injury.expectedReturn ? ` · rientro ${fmtDate(detail.injury.expectedReturn)}` : ''}</Badge>
               ) : <Badge tone="grey">nessuno</Badge>}
             </div>
+            {canInjury && detailMed === null && <Alert level="warn">I dettagli dell'infortunio non si leggono (forse manca la rete): riapri la scheda per modificarli.</Alert>}
             {canInjury && (
               <div className="btnrow">
-                <Button size="sm" variant={detail.injury?.active ? 'ghost' : 'secondary'} onClick={() => setInjuryFor(detail)}>
+                <Button size="sm" variant={detail.injury?.active ? 'ghost' : 'secondary'} disabled={!detailMed} onClick={() => setInjuryFor(detail)}>
                   {detail.injury?.active ? 'Aggiorna infortunio' : 'Segna infortunio'}
                 </Button>
                 {detail.injury?.active && (
-                  <Button size="sm" onClick={async () => {
-                    const days = detail.injury.date ? Math.max(1, Math.round((Date.now() - toDate(detail.injury.date).getTime()) / 86400000)) : null;
-                    try {
-                      await updateDocument('players', detail.id, {
-                        // L'ultimo infortunio resta leggibile anche senza storico.
-                        injury: { active: false, type: detail.injury.type || '', date: detail.injury.date || null, expectedReturn: null, closedAt: new Date(), daysOut: days },
-                        injuryHistory: [...(detail.injuryHistory || []), { ...detail.injury, closedAt: new Date(), daysOut: days }],
-                        updatedAt: serverTimestamp()
-                      });
-                    } catch (e) { toast(errorText(e), 'error'); return; }
+                  <Button size="sm" disabled={!detailMed} onClick={async () => {
+                    let days;
+                    try { days = await closeInjury(detail, detailMed.current, user.uid); } catch (e) { toast(errorText(e), 'error'); return; }
                     await audit(user, 'injury.close', detail.id, { name: detail.fullName, days });
-                    setDetail({ ...detail, injury: { active: false } });
+                    setDetailMed({ ...detailMed, current: null });
+                    setDetail({ ...detail, injury: { active: false }, injuryHistory: undefined });
                     toast('Rientro registrato');
                   }}>Rientrato</Button>
                 )}
@@ -270,7 +268,7 @@ export default function Rosa() {
                   : detailCert === undefined ? '…' : 'non in Documenti'}</td></tr>
               )}
               {seeMedical && detail.injury?.active && (
-                <tr><th>Infortunio</th><td>{detail.injury.type} — rientro previsto {fmtDate(detail.injury.expectedReturn)}</td></tr>
+                <tr><th>Infortunio</th><td>{detailMed === undefined ? '…' : detailMed?.current ? `${detailMed.current.type || 'tipo non indicato'}${detailMed.current.date ? ` · dal ${fmtDate(detailMed.current.date)}` : ''}${detailMed.current.note ? ` · ${detailMed.current.note}` : ''}` : 'non letto'}</td></tr>
               )}
             </tbody>
           </table>
@@ -296,13 +294,14 @@ export default function Rosa() {
       {editing && <PlayerForm initial={editing} onSave={save} onClose={() => setEditing(null)} />}
 
       {injuryFor && (
-        <InjuryForm player={injuryFor} onClose={() => setInjuryFor(null)}
+        <InjuryForm player={injuryFor} current={detailMed?.current} onClose={() => setInjuryFor(null)}
           onSave={async (inj) => {
-            try {
-              await updateDocument('players', injuryFor.id, { injury: { ...inj, active: true }, updatedAt: serverTimestamp() });
-            } catch (e) { toast(errorText(e), 'error'); return; }
-            await audit(user, 'injury.open', injuryFor.id, { name: injuryFor.fullName, type: inj.type });
-            setDetail((d) => (d && d.id === injuryFor.id ? { ...d, injury: { ...inj, active: true } } : d));
+            try { await openInjury(injuryFor, inj, user.uid); } catch (e) { toast(errorText(e), 'error'); return; }
+            await audit(user, 'injury.open', injuryFor.id, { name: injuryFor.fullName });
+            if (openId.current === injuryFor.id) {
+              setDetailMed((m) => ({ ...m, current: inj }));
+              setDetail((d) => (d && d.id === injuryFor.id ? { ...d, injury: publicInjury({ ...inj, active: true }), injuryHistory: undefined } : d));
+            }
             setInjuryFor(null);
             toast('Infortunio registrato');
           }} />
@@ -380,8 +379,8 @@ export const emptyStats = () => ({
 });
 
 
-function InjuryForm({ player, onSave, onClose }) {
-  const inj = player.injury || {};
+function InjuryForm({ player, current, onSave, onClose }) {
+  const inj = current || {};
   const [type, setType] = useState(inj.type || 'Muscolare');
   const [date, setDate] = useState(inj.date ? toInputValue(inj.date).slice(0, 10) : toInputValue(new Date()).slice(0, 10));
   const [ret, setRet] = useState(inj.expectedReturn ? toInputValue(inj.expectedReturn).slice(0, 10) : '');
@@ -396,8 +395,8 @@ function InjuryForm({ player, onSave, onClose }) {
         <Field label="Dal"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label="Rientro previsto"><Input type="date" value={ret} onChange={(e) => setRet(e.target.value)} /></Field>
       </div>
-      <Field label="Nota" hint="Visibile solo allo staff autorizzato."><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-      <Alert level="info">Finché l'infortunio è aperto, il giocatore compare con il badge blu e fa scattare un avviso in convocazione.</Alert>
+      <Field label="Nota" hint="La leggono solo amministratore e allenatore."><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      <Alert level="info">Finché l'infortunio è aperto, il giocatore compare con il badge blu e fa scattare un avviso in convocazione. La squadra vede solo «infortunato» e il rientro previsto.</Alert>
       <div className="btnrow">
         <Button onClick={() => onSave({ type, date: date ? new Date(date) : null, expectedReturn: ret ? new Date(ret) : null, note })}>Salva</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>

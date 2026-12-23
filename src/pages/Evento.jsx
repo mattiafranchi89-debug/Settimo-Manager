@@ -173,10 +173,10 @@ function Training({ ev }) {
   };
   const canAttend = can(role, 'attendance.write');
 
-  const attQ = useMemo(() => [where('eventId', '==', ev.id)], [ev.id]);
-  const { data: rows } = useCollection('attendance', attQ);
+  // Presenti e assenti dal riepilogo della seduta: le righe, con i motivi, le legge solo lo staff.
+  const recorded = ev.attendanceSummary?.total || 0;
+  const present = ev.attendanceSummary?.present || 0;
   const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []), canAttend);
-  const present = rows.filter((r) => r.status === 'presente').length;
   // Carico (sRPE): dopo le presenze, per chi lo compila (la vista del mister non cambia).
   const seesLoad = can(role, 'load.write');
   const { data: load } = useDoc('trainingLoad', ev.id, seesLoad);
@@ -224,9 +224,9 @@ function Training({ ev }) {
 
       {!ev.cancelled && <div className="plist" style={{ marginTop: 12 }}>
         <Step icon="✅" title="Presenze"
-          status={rows.length ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
-          tone={rows.length ? 'green' : started ? 'orange' : 'grey'}
-          meta={rows.length ? `${rows.length - present} assenti` : 'Tutti presenti salvo chi segni assente'}
+          status={recorded ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
+          tone={recorded ? 'green' : started ? 'orange' : 'grey'}
+          meta={recorded ? `${recorded - present} assenti` : 'Tutti presenti salvo chi segni assente'}
           onClick={canAttend ? () => setAttending(true) : null} />
         {seesLoad && (
           <Step icon="📈" title="Carico (RPE)"
