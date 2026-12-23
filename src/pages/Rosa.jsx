@@ -11,6 +11,7 @@ import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, t
 import DisciplineRows from '../components/Discipline';
 import { suspendedIn, manualSuspensions, COMPS, activeSuspension } from '../lib/discipline';
 import { can } from '../lib/permissions';
+import { Cartellino } from '../components/Icon';
 
 const EMPTY = {
   fullName: '', position: 'CC', secondaryPosition: '', birthDate: '', numeroDocumento: '',
@@ -119,8 +120,8 @@ export default function Rosa() {
           <p>{filtered.length} giocatori {showArchived ? 'archiviati' : 'in rosa'}</p>
         </div>
         <div className="btnrow">
-          {writable && <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=giocatori')}>⬆ Importa</Button>}
-          {can(user?.role, 'players.create') && <Button size="sm" onClick={() => setEditing({ ...EMPTY })}>＋ Giocatore</Button>}
+          {writable && <Button icon="up" size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=giocatori')}>Importa</Button>}
+          {can(user?.role, 'players.create') && <Button icon="plus" size="sm" onClick={() => setEditing({ ...EMPTY })}>Giocatore</Button>}
         </div>
       </div>
 
@@ -130,7 +131,7 @@ export default function Rosa() {
         <button className={`chip ${filter === 'tutti' ? 'chip--on' : ''}`} onClick={() => setFilter('tutti')}>Tutti</button>
         {GROUPS.map((g) => (
           <button key={g.key} className={`chip ${filter === g.key ? 'chip--on' : ''}`} onClick={() => setFilter(g.key)}>
-            {g.emoji} {g.label}
+            {g.label}
           </button>
         ))}
         <button className={`chip ${showArchived ? 'chip--on' : ''}`} onClick={() => setShowArchived((v) => !v)}>Archiviati</button>
@@ -144,7 +145,7 @@ export default function Rosa() {
           if (!list.length) return null;
           return (
             <div key={g.key}>
-              <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
+              <div className="grouphead">{g.label} <small>{list.length}</small></div>
               <div className="plist">
                 {list.map((p) => (
                   <button key={p.id} className="prow" onClick={() => openDetail(p)}>
@@ -172,17 +173,17 @@ export default function Rosa() {
           <div className="grid grid--kpi" style={{ marginBottom: 14 }}>
             <div className="kpi"><div className="kpi__value">{detail.stats?.appearances || 0}</div><div className="kpi__label">Presenze</div></div>
             <div className="kpi"><div className="kpi__value">{detail.stats?.goals || 0}</div><div className="kpi__label">Gol</div></div>
-            <div className="kpi"><div className="kpi__value">{insights[detail.id]?.attended ?? 0}<small style={{ fontSize: 14 }}>/{insights[detail.id]?.totalTrainings ?? 0}</small></div><div className="kpi__label">Allenamenti</div></div>
+            <div className="kpi"><div className="kpi__value">{insights[detail.id]?.attended ?? 0}<small style={{ fontSize: 'var(--fs-small)' }}>/{insights[detail.id]?.totalTrainings ?? 0}</small></div><div className="kpi__label">Allenamenti</div></div>
             <div className="kpi"><div className="kpi__value">{insights[detail.id]?.minutesLast3 ?? 0}</div><div className="kpi__label">Minuti ultime 3</div></div>
           </div>
 
           <div className="stack" style={{ marginBottom: 12 }}>
             <DisciplineRows player={detail} insight={insights[detail.id]} />
             {(detail.suspensions || []).filter((s) => activeSuspension(s, detail.stats)).map((s) => (
-              <div key={s.source} className="spread" style={{ fontSize: 13.5 }}>
-                <span>🟥 {s.games} {Number(s.games) === 1 ? 'giornata' : 'giornate'} in {COMPS[s.comp]?.label} · {s.note || 'comunicato'}</span>
+              <div key={s.source} className="spread" style={{ fontSize: 'var(--fs-small)' }}>
+                <span><Cartellino tone="red" /> {s.games} {Number(s.games) === 1 ? 'giornata' : 'giornate'} in {COMPS[s.comp]?.label} · {s.note || 'comunicato'}</span>
                 {writable && (
-                  <button className="chip" style={{ minHeight: 32, padding: '4px 10px' }} onClick={async () => {
+                  <button className="chip" onClick={async () => {
                     const list = (detail.suspensions || []).filter((x) => x.source !== s.source);
                     try {
                       await updateDocument('players', detail.id, { suspensions: list, updatedAt: serverTimestamp() });
@@ -236,7 +237,7 @@ export default function Rosa() {
                     // dal comunicato la trasformava in una a mano, che non scadeva più.
                     const on = manualSuspensions(detail).includes(key);
                     return (
-                      <button key={key} className={`chip ${on ? 'chip--on' : ''}`} style={{ minHeight: 36, padding: '6px 10px' }}
+                      <button key={key} className={`chip ${on ? 'chip--on' : ''}`} 
                         onClick={async () => {
                           const current = manualSuspensions(detail);
                           const list = on ? current.filter((k) => k !== key) : [...current, key];
@@ -246,7 +247,7 @@ export default function Rosa() {
                           setDetail({ ...detail, ...patch });
                           toast(on ? `Squalifica in ${c.label} rimossa` : `Squalificato in ${c.label}`);
                         }}>
-                        {on ? '🟥 ' : ''}{c.short === 'camp.' ? 'Campionato' : 'Coppa'}
+                        {c.short === 'camp.' ? 'Campionato' : 'Coppa'}
                       </button>
                     );
                   })}
@@ -264,7 +265,7 @@ export default function Rosa() {
               )}
               {seeMedical && (
                 <tr><th>Certificato medico</th><td>{detailCert
-                  ? <span style={certExpired(detailCert) ? { color: 'var(--red)', fontWeight: 600 } : undefined}>{certExpired(detailCert) ? 'scaduto il' : 'scade il'} {fmtDate(detailCert)}</span>
+                  ? <span style={certExpired(detailCert) ? { color: 'var(--red-text)', fontWeight: 600 } : undefined}>{certExpired(detailCert) ? 'scaduto il' : 'scade il'} {fmtDate(detailCert)}</span>
                   : detailCert === undefined ? '…' : 'non in Documenti'}</td></tr>
               )}
               {seeMedical && detail.injury?.active && (

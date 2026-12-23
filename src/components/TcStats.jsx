@@ -94,7 +94,7 @@ export default function TcStatsCard({ scout }) {
   const partial = Object.entries(s.rankings || {}).filter(([, r]) => r.total > r.shown);
 
   return (
-    <Card title="📊 Numeri da Tuttocampo">
+    <Card title="Numeri da Tuttocampo">
       <div className="stack" style={{ gap: 14 }}>
         {s.highlights?.length > 0 && (
           <ul className="tc-highlights">

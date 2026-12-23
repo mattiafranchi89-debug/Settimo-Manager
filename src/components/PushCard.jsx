@@ -16,9 +16,10 @@ export const TRAINER_PUSH = 'Ricevi un avviso quando un allenamento viene aggiun
 /**
  * Attivazione delle notifiche sul telefono. `compact` è il richiamo in home,
  * che si nasconde una volta attivate o se l'utente lo chiude.
- * `text` sostituisce la descrizione di cosa arriva.
+ * `text` sostituisce la descrizione di cosa arriva; `admin` aggiunge cosa
+ * sistemare sul server, che agli altri non serve.
  */
-export default function PushCard({ compact = false, staff = true, text = '' }) {
+export default function PushCard({ compact = false, staff = true, text = '', admin = false }) {
   const toast = useToast();
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -46,8 +47,8 @@ export default function PushCard({ compact = false, staff = true, text = '' }) {
     if (dismissed || status === 'on' || status === 'unsupported' || status === 'denied') return null;
     return (
       <Alert level="info">
-        <div style={{ fontWeight: 600 }}>🔔 Attiva le notifiche sul telefono</div>
-        <div style={{ fontSize: 13.5 }}>{status === 'ios-home' ? HINT['ios-home'] : what}</div>
+        <div style={{ fontWeight: 600 }}>Attiva le notifiche sul telefono</div>
+        <div style={{ fontSize: 'var(--fs-small)' }}>{status === 'ios-home' ? HINT['ios-home'] : what}</div>
         <div className="btnrow" style={{ marginTop: 8 }}>
           {status === 'off' && <Button size="sm" disabled={busy} onClick={() => run(enablePush, 'Notifiche attivate')}>Attiva</Button>}
           <Button size="sm" variant="ghost" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignorabile */ } }}>Non ora</Button>
@@ -57,12 +58,12 @@ export default function PushCard({ compact = false, staff = true, text = '' }) {
   }
 
   return (
-    <Card title="🔔 Notifiche sul telefono">
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>{what} Vale per questo dispositivo.</p>
+    <Card title="Notifiche sul telefono">
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>{what} Vale per questo dispositivo.</p>
       {HINT[status] && <Alert level={status === 'denied' ? 'warn' : 'info'}>{HINT[status]}</Alert>}
       {!serverReady && status !== 'unsupported' && (
         <Alert level="warn">
-          Il server delle notifiche non è ancora configurato: in Cloudflare manca il segreto <b>VAPID_PRIVATE_KEY</b>.
+          Le notifiche non sono ancora attive{admin ? <>: in Cloudflare manca il segreto <b>VAPID_PRIVATE_KEY</b></> : ' per la squadra'}.
           {status === 'on' ? ' Questo telefono è già iscritto: le notifiche arriveranno appena il server sarà pronto.' : ''}
         </Alert>
       )}

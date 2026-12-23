@@ -90,10 +90,14 @@ export const isPlayerView = (role) => PLAYER_VIEW_ROLES.includes(role);
  * («Convocazione pubblicata», «Partita aggiornata», «Migliore in campo»): le
  * pagine di gestione gli rispondevano «Non hai i permessi». Null: nessun cambio.
  */
-export function playerRedirect(role, pathname = '/') {
+export function playerRedirect(role, pathname = '/', user = null) {
   if (!isPlayerView(role)) return null;
   if (/^\/convocazioni(\/|$)/.test(pathname)) return '/';
-  if (/^\/partite\/[^/]+/.test(pathname)) return '/io';
+  // «I miei numeri» esiste solo per chi ha una scheda in rosa: un dirigente in
+  // sola lettura ci trovava «Account non collegato a un giocatore».
+  const senzaScheda = role === 'readonly' && !user?.playerId;
+  if (senzaScheda && /^\/io(\/|$)/.test(pathname)) return '/';
+  if (/^\/partite\/[^/]+/.test(pathname)) return senzaScheda ? '/' : '/io';
   if (/^\/(partite|allenamenti|evento)(\/|$)/.test(pathname)) return '/calendario';
   return null;
 }
@@ -110,103 +114,85 @@ const TRAINER_PATHS = ['/', '/allenamenti', '/carico', '/impostazioni'];
 export const pathAllowed = (role, pathname = '/') => !isTrainerView(role) || TRAINER_PATHS.includes(pathname.replace(/\/+$/, '') || '/');
 
 /**
- * Menu dello staff a gruppi: poche voci, ognuna una sezione con le sue
- * schede interne (vedi SECTIONS). Le pagine «figlie» (partite, statistiche,
- * comunicati…) restano raggiungibili dalle schede e dai link diretti.
+ * Le pagine del menu, una voce per cosa: lo stesso nome in basso, in «Altro»,
+ * nella barra laterale e in cima alla pagina. `icon` è un nome di components/Icon.
+ * Le pagine «figlie» (partite, statistiche, comunicati…) restano raggiungibili
+ * dalle schede di sezione (vedi SECTIONS) e dai link diretti.
  */
-const NAV_STAFF = [
-  { to: '/', label: 'Home', icon: '🏠', all: true },
-  { to: '/calendario', label: 'Calendario', icon: '📅', all: true, group: 'Squadra' },
-  { to: '/rosa', label: 'Rosa', icon: '👥', perm: 'players.read', group: 'Squadra' },
-  { to: '/campionato', label: 'Campionato', icon: '🏆', all: true, group: 'Squadra' },
-  { to: '/statistiche', label: 'Statistiche', icon: '📊', perm: 'players.read', group: 'Squadra' },
-  { to: '/cassa', label: 'Cassa', icon: '💶', all: true, group: 'Società' },
-  { to: '/documenti', label: 'Documenti', icon: '📁', perm: 'documents.write', group: 'Società' },
-  { to: '/impostazioni', label: 'Impostazioni', icon: '⚙️', all: true, group: 'Account' }
-];
-
-const NAV_TRAINER = [
-  { to: '/', label: 'Home', icon: '🏠', all: true },
-  { to: '/allenamenti', label: 'Allenamenti', icon: '🏃', all: true },
-  { to: '/carico', label: 'Carico', icon: '📈', all: true },
-  { to: '/impostazioni', label: 'Il mio account', icon: '⚙️', all: true }
-];
-
-const NAV_PLAYER = [
-  { to: '/', label: 'Home', icon: '🏠', all: true },
-  { to: '/calendario', label: 'Calendario', icon: '📅', all: true },
-  { to: '/squadra', label: 'Squadra', icon: '👥', all: true },
-  { to: '/campionato', label: 'Campionato', icon: '🏆', all: true },
-  { to: '/io', label: 'Il mio profilo', icon: '🙋', linked: true },
-  { to: '/cassa', label: 'Cassa e quote', icon: '🏺', all: true },
-  { to: '/impostazioni', label: 'Il mio account', icon: '⚙️', all: true }
-];
-
-/** Le cinque voci in fondo allo schermo: le prime quattro più «Altro». */
-export const TABS_STAFF = [
-  { to: '/', label: 'Home', icon: '🏠' },
-  { to: '/calendario', label: 'Calendario', icon: '📅' },
-  { to: '/rosa', label: 'Rosa', icon: '👥' },
-  { to: '/campionato', label: 'Campionato', icon: '🏆' },
-  { to: '/statistiche', label: 'Statistiche', icon: '📊', perm: 'players.read' }
-];
-
-const TABS_TRAINER = [
-  { to: '/', label: 'Home', icon: '🏠' },
-  { to: '/allenamenti', label: 'Allenamenti', icon: '🏃' },
-  { to: '/carico', label: 'Carico', icon: '📈' }
-];
-
-export const TABS_PLAYER = [
-  { to: '/', label: 'Home', icon: '🏠' },
-  { to: '/calendario', label: 'Calendario', icon: '📅' },
-  { to: '/squadra', label: 'Squadra', icon: '👥' },
-  { to: '/io', label: 'Profilo', icon: '🙋' }
-];
+const V = {
+  home: { to: '/', label: 'Home', icon: 'home', all: true },
+  calendario: { to: '/calendario', label: 'Calendario', icon: 'cal', all: true, group: 'Squadra' },
+  allenamenti: { to: '/allenamenti', label: 'Allenamenti', icon: 'watch', all: true, group: 'Squadra' },
+  rosa: { to: '/rosa', label: 'Rosa', icon: 'users', perm: 'players.read', group: 'Squadra' },
+  squadra: { to: '/squadra', label: 'Squadra', icon: 'users', all: true, group: 'Squadra' },
+  campionato: { to: '/campionato', label: 'Campionato', icon: 'cup', all: true, group: 'Squadra' },
+  // Per lo staff la sezione contiene anche la scheda dell'avversario e i comunicati.
+  avversari: { to: '/campionato', label: 'Campionato e avversari', short: 'Campionato', icon: 'cup', all: true, group: 'Squadra' },
+  statistiche: { to: '/statistiche', label: 'Statistiche', icon: 'bars', perm: 'players.read', group: 'Squadra' },
+  carico: { to: '/carico', label: 'Carico', icon: 'trend', all: true, group: 'Squadra' },
+  numeri: { to: '/io', label: 'I miei numeri', icon: 'bars', all: true, group: 'Squadra' },
+  cassa: { to: '/cassa', label: 'Cassa', icon: 'wallet', all: true, group: 'Società' },
+  documenti: { to: '/documenti', label: 'Documenti', icon: 'folder', perm: 'documents.write', group: 'Società' },
+  account: { to: '/impostazioni', label: 'Account e notifiche', short: 'Account', icon: 'gear', all: true, group: 'Account' },
+  impostazioni: { to: '/impostazioni', label: 'Impostazioni', icon: 'gear', all: true, group: 'Account' }
+};
 
 /**
- * Esperienza «classica» (menu e schermate com'erano al 9 ottobre 2026):
- * richiesta per l'allenatore, che con l'app fa poche cose sempre uguali.
- * Per tornare al menu nuovo basta togliere il ruolo da questa lista.
+ * Menu per ruolo: le prime quattro voci stanno nella barra in basso, le altre in
+ * «Altro», senza doppioni. Con quattro voci in tutto «Altro» non serve.
  */
-export const CLASSIC_UX_ROLES = ['head_coach'];
+const MENU = {
+  admin: ['home', 'calendario', 'rosa', 'statistiche', 'avversari', 'cassa', 'documenti', 'impostazioni'],
+  head_coach: ['home', 'allenamenti', 'calendario', 'rosa', 'avversari', 'statistiche', 'cassa', 'account'],
+  assistant_coach: ['home', 'calendario', 'rosa', 'statistiche', 'avversari', 'cassa', 'account'],
+  gk_coach: ['home', 'calendario', 'rosa', 'statistiche', 'avversari', 'cassa', 'account'],
+  team_manager: ['home', 'calendario', 'cassa', 'documenti', 'rosa', 'avversari', 'statistiche', 'account'],
+  sporting_director: ['home', 'calendario', 'avversari', 'rosa', 'statistiche', 'cassa', 'account'],
+  athletic_trainer: ['home', 'allenamenti', 'carico', 'account'],
+  player: ['home', 'calendario', 'squadra', 'numeri', 'campionato', 'cassa', 'account']
+};
+// Chi legge soltanto (dirigenti, genitori) e non ha una scheda in rosa: «I miei
+// numeri» sarebbe una pagina vuota, al suo posto c'è il campionato.
+const MENU_SENZA_SCHEDA = ['home', 'calendario', 'squadra', 'campionato', 'cassa', 'account'];
+
+/**
+ * Esperienza «classica» (menu e schermate com'erano al 9 ottobre 2026), usata
+ * dall'allenatore fino a dicembre 2026. Oggi non la usa nessuno: per tornarci
+ * basta rimettere il ruolo in questa lista, per esempio ['head_coach'].
+ */
+export const CLASSIC_UX_ROLES = [];
 export const isClassicUx = (role) => CLASSIC_UX_ROLES.includes(role);
 
 const NAV_CLASSIC = [
-  { to: '/', label: 'Dashboard', icon: '🏠', all: true },
-  { to: '/rosa', label: 'Rosa', icon: '👥', perm: 'players.read' },
-  { to: '/allenamenti', label: 'Allenamenti', icon: '🏃', all: true },
-  { to: '/convocazioni', label: 'Convocazioni', icon: '📋', all: true },
-  { to: '/partite', label: 'Partite', icon: '⚽', all: true },
-  { to: '/calendario', label: 'Calendario', icon: '📅', all: true },
-  { to: '/campionato', label: 'Campionato', icon: '🏆', all: true },
-  { to: '/statistiche', label: 'Statistiche', icon: '📊', all: true },
-  { to: '/analisi', label: 'Analisi', icon: '📈', all: true },
-  { to: '/documenti', label: 'Documenti', icon: '📁', perm: 'documents.write' },
-  { to: '/quote', label: 'Quote e multe', icon: '💶', perm: 'finance.read' },
-  { to: '/cassa', label: 'Cassa multe', icon: '🏺', all: true },
-  { to: '/importa', label: 'Importazioni', icon: '⬆️', perm: 'players.write' },
-  { to: '/registro', label: 'Registro', icon: '📑', perm: 'audit.read' },
-  { to: '/impostazioni', label: 'Impostazioni', icon: '⚙️', all: true },
-  { to: '/diagnostica', label: 'Diagnostica', icon: '🩺', perm: 'club.manage' }
+  { to: '/', label: 'Home', icon: 'home', all: true },
+  { to: '/allenamenti', label: 'Allenamenti', icon: 'watch', all: true },
+  { to: '/convocazioni', label: 'Convocazioni', icon: 'clip', all: true },
+  { to: '/calendario', label: 'Calendario', icon: 'cal', all: true },
+  { to: '/rosa', label: 'Rosa', icon: 'users', perm: 'players.read' },
+  { to: '/partite', label: 'Partite', icon: 'ball', all: true },
+  { to: '/campionato', label: 'Campionato', icon: 'cup', all: true },
+  { to: '/statistiche', label: 'Statistiche', icon: 'bars', all: true },
+  { to: '/analisi', label: 'Analisi', icon: 'trend', all: true },
+  { to: '/documenti', label: 'Documenti', icon: 'folder', perm: 'documents.write' },
+  { to: '/quote', label: 'Quote e multe', icon: 'wallet', perm: 'finance.read' },
+  { to: '/cassa', label: 'Cassa', icon: 'wallet', all: true },
+  { to: '/importa', label: 'Importazioni', icon: 'up', perm: 'players.write' },
+  { to: '/registro', label: 'Registro', icon: 'list', perm: 'audit.read' },
+  { to: '/impostazioni', label: 'Impostazioni', icon: 'gear', all: true },
+  { to: '/diagnostica', label: 'Diagnostica', icon: 'gear', perm: 'club.manage' }
 ];
 
-const TABS_CLASSIC = [
-  { to: '/', label: 'Home', icon: '🏠' },
-  { to: '/allenamenti', label: 'Allenamenti', icon: '🏃' },
-  { to: '/convocazioni', label: 'Convocazioni', icon: '📋' },
-  { to: '/calendario', label: 'Calendario', icon: '📅' }
-];
-
-export const tabsFor = (role) => (isPlayerView(role) ? TABS_PLAYER : isTrainerView(role) ? TABS_TRAINER : isClassicUx(role) ? TABS_CLASSIC : TABS_STAFF)
-  .filter((t) => !t.perm || can(role, t.perm));
-
-export const NAV = NAV_STAFF;
-
+/** Tutte le voci del menu per questo utente, nell'ordine in cui compaiono. */
 export function navFor(role, user) {
-  const list = isPlayerView(role) ? NAV_PLAYER : isTrainerView(role) ? NAV_TRAINER : isClassicUx(role) ? NAV_CLASSIC : NAV_STAFF;
-  return list.filter((i) => (i.linked ? !!user?.playerId : i.all || can(role, i.perm)));
+  const list = isClassicUx(role) ? NAV_CLASSIC
+    : (isPlayerView(role) ? (user?.playerId ? MENU.player : MENU_SENZA_SCHEDA) : MENU[role] || ['home', 'calendario', 'campionato', 'cassa', 'account']).map((k) => V[k]);
+  return list.filter((i) => i.all || can(role, i.perm));
 }
+
+/** Quante voci stanno nella barra: quattro, e il resto in «Altro». */
+const IN_BASSO = 4;
+export const tabsFor = (role, user) => navFor(role, user).slice(0, IN_BASSO);
+export const moreFor = (role, user) => navFor(role, user).slice(IN_BASSO);
 
 /**
  * Schede interne di ogni sezione. Compaiono in cima alla pagina quando la
@@ -234,7 +220,7 @@ export const SECTIONS = {
   ],
   '/cassa': [
     { to: '/cassa', label: 'Riepilogo', all: true },
-    { to: '/quote', label: 'Movimenti', perm: 'finance.read' }
+    { to: '/quote', label: 'Quote e multe', perm: 'finance.read' }
   ]
 };
 
@@ -261,7 +247,7 @@ export function sectionTabs(pathname, role) {
 
 /** Strumenti che si usano poche volte l'anno: stanno in Impostazioni. */
 export const TOOLS = [
-  { to: '/importa', label: 'Importazioni', icon: '⬆️', perm: 'players.write', hint: 'Rosa, partite e allenamenti da file' },
-  { to: '/registro', label: 'Registro', icon: '📑', perm: 'audit.read', hint: 'Chi ha fatto cosa: pubblicazioni, modifiche, eliminazioni' },
-  { to: '/diagnostica', label: 'Diagnostica', icon: '🩺', perm: 'club.manage', hint: 'Stato di Firebase, regole e dati' }
+  { to: '/importa', label: 'Importazioni', icon: 'up', perm: 'players.write', hint: 'Rosa, partite e allenamenti da file' },
+  { to: '/registro', label: 'Registro', icon: 'list', perm: 'audit.read', hint: 'Chi ha fatto cosa: pubblicazioni, modifiche, eliminazioni' },
+  { to: '/diagnostica', label: 'Diagnostica', icon: 'gear', perm: 'club.manage', hint: 'Stato di Firebase, regole e dati' }
 ];

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import Icon, { Cartellino } from './Icon';
 import { useCollection, updateDocument, serverTimestamp, where, audit } from '../lib/db';
 import { Button, Select, Sheet, Alert, Badge } from './ui';
 import { readStoredReferto, ourSide, proposals } from '../lib/referto';
@@ -104,7 +105,7 @@ export default function StaffRefertiScan({ club, user, onClose, toast }) {
     <Sheet title="Cartellini dello staff dai referti" onClose={busy ? () => {} : onClose}>
       {!rows && (
         <>
-          <p style={{ fontSize: 14 }}>
+          <p style={{ fontSize: 'var(--fs-small)' }}>
             Rileggo {todo.length === 1 ? 'il referto caricato' : `i ${todo.length} referti caricati`} nelle partite giocate di questa stagione e prendo solo la sezione «Provvedimenti» (tecnici e dirigenti).
             Prima di inserire qualcosa nelle schede ti mostro cosa ho letto.
           </p>
@@ -123,29 +124,29 @@ export default function StaffRefertiScan({ club, user, onClose, toast }) {
               const sheet = sheetOf(r.match.id);
               return (
                 <div key={r.match.id} className="card" style={{ padding: 10, margin: 0 }}>
-                  <div className="spread" style={{ fontSize: 14 }}>
+                  <div className="spread" style={{ fontSize: 'var(--fs-small)' }}>
                     <b>{r.match.opponent}</b>
                     <small style={{ color: 'var(--muted)' }}>{fmtShort(r.match.date)} · {r.match.competition}</small>
                   </div>
                   {r.error && (
-                    <div className="spread" style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4, gap: 8 }}>
-                      <span>⚠️ {r.error}</span>
+                    <div className="spread" style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4, gap: 8 }}>
+                      <span><Icon name="warn" size={18} inline /> {r.error}</span>
                       {!r.fatal && <Button size="sm" variant="ghost" disabled={busy} onClick={() => retry(mi)}>Riprova</Button>}
                     </div>
                   )}
-                  {r.items && !r.items.length && <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>Nessun provvedimento allo staff sul referto.</div>}
-                  {r.items?.length > 0 && !sheet && <div style={{ fontSize: 13, color: 'var(--red)', marginTop: 4 }}>Scheda gara non compilata: aprila e carica lì il referto.</div>}
-                  {r.items?.length > 0 && sheet && !sheet.closed && <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>Scheda ancora aperta: conta quando la chiudi.</div>}
+                  {r.items && !r.items.length && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4 }}>Nessun provvedimento allo staff sul referto.</div>}
+                  {r.items?.length > 0 && !sheet && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--red-text)', marginTop: 4 }}>Scheda gara non compilata: aprila e carica lì il referto.</div>}
+                  {r.items?.length > 0 && sheet && !sheet.closed && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4 }}>Scheda ancora aperta: conta quando la chiudi.</div>}
                   {(r.items || []).map((x) => (
                     <div key={x.key} style={{ marginTop: 8, opacity: x.already || !r.on[x.key] ? 0.55 : 1 }}>
-                      <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 600 }}>
+                      <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'var(--fs-small)', fontWeight: 600 }}>
                         <input type="checkbox" disabled={x.already || !sheet} checked={!x.already && !!r.on[x.key]} onChange={(e) => toggle(mi, x.key, e.target.checked)} />
-                        {x.card === 'rossa' ? '🟥 Espulsione' : '🟨 Ammonizione'}
+                        <Cartellino tone={x.card === 'rossa' ? 'red' : 'yellow'} /> {x.card === 'rossa' ? 'Espulsione' : 'Ammonizione'}
                         {x.already && <Badge tone="grey">già in scheda</Badge>}
                       </label>
-                      <div style={{ fontSize: 12.5, color: 'var(--muted)', margin: '2px 0 4px' }}>Sul referto: {x.name}{x.qualifica ? ` · ${x.qualifica}` : ''}</div>
+                      <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', margin: '2px 0 4px' }}>Sul referto: {x.name}{x.qualifica ? ` · ${x.qualifica}` : ''}</div>
                       {!x.already && sheet && (
-                        <Select value={x.staffKey || ''} style={{ minHeight: 38, padding: '4px 8px', fontSize: 13.5 }}
+                        <Select value={x.staffKey || ''} style={{ minHeight: 44, padding: '4px 8px' }}
                           onChange={(e) => {
                             const o = staff.find((p) => p.k === e.target.value);
                             update(mi, x.key, o ? { staffKey: o.k, staffName: o.name, staffRole: o.role } : { staffKey: '', staffName: x.name, staffRole: roleFromText(x.qualifica) });

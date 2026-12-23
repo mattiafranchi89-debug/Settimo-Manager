@@ -72,12 +72,12 @@ export default function Cassa() {
         <Card title="Chi ha alimentato la cassa">
           <div className="stack" style={{ gap: 6 }}>
             {rows.map((r, i) => (
-              <div key={r.name} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 64px', gap: 8, alignItems: 'center', fontSize: 14 }}>
-                <span style={{ fontFamily: 'var(--display)', fontWeight: 700, color: i < 3 ? 'var(--red)' : 'var(--muted)' }}>{i + 1}</span>
+              <div key={r.name} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 64px', gap: 8, alignItems: 'center', fontSize: 'var(--fs-small)' }}>
+                <span style={{ fontFamily: 'var(--display)', fontWeight: 700, color: i < 3 ? 'var(--ink)' : 'var(--muted)' }}>{i + 1}</span>
                 <span>
                   <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
                   <span style={{ display: 'block', background: 'var(--grey-50)', borderRadius: 6, height: 8, overflow: 'hidden', marginTop: 3 }}>
-                    <span style={{ display: 'block', height: '100%', width: `${(r.amount / max) * 100}%`, background: i < 3 ? 'var(--red)' : 'var(--ink-soft)' }} />
+                    <span style={{ display: 'block', height: '100%', width: `${(r.amount / max) * 100}%`, background: i < 3 ? 'var(--ink)' : 'var(--ink-soft)' }} />
                   </span>
                 </span>
                 <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{euro(r.amount)}</span>

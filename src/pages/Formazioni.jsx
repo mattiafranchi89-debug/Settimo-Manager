@@ -231,7 +231,7 @@ function Editor() {
     <>
       <button className="iconbtn" aria-label="Capitano" aria-pressed={captain === id}
         onClick={(e) => { e.stopPropagation(); toggleCaptain(id); }}
-        style={captain === id ? { borderColor: 'var(--red)', color: 'var(--red)' } : undefined}>
+        style={captain === id ? { borderColor: 'var(--red)', color: 'var(--red-text)' } : undefined}>
         Ⓒ
       </button>
       <button className="iconbtn" aria-label="Vice capitano" aria-pressed={vice === id}
@@ -365,7 +365,7 @@ function Editor() {
 
       {saved?.ready && saved.ready.byUid !== user?.uid && (
         <Card title="📝 Pronta per la distinta" className="noprint">
-          <p style={{ marginTop: 0, fontSize: 14 }}>
+          <p style={{ marginTop: 0, fontSize: 'var(--fs-small)' }}>
             {saved.ready.byName || 'Il mister'} l'ha segnata come pronta{toDate(saved.ready.at) ? ` alle ${toDate(saved.ready.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : ''}.
           </p>
           <div className="msgbox">{lineupMessage}</div>
@@ -641,7 +641,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
     <div className="prow" style={starter ? { borderColor: 'var(--red)', background: 'var(--red-soft)' } : undefined}>
       <button onClick={() => setEditing(p)} aria-label={`Numero di ${p.fullName}: ${numbers[p.id] || 'nessuno'}`}
         style={{ width: 44, height: 44, borderRadius: 10, border: 0, flex: '0 0 auto', cursor: 'pointer',
-          background: starter ? 'var(--red)' : 'var(--ink)', color: '#fff', fontFamily: 'var(--display)', fontSize: 19, fontWeight: 700 }}>
+          background: starter ? 'var(--red)' : 'var(--ink)', color: '#fff', fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
         {numbers[p.id] || '–'}
       </button>
       <button onClick={() => toggleStarter(p)} style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, padding: '6px 0', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
@@ -664,7 +664,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
 
       <div className="grouphead">Titolari <small>{starters.length}/11</small></div>
       {starters.length === 0
-        ? <p style={{ fontSize: 13.5, color: 'var(--muted)' }}>Nessun titolare ancora: scegli dalla lista dei convocati qui sotto.</p>
+        ? <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Nessun titolare ancora: scegli dalla lista dei convocati qui sotto.</p>
         : <div className="plist">{[...starters].sort((a, b) => (Number(numbers[a.id]) || 99) - (Number(numbers[b.id]) || 99)).map((p) => <Row key={p.id} p={p} starter />)}</div>}
 
       <div className="grouphead">{starters.length ? 'Panchina' : 'Convocati'} <small>{bench.length}</small></div>
@@ -677,10 +677,10 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
       {/* Barra fissa sopra le schede in basso: stato e invio sempre a portata di pollice. */}
       <div style={{ position: 'sticky', bottom: 'calc(var(--tabbar-h) + 10px + env(safe-area-inset-bottom))', marginTop: 16, zIndex: 20 }}>
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ flex: 1, fontSize: 13.5 }}>
+          <div style={{ flex: 1, fontSize: 'var(--fs-small)' }}>
             <b style={{ color: starters.length === 11 ? 'var(--green)' : 'var(--red)' }}>{starters.length}/11</b> titolari
-            {starters.length > 0 && !hasGk && <div style={{ color: 'var(--red)', fontSize: 12 }}>Manca il portiere</div>}
-            {starters.length === 11 && !captain && <div style={{ color: 'var(--muted)', fontSize: 12 }}>Capitano non indicato</div>}
+            {starters.length > 0 && !hasGk && <div style={{ color: 'var(--red-text)', fontSize: 'var(--fs-small)' }}>Manca il portiere</div>}
+            {starters.length === 11 && !captain && <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>Capitano non indicato</div>}
           </div>
           {onReady ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
@@ -688,7 +688,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
                 {isReady ? '✅ Pronta · aggiorna' : `✅ Pronta per ${readyName}`}
               </Button>
               <button onClick={send} disabled={starters.length !== 11 || sending}
-                style={{ background: 'none', border: 0, color: 'var(--muted)', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}>
+                style={{ background: 'none', border: 0, color: 'var(--muted)', fontSize: 'var(--fs-small)', textDecoration: 'underline', cursor: 'pointer' }}>
                 oppure mandala su WhatsApp
               </button>
             </div>
@@ -702,7 +702,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
 
       {editing && (
         <Sheet title={editing.fullName} onClose={() => setEditing(null)}>
-          <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
             Scegli il numero. Se è già di un altro, i due numeri si scambiano.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
@@ -711,12 +711,12 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
               const mine = numbers[editing.id] === n;
               return (
                 <button key={n} onClick={() => { pickNumber(editing, n); setEditing(null); }}
-                  style={{ minHeight: 48, borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 17,
+                  style={{ minHeight: 48, borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-head)',
                     border: `2px solid ${mine ? 'var(--red)' : 'var(--line)'}`,
                     background: mine ? 'var(--red)' : owner ? 'var(--grey-50, #f3f3f3)' : 'var(--surface)',
                     color: mine ? '#fff' : owner ? 'var(--muted)' : 'var(--ink)' }}>
                   {n}
-                  {owner && <span style={{ display: 'block', fontSize: 9.5, fontWeight: 600 }}>{numberTag(owner.fullName)}</span>}
+                  {owner && <span style={{ display: 'block', fontSize: 'var(--fs-tiny)', fontWeight: 600 }}>{numberTag(owner.fullName)}</span>}
                 </button>
               );
             })}
@@ -780,7 +780,7 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
     <Sheet title="Formazione da WhatsApp" onClose={onClose}>
       {!rows && (
         <>
-          <p style={{ fontSize: 13.5, marginTop: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', marginTop: 0 }}>
             Fai lo screenshot della lista che ti ha mandato il mister (numero e cognome per riga, «cap» e «v cap» per le fasce) e caricalo qui.
           </p>
           <div className="btnrow" style={{ marginBottom: 10 }}>
@@ -811,7 +811,7 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
 
       {rows && plan && (
         <>
-          <p style={{ fontSize: 13.5, marginTop: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', marginTop: 0 }}>
             Controlla gli abbinamenti: a sinistra cosa ha scritto il mister, a destra il giocatore. Correggi dove serve.
           </p>
           {doubts.length > 0 && <Alert level="info"><b>Da controllare:</b> {doubts.join(' · ')}</Alert>}
@@ -819,7 +819,7 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
             {rows.map((r) => (
               <div key={r.key} className="prow" style={{ flexWrap: 'wrap', gap: 6 }}>
                 <span className="prow__num">{r.number ?? '–'}</span>
-                <span style={{ flex: '1 1 90px', fontSize: 13.5, color: 'var(--muted)' }}>
+                <span style={{ flex: '1 1 90px', fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
                   «{r.text}»{r.captain ? ' · C' : ''}{r.vice ? ' · VC' : ''}
                 </span>
                 <Select value={r.playerId} onChange={(e) => setRow(r.key, { playerId: e.target.value })}
@@ -832,7 +832,7 @@ function FromChat({ players, pool, callup, byId, slotList, onApply, onClose }) {
             ))}
           </div>
 
-          <div style={{ fontSize: 13.5, margin: '10px 0' }}>
+          <div style={{ fontSize: 'var(--fs-small)', margin: '10px 0' }}>
             {plan.starters} titolari · {plan.bench} in panchina
             {plan.captain && ` · C ${byId[plan.captain]?.fullName}`}{plan.vice && ` · VC ${byId[plan.vice]?.fullName}`}
           </div>

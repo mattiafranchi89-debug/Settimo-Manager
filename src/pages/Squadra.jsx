@@ -71,15 +71,15 @@ export default function Squadra() {
       )}
 
       {scorers.length > 0 && (
-        <Card title="⚽ I nostri marcatori">
+        <Card title="I nostri marcatori">
           <div className="plist">
             {scorers.map((p, i) => (
               <div key={p.id} className="prow">
-                <span className="prow__num" style={i === 0 ? { background: 'var(--red)' } : undefined}>{i + 1}</span>
+                <span className="prow__num">{i + 1}</span>
                 <span className="prow__body">
                   <span className="prow__name">{p.fullName}{p.id === user?.playerId ? ' — sei tu' : ''}</span>
                 </span>
-                <Badge tone={i === 0 ? 'red' : 'grey'}>{p.stats.goals} {p.stats.goals === 1 ? 'gol' : 'gol'}</Badge>
+                <Badge tone="grey">{p.stats.goals} {p.stats.goals === 1 ? 'gol' : 'gol'}</Badge>
               </div>
             ))}
           </div>
@@ -91,7 +91,7 @@ export default function Squadra() {
         if (!list.length) return null;
         return (
           <div key={g.key}>
-            <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
+            <div className="grouphead">{g.label} <small>{list.length}</small></div>
             <div className="plist">
               {list.map((p) => (
                 <div key={p.id} className="prow">

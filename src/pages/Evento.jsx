@@ -42,7 +42,7 @@ function Step({ icon, title, status, tone = 'grey', meta, onClick, disabled }) {
         {meta && <span className="prow__meta"><span>{meta}</span></span>}
       </span>
       {status && <Badge tone={tone}>{status}</Badge>}
-      {clickable && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18, marginLeft: 4 }}>›</span>}
+      {clickable && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 'var(--fs-head)', marginLeft: 4 }}>›</span>}
     </button>
   );
 }
@@ -84,7 +84,7 @@ function Match({ ev }) {
     <>
       <div className="pagehead">
         <div>
-          <h1 style={{ fontSize: 22 }}>{ev.home === false ? `${ev.opponent} — ${club.clubName}` : `${club.clubName} — ${ev.opponent}`}</h1>
+          <h1 style={{ fontSize: 'var(--fs-head)' }}>{ev.home === false ? `${ev.opponent} — ${club.clubName}` : `${club.clubName} — ${ev.opponent}`}</h1>
           <p>{capitalize(fmtLong(ev.date))} · {fmtTime(ev.date)} · {ev.competition}</p>
         </div>
         {hasScore
@@ -94,8 +94,8 @@ function Match({ ev }) {
       </div>
 
       <Card>
-        <div style={{ fontSize: 14 }}>📍 {ev.venue || club.homeStadium}{ev.venueAddress ? ` · ${ev.venueAddress}` : ''}</div>
-        {ev.meetingTime && <div style={{ fontSize: 14, marginTop: 2 }}>⏰ Ritrovo {fmtTime(ev.meetingTime)}</div>}
+        <div style={{ fontSize: 'var(--fs-small)' }}>📍 {ev.venue || club.homeStadium}{ev.venueAddress ? ` · ${ev.venueAddress}` : ''}</div>
+        {ev.meetingTime && <div style={{ fontSize: 'var(--fs-small)', marginTop: 2 }}>⏰ Ritrovo {fmtTime(ev.meetingTime)}</div>}
         <div className="btnrow" style={{ marginTop: 10 }}>
           {(ev.venueAddress || ev.venue) && (
             <Button size="sm" variant="secondary" as="a" target="_blank" rel="noopener noreferrer"
@@ -192,15 +192,15 @@ function Training({ ev }) {
     <>
       <div className="pagehead">
         <div>
-          <h1 style={{ fontSize: 22 }}>{ev.focus || 'Allenamento'}</h1>
+          <h1 style={{ fontSize: 'var(--fs-head)' }}>{ev.focus || 'Allenamento'}</h1>
           <p>{capitalize(fmtLong(ev.date))} · {fmtTime(ev.date)}</p>
         </div>
         {date > new Date() && <Badge tone="grey">{countdown(ev.date)}</Badge>}
       </div>
 
       <Card>
-        <div style={{ fontSize: 14 }}>📍 {ev.venue || '—'}</div>
-        {ev.notes && <div style={{ fontSize: 14, marginTop: 6, whiteSpace: 'pre-wrap' }}>{ev.notes}</div>}
+        <div style={{ fontSize: 'var(--fs-small)' }}>📍 {ev.venue || '—'}</div>
+        {ev.notes && <div style={{ fontSize: 'var(--fs-small)', marginTop: 6, whiteSpace: 'pre-wrap' }}>{ev.notes}</div>}
         {ev.cancelled && <Alert level="warn">Seduta annullata.</Alert>}
         {canEdit && (
           <div className="btnrow" style={{ marginTop: 10 }}>

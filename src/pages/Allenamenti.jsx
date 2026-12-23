@@ -356,7 +356,7 @@ export function Attendance({ session, players: squad, user, onClose }) {
 
   return (
     <Sheet title={`Presenze · ${fmtShort(session.date)}`} onClose={onClose}>
-      <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{capitalize(fmtLong(session.date))} · {session.venue}</p>
+      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{capitalize(fmtLong(session.date))} · {session.venue}</p>
       <Alert level="info">Tocca solo chi <strong>manca</strong>. Tutti gli altri risultano presenti.</Alert>
 
       <div className="chiprow">
@@ -394,7 +394,7 @@ export function Attendance({ session, players: squad, user, onClose }) {
         })}
       </div>
 
-      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 8 }}>
         Per chi manca: A = assente · G = giustificato · I = infortunato
       </p>
 

@@ -276,7 +276,7 @@ export default function SchedaGara() {
 
       {canWrite && closed && (
         <Card title="Referto arbitrale">
-          <p style={{ fontSize: 13.5, margin: '0 0 10px' }}>
+          <p style={{ fontSize: 'var(--fs-small)', margin: '0 0 10px' }}>
             Rileggi il referto per correggere sostituzioni e cartellini: ti mostro cosa cambia prima di inserirlo, poi le statistiche dei giocatori si ricalcolano da sole.
           </p>
           <RefertoButtons reading={reading} onPhoto={onRefertoPhoto} />
@@ -523,7 +523,7 @@ function StaffCardForm({ club, onSave, onClose }) {
 function CauseSelect({ value, onChange, compact = false, mine = false }) {
   return (
     <Select value={value || ''} onChange={(e) => onChange(e.target.value || null)} aria-label={mine ? 'Come è nato il gol' : 'Causa del gol subito'}
-      style={compact ? { marginTop: 4, minHeight: 34, padding: '4px 8px', fontSize: 13, width: 'auto', maxWidth: '100%' } : undefined}>
+      style={compact ? { marginTop: 4, minHeight: 34, padding: '4px 8px', fontSize: 'var(--fs-small)', width: 'auto', maxWidth: '100%' } : undefined}>
       <option value="">{compact ? 'Causa del gol…' : 'Non indicata'}</option>
       {CAUSE_GROUPS.map((g) => (
         <optgroup key={g.key} label={g.label}>
@@ -689,7 +689,7 @@ function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onCl
   const theirSubs = (data.sostituzioni?.[other] || []).length;
 
   const PlayerPick = ({ value, onChange, n }) => (
-    <Select value={value || ''} onChange={(e) => onChange(e.target.value || null)} style={{ minHeight: 38, padding: '4px 8px', fontSize: 13.5 }}>
+    <Select value={value || ''} onChange={(e) => onChange(e.target.value || null)} style={{ minHeight: 38, padding: '4px 8px', fontSize: 'var(--fs-small)' }}>
       <option value="">{n != null ? `n. ${n} — scegli` : 'scegli'}</option>
       {onSheet.map((p) => <option key={p.id} value={p.id}>{lineup?.numbers?.[p.id] ? `${lineup.numbers[p.id]} · ` : ''}{p.fullName}</option>)}
     </Select>
@@ -697,13 +697,13 @@ function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onCl
 
   return (
     <Sheet title="Controlla il referto" onClose={onClose}>
-      <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{data.competizione}{data.data ? ` · ${data.data.split('-').reverse().join('/')}` : ''}</div>
+      <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>{data.competizione}{data.data ? ` · ${data.data.split('-').reverse().join('/')}` : ''}</div>
       <div className="row2" style={{ marginTop: 8 }}>
         <Field label={data.ospitante || 'Ospitante'}><Input type="number" min="0" inputMode="numeric" value={score.home} onChange={(e) => setScore((s) => ({ ...s, home: e.target.value }))} /></Field>
         <Field label={data.ospitata || 'Ospitata'}><Input type="number" min="0" inputMode="numeric" value={score.away} onChange={(e) => setScore((s) => ({ ...s, away: e.target.value }))} /></Field>
       </div>
       <div className="chiprow" style={{ marginBottom: 10 }}>
-        <span style={{ fontSize: 13.5, alignSelf: 'center' }}>Noi siamo:</span>
+        <span style={{ fontSize: 'var(--fs-small)', alignSelf: 'center' }}>Noi siamo:</span>
         {['ospitante', 'ospitata'].map((s) => (
           <button key={s} className={`chip ${side === s ? 'chip--on' : ''}`} onClick={() => changeSide(s)}>{s === 'ospitante' ? 'di casa' : 'in trasferta'}</button>
         ))}
@@ -717,23 +717,23 @@ function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onCl
         </Alert>
       )}
 
-      {items.length === 0 ? <p style={{ fontSize: 14 }}>Nessuna sostituzione, ammonizione o espulsione per noi sul referto.</p> : (
+      {items.length === 0 ? <p style={{ fontSize: 'var(--fs-small)' }}>Nessuna sostituzione, ammonizione o espulsione per noi sul referto.</p> : (
         <div className="stack" style={{ gap: 8 }}>
           {items.map((x) => (
             <div key={x.key} className="card" style={{ padding: 10, margin: 0, opacity: isIn(x) ? 1 : 0.5 }}>
               <div className="spread">
-                <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600, fontSize: 14 }}>
+                <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600, fontSize: 'var(--fs-small)' }}>
                   <input type="checkbox" checked={isIn(x)} onChange={(e) => setInclude((v) => ({ ...v, [x.key]: e.target.checked }))} />
                   {x.type === 'staff' ? (x.card === 'rossa' ? '🟥 Espulsione staff' : '🟨 Ammonizione staff') : KIND[x.type]}
                 </label>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-small)' }}>
                   min <Input type="number" inputMode="numeric" value={x.minute ?? ''} placeholder="?" onChange={(e) => update(x.key, { minute: e.target.value === '' ? null : Number(e.target.value) })}
                     style={{ width: 56, minHeight: 34, padding: '2px 6px', textAlign: 'center' }} />
                 </span>
               </div>
               {x.type === 'sostituzione' && (
                 <div className="stack" style={{ gap: 6, marginTop: 8 }}>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Sul referto: esce {x.number ?? '?'}, entra {x.inNumber ?? '?'} · {x.raw}</div>
+                  <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Sul referto: esce {x.number ?? '?'}, entra {x.inNumber ?? '?'} · {x.raw}</div>
                   <div className="row2">
                     <Field label="Esce"><PlayerPick value={x.playerId} n={x.number} onChange={(v) => update(x.key, { playerId: v })} /></Field>
                     <Field label="Entra"><PlayerPick value={x.playerInId} n={x.inNumber} onChange={(v) => update(x.key, { playerInId: v })} /></Field>
@@ -742,15 +742,15 @@ function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onCl
               )}
               {(x.type === 'gialla' || x.type === 'rossa') && (
                 <div style={{ marginTop: 8 }}>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 4 }}>Sul referto: {x.number ?? '?'} {x.name || ''}</div>
+                  <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 4 }}>Sul referto: {x.number ?? '?'} {x.name || ''}</div>
                   <PlayerPick value={x.playerId} n={x.number} onChange={(v) => update(x.key, { playerId: v })} />
                 </div>
               )}
-              {x.type === 'gol_subito' && <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>Dal risultato: il minuto non è sul referto.</div>}
+              {x.type === 'gol_subito' && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4 }}>Dal risultato: il minuto non è sul referto.</div>}
               {x.type === 'staff' && (
                 <div style={{ marginTop: 8 }}>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 4 }}>Sul referto: {x.name}{x.qualifica ? ` · ${x.qualifica}` : ''}</div>
-                  <Select value={x.staffKey || ''} style={{ minHeight: 38, padding: '4px 8px', fontSize: 13.5 }}
+                  <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 4 }}>Sul referto: {x.name}{x.qualifica ? ` · ${x.qualifica}` : ''}</div>
+                  <Select value={x.staffKey || ''} style={{ minHeight: 38, padding: '4px 8px', fontSize: 'var(--fs-small)' }}
                     onChange={(e) => {
                       const o = staff.find((p) => p.k === e.target.value);
                       update(x.key, o ? { staffKey: o.k, staffName: o.name, staffRole: o.role } : { staffKey: '', staffName: x.name, staffRole: roleFromText(x.qualifica) });
@@ -765,8 +765,8 @@ function RefertoReview({ data, match, club, lineup, onSheet, byId, onApply, onCl
         </div>
       )}
 
-      {theirCards.length > 0 && <p style={{ fontSize: 12.5, color: 'var(--muted)' }}>Avversari (non salvati): {theirCards.join(' · ')}</p>}
-      <p style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+      {theirCards.length > 0 && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Avversari (non salvati): {theirCards.join(' · ')}</p>}
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
         I marcatori non sono sul referto: aggiungili con «Gol». Ammonizioni ed espulsioni non hanno il minuto: se lo conosci, scrivilo. I cartellini allo staff contano per le sue diffide e squalifiche, non per i giocatori.
       </p>
       <div className="btnrow">
@@ -787,11 +787,11 @@ function StepRow({ n, done, title, children }) {
   return (
     <div style={{ display: 'flex', gap: 12, padding: '10px 0', borderTop: n > 1 ? '1px solid var(--line-soft)' : 'none' }}>
       <span aria-hidden="true" style={{
-        width: 28, height: 28, borderRadius: '50%', flex: '0 0 auto', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14,
+        width: 28, height: 28, borderRadius: '50%', flex: '0 0 auto', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 'var(--fs-small)',
         background: done ? 'var(--green)' : 'var(--ink)', color: '#fff'
       }}>{done ? '✓' : n}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 15 }}>{title}</div>
+        <div style={{ fontWeight: 700, fontSize: 'var(--fs-body)' }}>{title}</div>
         <div style={{ marginTop: 6 }}>{children}</div>
       </div>
     </div>
@@ -839,17 +839,17 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
       <StepRow n={1} done={hasScore && !editScore} title="Risultato">
         {hasScore && !editScore ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700 }}>{homeName} {match.scoreHome} – {match.scoreAway} {awayName}</span>
+            <span style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>{homeName} {match.scoreHome} – {match.scoreAway} {awayName}</span>
             <button className="chip" style={{ minHeight: 32, padding: '4px 10px' }} onClick={() => { setHome(String(match.scoreHome)); setAway(String(match.scoreAway)); setEditScore(true); }}>Modifica</button>
           </div>
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13.5 }}>{homeName}</span>
+              <span style={{ fontSize: 'var(--fs-small)' }}>{homeName}</span>
               <Input type="number" min="0" inputMode="numeric" value={home} onChange={(e) => setHome(e.target.value)} style={{ width: 56, textAlign: 'center' }} />
               <span>–</span>
               <Input type="number" min="0" inputMode="numeric" value={away} onChange={(e) => setAway(e.target.value)} style={{ width: 56, textAlign: 'center' }} />
-              <span style={{ fontSize: 13.5 }}>{awayName}</span>
+              <span style={{ fontSize: 'var(--fs-small)' }}>{awayName}</span>
               <Button size="sm" disabled={home === '' || away === ''} onClick={saveScore}>Salva</Button>
             </div>
             <small style={{ color: 'var(--muted)' }}>Oppure carica il referto: il risultato si compila da solo.</small>
@@ -858,7 +858,7 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
       </StepRow>
 
       <StepRow n={2} done={refertoDone} title={refertoDone ? 'Referto letto' : 'Referto arbitrale'}>
-        <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>
+        <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 6 }}>
           {refertoDone ? 'Sostituzioni e cartellini inseriti. Ricarica la foto se serve correggere.' : 'Sostituzioni, ammonizioni ed espulsioni dalla foto del referto.'}
         </div>
         {photoButtons}
@@ -867,12 +867,12 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
 
       <StepRow n={3} done={hasScore && ourGoals === Number(us)} title="Marcatori">
         {!hasScore ? <small style={{ color: 'var(--muted)' }}>Prima il risultato.</small>
-          : ourGoals > us ? <span style={{ fontSize: 14 }}>{ourGoals} gol assegnati, il risultato ne dice {us}: togli quelli in più dalla cronologia.</span>
-          : us === 0 ? <span style={{ fontSize: 14 }}>Nessun gol da assegnare.</span>
-          : ourGoals === Number(us) ? <span style={{ fontSize: 14 }}>{ourGoals} su {us} gol assegnati.</span>
+          : ourGoals > us ? <span style={{ fontSize: 'var(--fs-small)' }}>{ourGoals} gol assegnati, il risultato ne dice {us}: togli quelli in più dalla cronologia.</span>
+          : us === 0 ? <span style={{ fontSize: 'var(--fs-small)' }}>Nessun gol da assegnare.</span>
+          : ourGoals === Number(us) ? <span style={{ fontSize: 'var(--fs-small)' }}>{ourGoals} su {us} gol assegnati.</span>
           : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 14 }}>{ourGoals} su {us} gol assegnati</span>
+              <span style={{ fontSize: 'var(--fs-small)' }}>{ourGoals} su {us} gol assegnati</span>
               <Button size="sm" onClick={onScorers}>Chi ha segnato?</Button>
             </div>
           )}
@@ -884,7 +884,7 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
         return against.length > 0 && (
           <StepRow n={4} done={withCause === against.length} title="Gol subiti: come sono nati">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 14 }}>{withCause} su {against.length} con la causa</span>
+              <span style={{ fontSize: 'var(--fs-small)' }}>{withCause} su {against.length} con la causa</span>
               <Button size="sm" variant={withCause === against.length ? 'ghost' : 'primary'} onClick={onConceded}>{withCause ? 'Modifica' : 'Indica la causa'}</Button>
             </div>
             <small style={{ color: 'var(--muted)' }}>Facoltativo: serve all'analisi dei gol subiti.</small>
@@ -894,7 +894,7 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
 
       <StepRow n={events.some((e) => e.type === 'gol_subito') ? 5 : 4} done={false} title="Chiudi la partita">
         {hasScore && ourGoals !== us && (
-          <small style={{ display: 'block', color: 'var(--red)', marginBottom: 6 }}>
+          <small style={{ display: 'block', color: 'var(--red-text)', marginBottom: 6 }}>
             Gol registrati {ourGoals}, risultato {us}: controlla prima di chiudere.
           </small>
         )}

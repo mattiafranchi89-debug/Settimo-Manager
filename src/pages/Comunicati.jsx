@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Card, Badge, Empty, Loading, Alert } from '../components/ui';
+import Icon from '../components/Icon';
+import { Card, Badge, Button, Empty, Loading, Alert } from '../components/ui';
 import { useCrl, sortCrl, CRL_TYPES, fmtIso, CrlItem } from '../lib/crl';
 
 /**
@@ -44,7 +45,7 @@ export default function Comunicati() {
           <button className={`chip ${!type ? 'chip--on' : ''}`} onClick={() => setType('')}>Tutti</button>
           {types.map((t) => (
             <button key={t} className={`chip ${type === t ? 'chip--on' : ''}`} onClick={() => setType(t)}>
-              {CRL_TYPES[t]?.icon} {CRL_TYPES[t]?.label || t}
+              {CRL_TYPES[t]?.label || t}
             </button>
           ))}
         </div>
@@ -62,14 +63,12 @@ export default function Comunicati() {
             {g.items.map((i) => <CrlItem key={i.id} item={i} />)}
           </div>
           {g.url && (
-            <a href={g.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: 10, fontSize: 13.5 }}>
-              Apri il comunicato ↗
-            </a>
+            <Button as="a" size="sm" variant="ghost" href={g.url} target="_blank" rel="noopener noreferrer" style={{ marginTop: 8 }}>Apri il comunicato</Button>
           )}
         </Card>
       ))}
 
-      <p style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 12 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 12 }}>
         Estratti automatici dal sito del CRL: per squalifiche e orari fa fede il comunicato originale.
       </p>
     </>
@@ -81,12 +80,12 @@ function OpponentCard({ o }) {
   const squalificati = o.squalificati || [];
   const diffidati = o.diffidati || [];
   return (
-    <Card title={`🟥 Squalificati · ${o.squadra}`} action={o.data && <Badge tone="red">{fmtIso(o.data)}</Badge>}>
-      {o.partita && <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>{o.partita}</p>}
+    <Card title={`Squalificati · ${o.squadra}`} action={o.data && <Badge tone="red">{fmtIso(o.data)}</Badge>}>
+      {o.partita && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>{o.partita}</p>}
       {squalificati.length ? (
         <div className="stack" style={{ gap: 6 }}>
           {squalificati.map((x, i) => (
-            <div key={i} style={{ fontSize: 14.5 }}>
+            <div key={i} style={{ fontSize: 'var(--fs-small)' }}>
               <b>{x.nome}</b>{x.ruolo && x.ruolo !== 'calciatore' ? ` (${x.ruolo})` : ''} · {x.sanzione}
               {x.competizione === 'coppa' ? ' · Coppa' : ''}
               <small style={{ display: 'block', color: 'var(--muted)' }}>
@@ -95,9 +94,9 @@ function OpponentCard({ o }) {
             </div>
           ))}
         </div>
-      ) : <p style={{ fontSize: 14, margin: 0 }}>Nessuno squalificato nei comunicati delle ultime settimane.</p>}
+      ) : <p style={{ fontSize: 'var(--fs-small)', margin: 0 }}>Nessuno squalificato nei comunicati delle ultime settimane.</p>}
       {diffidati.length > 0 && (
-        <p style={{ fontSize: 13.5, marginBottom: 0 }}>⚠️ Diffidati: {diffidati.map((x) => x.nome).join(', ')}</p>
+        <p style={{ fontSize: 'var(--fs-small)', marginBottom: 0 }}><Icon name="warn" size={18} inline /> Diffidati: {diffidati.map((x) => x.nome).join(', ')}</p>
       )}
       <small style={{ display: 'block', marginTop: 8, color: 'var(--muted)' }}>
         Squalifiche a giornate: valgono finché la squadra non ha giocato quelle gare, controlla il comunicato.

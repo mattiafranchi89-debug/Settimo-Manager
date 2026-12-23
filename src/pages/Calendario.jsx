@@ -54,7 +54,7 @@ export default function Calendario() {
       </span>
       {e.type === 'match' && ourResult(e) && <Badge tone={{ 3: 'green', 1: 'grey', 0: 'red' }[ourResult(e).pts]}>{e.scoreHome}–{e.scoreAway}</Badge>}
       {e.cancelled && <Badge tone="red">Annullato</Badge>}
-      {staff && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18, marginLeft: 4 }}>›</span>}
+      {staff && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 'var(--fs-head)', marginLeft: 4 }}>›</span>}
     </button>
   );
 
@@ -71,8 +71,8 @@ export default function Calendario() {
         <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
         {canWrite && (
           <div className="btnrow">
-            <Button size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>＋ Allenamento</Button>
-            <Button size="sm" onClick={() => navigate('/partite')}>＋ Partita</Button>
+            <Button icon="plus" size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>Allenamento</Button>
+            <Button icon="plus" size="sm" onClick={() => navigate('/partite')}>Partita</Button>
           </div>
         )}
       </div>
@@ -103,7 +103,7 @@ export default function Calendario() {
       )}
 
       <div className="btnrow" style={{ marginTop: 18 }}>
-        <Button size="sm" variant="ghost" onClick={() => exportCalendar(true)}>📅 Partite nel calendario del telefono</Button>
+        <Button icon="cal" size="sm" variant="ghost" onClick={() => exportCalendar(true)}>Partite nel calendario del telefono</Button>
         <Button size="sm" variant="ghost" onClick={() => exportCalendar(false)}>Tutto, allenamenti compresi</Button>
       </div>
     </>

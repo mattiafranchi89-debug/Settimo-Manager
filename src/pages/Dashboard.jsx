@@ -201,13 +201,13 @@ export default function Dashboard() {
       {/* 1. Prossimo impegno */}
       {nextMatch ? (
         <Card title="Prossima partita" action={<Badge tone="red">{countdown(nextMatch.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 700, lineHeight: 1.2 }}>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700, lineHeight: 1.2 }}>
             {nextMatch.home === false ? `${nextMatch.opponent} — ${club.clubName}` : `${club.clubName} — ${nextMatch.opponent}`}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 4 }}>
+          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 4 }}>
             {capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)} · {nextMatch.competition}
           </div>
-          <div style={{ fontSize: 13.5, marginTop: 4 }}>
+          <div style={{ fontSize: 'var(--fs-small)', marginTop: 4 }}>
             📍 {nextMatch.venue || club.homeStadium}
             {nextMatch.meetingTime && <> · ⏰ ritrovo {fmtTime(nextMatch.meetingTime)}</>}
           </div>
@@ -229,7 +229,7 @@ export default function Dashboard() {
       ) : nextTraining ? (
         <Card title="Prossimo allenamento" action={<Badge tone="grey">{countdown(nextTraining.date)}</Badge>}>
           <div style={{ fontWeight: 600 }}>{capitalize(fmtLong(nextTraining.date))} · {fmtTime(nextTraining.date)}</div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{nextTraining.venue}{nextTraining.focus ? ` · 🎯 ${nextTraining.focus}` : ''}</div>
+          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{nextTraining.venue}{nextTraining.focus ? ` · 🎯 ${nextTraining.focus}` : ''}</div>
           {can(role, 'events.write') && (
             <div className="btnrow" style={{ marginTop: 12 }}>
               <Button variant="secondary" size="sm" onClick={() => navigate('/partite')}>＋ Partita in calendario</Button>
@@ -257,12 +257,12 @@ export default function Dashboard() {
                     <span className="prow__name">{t.text}</span>
                     <span className="prow__meta"><span>{t.meta}</span></span>
                   </span>
-                  <span aria-hidden="true" style={{ color: t.urgent ? 'var(--red)' : 'var(--muted)', fontSize: 18 }}>›</span>
+                  <span aria-hidden="true" style={{ color: t.urgent ? 'var(--red)' : 'var(--muted)', fontSize: 'var(--fs-head)' }}>›</span>
                 </button>
               ))}
             </div>
           ) : (
-            <div style={{ fontSize: 14, color: 'var(--muted)' }}>✅ Tutto in ordine</div>
+            <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>✅ Tutto in ordine</div>
           )}
           <div style={{ marginTop: todo.length ? 10 : 6 }}><PushCard compact /></div>
         </Card>
@@ -273,9 +273,9 @@ export default function Dashboard() {
         <Card title="Attenzione" action={<Button size="sm" variant="ghost" onClick={() => navigate('/rosa')}>Rosa</Button>}>
           {crlSusp.map((x) => (
             <Alert key={x.source} level="error">
-              <div style={{ fontSize: 14 }}>
+              <div style={{ fontSize: 'var(--fs-small)' }}>
                 <b>{x.item.doc}</b>: {x.player ? x.player.fullName : x.name} squalificato {x.games} {x.games === 1 ? 'giornata' : 'giornate'} in {COMPS[x.comp].label}
-                {!x.player && <div style={{ fontSize: 12.5 }}>Nome non trovato in rosa: controlla e segnalo a mano dalla scheda giocatore.</div>}
+                {!x.player && <div style={{ fontSize: 'var(--fs-small)' }}>Nome non trovato in rosa: controlla e segnalo a mano dalla scheda giocatore.</div>}
               </div>
               <div className="btnrow" style={{ marginTop: 6 }}>
                 {x.player && <Button size="sm" onClick={() => confirmSuspension(x)}>Conferma</Button>}
@@ -289,7 +289,7 @@ export default function Dashboard() {
             </div>
           )}
           {alerts.dimenticati.length > 0 && (
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: watch.length ? 8 : 0 }}>
+            <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: watch.length ? 8 : 0 }}>
               Si allenano ma non giocano da tempo: {alerts.dimenticati.map((p) => short(p.fullName)).join(', ')}.
             </div>
           )}
@@ -302,7 +302,7 @@ export default function Dashboard() {
           <div className="stack" style={{ gap: 8 }}>
             {news.map((n) => (
               <div key={n.key} onClick={n.to ? () => navigate(n.to) : undefined}
-                style={{ display: 'flex', gap: 10, fontSize: 14, cursor: n.to ? 'pointer' : 'default' }}>
+                style={{ display: 'flex', gap: 10, fontSize: 'var(--fs-small)', cursor: n.to ? 'pointer' : 'default' }}>
                 <span aria-hidden="true">{n.icon}</span><span>{n.text}</span>
               </div>
             ))}
@@ -340,7 +340,7 @@ function OpponentLine({ opp }) {
   if (absent.diffidati.length) parts.push(`${absent.diffidati.length} in diffida`);
   if (!parts.length) return null;
   return (
-    <div style={{ fontSize: 13.5, marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'var(--red-soft)' }}>
+    <div style={{ fontSize: 'var(--fs-small)', marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'var(--red-soft)' }}>
       🔍 {parts.join(' · ')}
     </div>
   );

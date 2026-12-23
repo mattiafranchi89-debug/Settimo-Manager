@@ -103,7 +103,7 @@ function Protected({ perm, children }) {
   // Il preparatore atletico vede solo le sue pagine: ogni altra torna alla Home.
   if (!pathAllowed(user.role, location.pathname)) return <Navigate to="/" replace />;
   // Un giocatore che tocca una notifica arriva alla sua pagina, non a un divieto.
-  const mine = playerRedirect(user.role, location.pathname);
+  const mine = playerRedirect(user.role, location.pathname, user);
   if (mine) return <Navigate to={mine} replace />;
   // Più permessi: basta averne uno.
   if (perm && ![].concat(perm).some((p) => can(user.role, p))) {

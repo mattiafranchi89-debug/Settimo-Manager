@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import Icon from '../components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, visibleCallups, orderBy, limit } from '../lib/db';
@@ -31,8 +32,8 @@ export default function Convocazioni() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>Convocazioni</h1><p>{callups.length} distinte in archivio</p></div>
-        {canDraft && <Button size="sm" onClick={() => navigate('/convocazioni/nuova')}>＋ Nuova</Button>}
+        <div><h1>Convocazioni</h1><p>{callups.length} {callups.length === 1 ? 'convocazione' : 'convocazioni'} in archivio</p></div>
+        {canDraft && <Button icon="plus" size="sm" onClick={() => navigate('/convocazioni/nuova')}>Nuova</Button>}
       </div>
 
       {callups.length === 0 ? (
@@ -55,7 +56,7 @@ export default function Convocazioni() {
                   </span>
                 </span>
                 <Badge tone={TONE[c.status] || 'grey'}>{CALLUP_STATUS[c.status] || c.status}</Badge>
-                {canDelete && <button className="iconbtn" aria-label="Elimina convocazione" onClick={() => setRemoving(c)}>🗑</button>}
+                {canDelete && <button className="iconbtn" aria-label="Elimina convocazione" onClick={() => setRemoving(c)}><Icon name="trash" size={20} /></button>}
               </div>
             );
           })}

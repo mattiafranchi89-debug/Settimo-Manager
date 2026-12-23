@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card, Badge, Empty } from './ui';
 import { fmtShort, capitalize } from '../lib/format';
 import { matchSummary, trainingSummary, TRAINING_STATUS } from '../lib/playerLog';
+import { Cartellino } from './Icon';
 
 const WD = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 const LONG_WD = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
@@ -147,7 +148,17 @@ function roleText(r) {
   return r.called ? 'Convocato · scheda gara non ancora chiusa' : 'Scheda gara non ancora chiusa';
 }
 
-const times = (n, icon, label) => (n > 0 ? <span title={`${n} ${label}`} aria-label={`${n} ${label}`}>{n > 2 ? `${icon}×${n}` : icon.repeat(n)}</span> : null);
+/** Gol, assist e cartellini in parole: «2 gol · ammonito». */
+function Eventi({ r }) {
+  const parole = [r.goals > 0 && `${r.goals} gol`, r.assists > 0 && `${r.assists} assist`].filter(Boolean).join(' · ');
+  return (
+    <span className="ps-match__ev">
+      {parole}
+      {r.yellow > 0 && <>{parole && ' · '}<Cartellino /> {r.yellow > 1 ? `${r.yellow} gialli` : 'ammonito'}</>}
+      {r.red > 0 && <>{(parole || r.yellow > 0) && ' · '}<Cartellino tone="red" /> espulso</>}
+    </span>
+  );
+}
 
 function MatchRow({ r }) {
   const res = r.result;
@@ -170,7 +181,7 @@ function MatchRow({ r }) {
       </div>
       <div className="ps-match__role">
         <span>{roleText(r)}</span>
-        <span className="ps-match__ev">{times(r.goals, '⚽', r.goals === 1 ? 'gol' : 'gol')}{times(r.assists, '🎯', r.assists === 1 ? 'assist' : 'assist')}{times(r.yellow, '🟨', r.yellow === 1 ? 'ammonizione' : 'ammonizioni')}{times(r.red, '🟥', 'espulsione')}</span>
+        <Eventi r={r} />
       </div>
       {played && sp && (
         <div className="ps-match__bar" aria-hidden="true">
@@ -234,7 +245,7 @@ export default function PlayerSeason({ view, onView, matches, trainings, teamPct
   return (
     <Card title="La tua stagione nel dettaglio" action={loading && <Badge tone="grey">carico…</Badge>}>
       <div className="ps-seg" role="tablist" aria-label="Dettaglio della stagione">
-        {[['allenamenti', '🏃 Allenamenti'], ['partite', '⚽ Partite']].map(([k, label]) => (
+        {[['allenamenti', 'Allenamenti'], ['partite', 'Partite']].map(([k, label]) => (
           <button key={k} role="tab" aria-selected={view === k} className={`ps-seg__b ${view === k ? 'ps-seg__b--on' : ''}`} onClick={() => onView(k)}>{label}</button>
         ))}
       </div>

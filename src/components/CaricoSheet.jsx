@@ -146,7 +146,7 @@ export default function CaricoSheet({ session, user, onClose }) {
 
   return (
     <Sheet title={title} onClose={onClose}>
-      <p style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 0 }}>
+      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 0 }}>
         {capitalize(fmtLong(session.date))} · {present.length} presenti secondo le presenze
       </p>
       <Field label="Durata della seduta (minuti)" error={minErr ? 'Da 1 a 300 minuti, senza decimali' : null}
@@ -214,7 +214,7 @@ export default function CaricoSheet({ session, user, onClose }) {
       </div>
 
       {away.length > 0 && (
-        <p style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10 }}>
+        <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 10 }}>
           {/* Il motivo dell'assenza (giustificato, infortunato) solo a chi gestisce le presenze. */}
           Non presenti: {away.map((pid) => `${names[pid] || 'giocatore non più in rosa'}${canAttend ? ` (${statusLabel(reasonOf(pid)).toLowerCase()})` : ''}`).join(', ')}.
           Se qualcuno manca o è di troppo, va corretto nelle presenze.
@@ -225,7 +225,7 @@ export default function CaricoSheet({ session, user, onClose }) {
         <Button onClick={save} disabled={busy || invalid}>{busy ? 'Salvo…' : `Salva (${votes.length}/${present.length} voti)`}</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
       </div>
-      <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
         RPE: 0 riposo · 1 molto, molto facile · 2 facile · 3 moderato · 4 piuttosto duro · 5–6 duro · 7–9 molto duro · 10 massimale.
         Si chiede circa 30 minuti dopo la fine della seduta.
       </p>

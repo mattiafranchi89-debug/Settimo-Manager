@@ -19,7 +19,7 @@ import { can } from '../lib/permissions';
  * e disciplina. Legge gli stessi dati di Analisi, nessuna scrittura.
  */
 const one = (x) => (x == null ? '—' : x.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const tone = (pct) => (pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--orange)' : 'var(--red)');
+const tone = (pct) => (pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--orange)' : 'var(--err)');
 const num = (x) => (x == null ? 0 : Math.round(x * 100) / 100);
 const dm = (d) => d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
 
@@ -120,10 +120,10 @@ export default function Report() {
         ))}
       </div>
       <div className="btnrow noprint" style={{ marginBottom: 12 }}>
-        <Button onClick={() => window.print()}>🖨️ Stampa o salva PDF</Button>
-        <Button variant="secondary" onClick={share}>📤 Condividi riepilogo</Button>
+        <Button icon="print" onClick={() => window.print()}>Stampa o salva PDF</Button>
+        <Button icon="send" variant="secondary" onClick={share}>Condividi riepilogo</Button>
         {medical && (
-          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14 }}>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'var(--fs-small)' }}>
             <input type="checkbox" checked={showType} onChange={(e) => setShowType(e.target.checked)} />
             Mostra il tipo di infortunio
           </label>
@@ -139,7 +139,7 @@ export default function Report() {
       </header>
 
       {/* ------------------------------ andamento ------------------------------ */}
-      <Card title="📈 Andamento">
+      <Card title="Andamento">
         {!trend.played ? <Empty title="Nessun risultato nel periodo" /> : (
           <>
             <div className="grid grid--kpi">
@@ -185,7 +185,7 @@ export default function Report() {
       </Card>
 
       {/* ------------------------------ allenamenti ------------------------------ */}
-      <Card title="🏃 Presenze agli allenamenti">
+      <Card title="Presenze agli allenamenti">
         {!att.sessions ? <Empty title="Nessuna presenza registrata nel periodo" /> : (
           <>
             <div className="grid grid--kpi">
@@ -208,7 +208,7 @@ export default function Report() {
       </Card>
 
       {/* -------------------------------- minuti -------------------------------- */}
-      <Card title="⏱️ Minuti giocati">
+      <Card title="Minuti giocati">
         {!mins.matches ? <Empty title="Nessuna scheda gara chiusa nel periodo" /> : (
           <>
             <div className="grid grid--kpi">
@@ -223,7 +223,7 @@ export default function Report() {
                 <tbody>
                   {mins.rows.map((r) => (
                     <tr key={r.id}>
-                      <td>{r.name}{r.goals ? ` ⚽${r.goals > 1 ? `×${r.goals}` : ''}` : ''}{r.assists ? ` 🎯${r.assists > 1 ? `×${r.assists}` : ''}` : ''}</td>
+                      <td>{r.name}{(r.goals || r.assists) ? <small style={{ display: 'block', color: 'var(--muted)' }}>{[r.goals && `${r.goals} gol`, r.assists && `${r.assists} assist`].filter(Boolean).join(' · ')}</small> : ''}</td>
                       <td>{r.apps}{r.starts ? ` (${r.starts})` : ''}</td>
                       <td>
                         {r.minutes}′ <small style={{ color: 'var(--muted)' }}>{r.pct}%</small>
@@ -234,13 +234,13 @@ export default function Report() {
                 </tbody>
               </table>
             </div>
-            <p><small>⚽ gol, 🎯 assist. Gare giocate (da titolare tra parentesi). % sui {mins.available} minuti disponibili nelle gare ufficiali chiuse del periodo (amichevoli escluse).</small></p>
+            <p><small>Gare giocate (da titolare tra parentesi). % sui {mins.available} minuti disponibili nelle gare ufficiali chiuse del periodo (amichevoli escluse).</small></p>
           </>
         )}
       </Card>
 
       {/* ------------------------------ infermeria ------------------------------ */}
-      <Card title="🏥 Infermeria">
+      <Card title="Infermeria">
         {!injured.length ? <p style={{ margin: 0 }}>Nessun infortunato: tutti a disposizione.</p> : (
           <div className="plist">
             {injured.map((r) => (
@@ -261,7 +261,7 @@ export default function Report() {
 
       {/* ------------------------------ disciplina ------------------------------ */}
       {discipline.length > 0 && (
-        <Card title="🟨 Disciplina">
+        <Card title="Disciplina">
           <div className="btnrow">
             {discipline.map((r) => (
               <Badge key={r.p.id} tone={r.squal.length ? 'purple' : 'orange'}>
@@ -325,7 +325,7 @@ function Performance({ perf, trend, players }) {
   const maxBand = Math.max(1, ...perf.bands.map((b) => Math.max(b.scored, b.conceded)));
   const lines = readings(perf, trend);
   return (
-    <Card title="📊 Performance della squadra">
+    <Card title="Performance della squadra">
       {lines.length > 0 && (
         <>
           <h3>In sintesi</h3>
@@ -396,7 +396,7 @@ function Performance({ perf, trend, players }) {
       {perf.causes.known > 0 && (
         <>
           <h3>Come nascono i gol subiti</h3>
-          <Bars rows={perf.causes.causes.slice(0, 6).map((x) => ({ label: x.label, value: x.n, color: 'var(--red)' }))} labelWidth={170} />
+          <Bars rows={perf.causes.causes.slice(0, 6).map((x) => ({ label: x.label, value: x.n }))} labelWidth={170} />
           <p><small>
             {perf.causes.groups.map((g) => `${g.label} ${Math.round((g.n / perf.causes.known) * 100)}%`).join(' · ')}
             {perf.causes.missing > 0 ? ` · ${perf.causes.missing} gol senza causa indicata` : ''}
@@ -440,7 +440,7 @@ function Performance({ perf, trend, players }) {
             <Fact value={sheet.scorers} label="giocatori diversi a segno" />
             <Fact value={sheet.benchGoals} label="gol di chi è entrato dalla panchina" />
             <Fact value={sheet.startersUsed} label="titolari diversi schierati" />
-            <Fact value={`${sheet.yellows} 🟨 ${sheet.reds} 🟥`} label={`cartellini (${avg(sheet.cardsPerGame)} a gara)`} />
+            <Fact value={`${sheet.yellows} · ${sheet.reds}`} label={`ammonizioni · espulsioni (${avg(sheet.cardsPerGame)} a gara)`} />
           </div>
           {sheet.mvp.length > 0 && <p><small>MVP più votati: {sheet.mvp.map(([pid, n]) => `${name[pid] || '—'} (${n})`).join(', ')}.</small></p>}
           <p><small>Dalle {sheet.matches} schede gara chiuse del periodo.</small></p>

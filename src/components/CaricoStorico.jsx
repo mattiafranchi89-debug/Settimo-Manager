@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from './Icon';
 import { doc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { audit } from '../lib/db';
@@ -80,7 +81,7 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
 
   return (
     <Sheet title="Importa lo storico" onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
         Il foglio del preparatore con più allenamenti (.xlsx o .csv, con Giocatore, RPE, Durata o Minuti e la data):
         ogni giorno va sulla seduta di quel giorno, solo dove il mister ha registrato le presenze.
         Nelle sedute già compilate si aggiornano solo i giocatori del file.
@@ -90,8 +91,8 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
         <input type="file" hidden
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) read(f); }} />
       </label>
-      {file && <p style={{ fontSize: 13, color: 'var(--muted)' }}>📄 {file}</p>}
-      {busy && !result && <p style={{ fontSize: 13 }}>Leggo…</p>}
+      {file && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}><Icon name="doc" size={18} inline /> {file}</p>}
+      {busy && !result && <p style={{ fontSize: 'var(--fs-small)' }}>Leggo…</p>}
       {error && <Alert level="error">{error}</Alert>}
 
       {result && (
@@ -117,7 +118,7 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
                     {p.status === 'ready' && <Badge tone={p.unmatched.length || p.errors.length ? 'orange' : 'green'}>{p.ok}/{p.votes}</Badge>}
                   </div>
                   {p.status === 'ready' && (p.unmatched.length > 0 || p.absentRows.length > 0 || p.errors.length > 0) && (
-                    <div style={{ fontSize: 12, color: 'var(--orange)', flex: '1 1 100%', paddingLeft: 30 }}>
+                    <div style={{ fontSize: 'var(--fs-small)', color: 'var(--orange)', flex: '1 1 100%', paddingLeft: 30 }}>
                       {p.unmatched.length > 0 && <div>Non abbinati: {p.unmatched.join(', ')} (completa dalla seduta)</div>}
                       {p.absentRows.length > 0 && <div>Assenti per il mister, non contano: {p.absentRows.join(', ')}</div>}
                       {p.errors.map((x) => <div key={x}>{x}</div>)}

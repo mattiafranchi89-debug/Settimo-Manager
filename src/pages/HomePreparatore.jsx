@@ -60,15 +60,15 @@ export default function HomePreparatore() {
                   <span className="prow__name">RPE da compilare</span>
                   <span className="prow__meta"><span>allenamento di {fmtShort(e.date)}</span></span>
                 </span>
-                <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18 }}>›</span>
+                <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 'var(--fs-head)' }}>›</span>
               </button>
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 14, color: 'var(--muted)' }}>✅ Nessun RPE da compilare</div>
+          <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>✅ Nessun RPE da compilare</div>
         )}
         {waiting.length > 0 && (
-          <p style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 0 }}>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
             In attesa delle presenze del mister: {waiting.map((e) => fmtShort(e.date)).join(', ')}.
           </p>
         )}
@@ -77,22 +77,22 @@ export default function HomePreparatore() {
 
       {nextTraining ? (
         <Card title="Prossimo allenamento" action={<Badge tone="grey">{countdown(nextTraining.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700, lineHeight: 1.2 }}>
             {capitalize(fmtLong(nextTraining.date))}
           </div>
-          <div style={{ fontSize: 14, color: 'var(--ink-soft)', marginTop: 4 }}>
+          <div style={{ fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', marginTop: 4 }}>
             {fmtTime(nextTraining.date)}{nextTraining.venue ? ` · ${nextTraining.venue}` : ''}
           </div>
-          {nextTraining.focus && <div style={{ fontSize: 14, marginTop: 6 }}>🎯 {nextTraining.focus}</div>}
+          {nextTraining.focus && <div style={{ fontSize: 'var(--fs-small)', marginTop: 6 }}>🎯 {nextTraining.focus}</div>}
         </Card>
       ) : (
-        <Card title="Prossimo allenamento"><div style={{ fontSize: 14, color: 'var(--muted)' }}>Nessuna seduta in calendario.</div></Card>
+        <Card title="Prossimo allenamento"><div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Nessuna seduta in calendario.</div></Card>
       )}
 
       {nextMatch && (
         <Card title="Prossima gara" action={days != null && <Badge tone="red">{days === 0 ? 'Oggi' : `MD-${days}`}</Badge>}>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>{capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)}</div>
-          <p style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 0 }}>Il giorno gara, per programmare il carico della settimana.</p>
+          <div style={{ fontSize: 'var(--fs-body)', fontWeight: 600 }}>{capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)}</div>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>Il giorno gara, per programmare il carico della settimana.</p>
         </Card>
       )}
 

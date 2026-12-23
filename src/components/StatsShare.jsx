@@ -53,7 +53,7 @@ export default function StatsShare({ rows, totals, matches, sortKey, club, onClo
 
   return (
     <Sheet title="Manda alla squadra" onClose={onClose}>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
         La tabella dei giocatori in ordine di {sortLabel(sortKey)}, come nella pagina (per cambiare ordine tocca un'intestazione).
         Scegli le colonne da mandare:
       </p>
@@ -68,17 +68,17 @@ export default function StatsShare({ rows, totals, matches, sortKey, club, onClo
 
       {/* I pulsanti prima dell'anteprima: l'immagine è lunga e non si deve scorrere per mandarla. */}
       <div className="btnrow" style={{ margin: '4px 0 12px' }}>
-        {canShareFile && <Button onClick={share}>📤 Condividi</Button>}
-        <Button variant={canShareFile ? 'secondary' : 'primary'} disabled={!url} onClick={download}>⬇ Scarica immagine</Button>
-        <Button variant="secondary" onClick={copy}>📋 Copia testo</Button>
+        {canShareFile && <Button icon="send" onClick={share}>Condividi</Button>}
+        <Button icon="down" variant={canShareFile ? 'secondary' : 'primary'} disabled={!url} onClick={download}>Scarica immagine</Button>
+        <Button icon="clip" variant="secondary" onClick={copy}>Copia testo</Button>
       </div>
 
       {error && <Alert level="warn">{error}</Alert>}
       {url ? (
         <img src={url} alt="Anteprima delle statistiche da mandare" style={{ width: '100%', border: '1px solid var(--line)', borderRadius: 10, display: 'block' }} />
-      ) : !error && <p style={{ fontSize: 13 }}>Preparo l'immagine…</p>}
+      ) : !error && <p style={{ fontSize: 'var(--fs-small)' }}>Preparo l'immagine…</p>}
 
-      <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 0 }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
         «Condividi» apre WhatsApp e le altre app del telefono. Si mandano solo i numeri della tabella: nessun dato sanitario né contatto.
       </p>
     </Sheet>

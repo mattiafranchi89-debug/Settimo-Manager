@@ -74,7 +74,7 @@ export default function LineChart({ series = [], xLabels = [], xTips = null, xTi
 
   return (
     <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', marginBottom: 6 }}>
         {series.map((s) => (
           <span key={s.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <svg width="16" height="8" aria-hidden="true"><line x1="0" y1="4" x2="16" y2="4" stroke={colorOf(s)} strokeWidth="2" strokeLinecap="round" /></svg>
@@ -112,7 +112,7 @@ export default function LineChart({ series = [], xLabels = [], xTips = null, xTi
           ))}
         </svg>
         {at != null && (
-          <div style={{ position: 'absolute', top: 0, left: tipLeft, width: 150, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '6px 8px', boxShadow: 'var(--shadow)', fontSize: 12.5, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', top: 0, left: tipLeft, width: 150, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '6px 8px', boxShadow: 'var(--shadow)', fontSize: 'var(--fs-small)', pointerEvents: 'none' }}>
             <div style={{ color: 'var(--muted)', marginBottom: 2 }}>{xTips?.[at] ?? `${xTitle ? `${xTitle} ` : ''}${xLabels[at]}`}</div>
             {series.map((s) => (
               <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -125,7 +125,7 @@ export default function LineChart({ series = [], xLabels = [], xTips = null, xTi
         )}
       </div>
       <details style={{ marginTop: 6 }}>
-        <summary style={{ fontSize: 12.5, color: 'var(--muted)', cursor: 'pointer' }}>Dati in tabella</summary>
+        <summary style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', cursor: 'pointer' }}>Dati in tabella</summary>
         <div className="tablewrap">
           <table className="data" style={{ minWidth: 0 }}>
             <thead><tr><th>{xTitle || '#'}</th>{series.map((s) => <th key={s.key}>{s.short || s.label}</th>)}</tr></thead>

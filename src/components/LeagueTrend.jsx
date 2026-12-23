@@ -22,7 +22,7 @@ export function Tile({ value, label, children, accent = false }) {
     <div className={`kpi ${accent ? 'kpi--accent' : ''}`}>
       <div className="kpi__value">{value}</div>
       <div className="kpi__label">{label}</div>
-      {children && <div style={{ marginTop: 6, fontSize: 12 }}>{children}</div>}
+      {children && <div style={{ marginTop: 6, fontSize: 'var(--fs-small)' }}>{children}</div>}
     </div>
   );
 }
@@ -31,8 +31,8 @@ const Seq = ({ seq = '' }) => (
   <span style={{ display: 'inline-flex', gap: 2, verticalAlign: 'middle' }}>
     {seq.split('').map((r, i) => (
       <span key={i} aria-label={r === 'V' ? 'vittoria' : r === 'N' ? 'pareggio' : 'sconfitta'}
-        style={{ width: 16, height: 16, borderRadius: 4, display: 'inline-grid', placeItems: 'center', fontSize: 10.5, fontWeight: 700, color: '#fff',
-          background: r === 'V' ? 'var(--green)' : r === 'N' ? 'var(--grey)' : 'var(--red)' }}>{r}</span>
+        style={{ width: 18, height: 18, borderRadius: 4, display: 'inline-grid', placeItems: 'center', fontSize: 'var(--fs-tiny)', fontWeight: 700, color: '#fff',
+          background: r === 'V' ? 'var(--green-fill)' : r === 'N' ? 'var(--grey-fill)' : 'var(--err-fill)' }}>{r}</span>
     ))}
   </span>
 );
@@ -89,7 +89,7 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
 
   return (
     <>
-      <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 8px' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', margin: '0 0 8px' }}>
         Prima Categoria girone A · {girone.standing?.provisional ? 'dati provvisori in attesa del comunicato' : 'dati ufficiali CRL'}, {league.asOf} · {ft.n} giornate su {league.total}
       </p>
 
@@ -127,7 +127,7 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
           ]}
           ariaLabel={`Punti per giornata: ${label(league.us)} ${race.ours[race.ours.length - 1]}, ${rival} ${race.theirs[race.theirs.length - 1]}`} />
         {pace && (
-          <p style={{ fontSize: 13.5, margin: '8px 0 0' }}>
+          <p style={{ fontSize: 'var(--fs-small)', margin: '8px 0 0' }}>
             {pace.ppg <= 0
               ? 'Con i punti già fatti si resta davanti a tutte, se le altre tengono il loro ritmo.'
               : <>Per chiudere davanti a <b>{label(pace.rival)}</b> al suo ritmo attuale ({Math.round(pace.rivalFinal)} punti) servono <b>{n1(pace.ppg)} punti a partita</b> nelle {pace.left} gare che restano (finora {n1(projection.ppg)}).</>}
@@ -142,7 +142,7 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
             <tbody>
               {d.form.filter((f, i) => i < 6 || f.team === league.us).map((f) => (
                 <tr key={f.team} style={f.team === league.us ? { fontWeight: 700 } : undefined}>
-                  <td>{f.rank}. {label(f.team)}<div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 400 }}>{f.pos}ª in classifica</div></td>
+                  <td>{f.rank}. {label(f.team)}<div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', fontWeight: 400 }}>{f.pos}ª in classifica</div></td>
                   <td><Seq seq={f.seq} /></td><td>{f.pts}</td>
                 </tr>
               ))}
@@ -159,7 +159,7 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
             <tbody>
               {[...splits.bands.map((b) => [b.key, b.label, b]), ['casa', 'In casa', splits.home], ['fuori', 'In trasferta', splits.away]].map(([k, l, s]) => (
                 <tr key={k}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{l}<div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{s?.g || 0} gar{s?.g === 1 ? 'a' : 'e'}</div></td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{l}<div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>{s?.g || 0} gar{s?.g === 1 ? 'a' : 'e'}</div></td>
                   <td>{s?.g ? n1(s.ppg) : '–'}</td><td>{s?.g ? `${n1(s.gf)}–${n1(s.ga)}` : '–'}</td>
                 </tr>
               ))}
@@ -174,17 +174,17 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
           <div className="stack" style={{ gap: 8 }}>
             {next.map(({ m, o }) => (
               <div key={m.id} className="spread" style={{ gap: 8, alignItems: 'flex-start' }}>
-                <div style={{ fontSize: 14 }}>
+                <div style={{ fontSize: 'var(--fs-small)' }}>
                   <b>{m.opponent}</b> <span style={{ color: 'var(--muted)' }}>· {fmtShort(m.date)} · {m.home === false ? 'fuori' : 'in casa'}</span>
-                  {o && <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{o.pos}° su {o.of} · {n1(o.ppg)} punti a partita · ultime: <Seq seq={o.seq} /></div>}
+                  {o && <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 2 }}>{o.pos}° su {o.of} · {n1(o.ppg)} punti a partita · ultime: <Seq seq={o.seq} /></div>}
                 </div>
                 {o && <Badge tone={LEVEL[o.level]}>difficoltà {o.level}</Badge>}
               </div>
             ))}
           </div>
-        ) : <p style={{ fontSize: 14, margin: 0 }}>Nessuna partita di campionato in calendario: aggiungile da Partite.</p>}
+        ) : <p style={{ fontSize: 'var(--fs-small)', margin: 0 }}>Nessuna partita di campionato in calendario: aggiungile da Partite.</p>}
         {ours?.oppPpg != null && (
-          <p style={{ fontSize: 13.5, margin: '10px 0 0' }}>
+          <p style={{ fontSize: 'var(--fs-small)', margin: '10px 0 0' }}>
             Nelle {ours.games} gare che restano incontriamo squadre da <b>{n1(ours.oppPpg)} punti a partita</b> in media
             {schedule.slice(1).filter((s) => s.oppPpg != null).length > 0 && <> (le inseguitrici: {schedule.slice(1).map((s) => `${label(s.team)} ${n1(s.oppPpg)}`).join(', ')})</>}.
             {' '}{(() => {
@@ -205,9 +205,9 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
               const mine = appScore(c.match);
               return (
                 <div key={c.match.id} className="spread" style={{ gap: 8 }}>
-                  <div style={{ fontSize: 13.5 }}>
+                  <div style={{ fontSize: 'var(--fs-small)' }}>
                     <b>{c.match.opponent}</b> <span style={{ color: 'var(--muted)' }}>· {fmtShort(c.match.date)} · {c.match.competition}</span>
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                    <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
                       In app {mine ? `${mine.us}-${mine.them}` : 'nessun risultato'} · {c.off.provisional ? 'provvisorio' : 'ufficiale'} <b style={{ color: 'var(--ink)' }}>{c.off.us}-{c.off.them}</b> ({c.off.source})
                     </div>
                   </div>
@@ -224,7 +224,7 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
         <Card title="Corretti dal comunicato">
           <div className="stack" style={{ gap: 4 }}>
             {[...girone.corrections].reverse().slice(0, 8).map((c) => (
-              <div key={`${c.round}${c.leg}${c.home}`} style={{ fontSize: 13.5 }}>
+              <div key={`${c.round}${c.leg}${c.home}`} style={{ fontSize: 'var(--fs-small)' }}>
                 {teamLabel(c.home)} – {teamLabel(c.away)} <span style={{ color: 'var(--muted)' }}>· {c.round}ª {c.leg === 'R' ? 'ritorno' : 'andata'} · Tuttocampo {c.provisional} →</span> <b>{c.official}</b>
               </div>
             ))}

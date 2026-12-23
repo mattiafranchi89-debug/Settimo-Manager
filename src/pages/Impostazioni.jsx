@@ -18,8 +18,9 @@ import { useAuth } from '../lib/auth';
 import { useClub, useCollection, setDocument, updateDocument, serverTimestamp, audit, DEFAULT_CLUB, publicSettings } from '../lib/db';
 import PushCard, { TRAINER_PUSH } from '../components/PushCard';
 import { isStaff, TOOLS, can as canDo, isClassicUx, isTrainerView } from '../lib/permissions';
-import { useNavigate as useNav } from 'react-router-dom';
+import { useNavigate as useNav, useOutletContext } from 'react-router-dom';
 import { Card, Button, Field, Input, Select, Badge, Alert, Loading, useToast } from '../components/ui';
+import Icon from '../components/Icon';
 import { ROLES } from '../lib/permissions';
 import { can } from '../lib/permissions';
 
@@ -188,22 +189,16 @@ export default function Impostazioni() {
   if (!isAdmin) {
     return (
       <>
-        <div className="pagehead"><div><h1>Impostazioni</h1><p>Profilo personale</p></div></div>
-        <Card title="Il tuo account">
-          <table className="data" style={{ minWidth: 0 }}>
-            <tbody>
-              <tr><th>Nome</th><td>{user.name}</td></tr>
-              <tr><th>Email</th><td>{user.email}</td></tr>
-              <tr><th>Ruolo</th><td>{ROLES[user.role]}</td></tr>
-            </tbody>
-          </table>
-          <Button variant="ghost" onClick={logout} style={{ marginTop: 12 }}>Esci</Button>
-        </Card>
+        <div className="pagehead"><div><h1>Account e notifiche</h1></div></div>
         {isTrainerView(user.role)
           ? <PushCard staff={false} text={TRAINER_PUSH} />
           : <PushCard staff={isStaff(user.role)} />}
+        <Aspetto />
+        <Card title="Il tuo account">
+          <div className="prow prow--flat"><span className="prow__body"><span className="prow__name">{user.name}</span><span className="prow__meta"><span>{user.email}</span><span>{ROLES[user.role]}</span></span></span></div>
+          <Button variant="secondary" onClick={logout} style={{ marginTop: 8 }}>Esci</Button>
+        </Card>
         <ToolsCard role={user.role} />
-        <Alert level="info">Solo un amministratore può modificare la configurazione della società.</Alert>
       </>
     );
   }
@@ -215,7 +210,11 @@ export default function Impostazioni() {
         <Button size="sm" onClick={save}>Salva</Button>
       </div>
 
-      <PushCard />
+      {/* Chi aspetta l'accesso viene prima di tutto: dalla Home si arriva qui. */}
+      {pending.length > 0 && <PendingUsers pending={pending} players={players} onApprove={approve} />}
+
+      <PushCard admin />
+      <Aspetto />
       <ToolsCard role={user.role} />
 
       {players.length === 0 && (
@@ -309,7 +308,7 @@ export default function Impostazioni() {
       <Card title="Come aggiungere una persona">
         <ol style={{ paddingLeft: 20, margin: '0 0 8px' }}>
           <li>Mandagli l'indirizzo dell'app: nella pagina di accesso tocca <strong>Registrati</strong> e sceglie da sé email e password.</li>
-          <li>Comparirà qui sotto <em>in attesa di approvazione</em>: scegli il ruolo e tocca «Abilita».</li>
+          <li>Comparirà in cima a questa pagina, e fra le cose da fare nella Home: scegli il ruolo e tocca «Abilita».</li>
           <li>Se è un giocatore, nello stesso punto collegalo alla sua scheda della rosa.</li>
           <li>Abilita solo chi conosci: chiunque può registrarsi, con il nome che vuole.</li>
         </ol>
@@ -361,8 +360,6 @@ export default function Impostazioni() {
         <p><small>Serve per risultati, classifica e marcatori di Tuttocampo nella pagina Campionato. Vuoto: la pagina resta, senza quei riquadri.</small></p>
       </Card>
 
-      {pending.length > 0 && <PendingUsers pending={pending} players={players} onApprove={approve} />}
-
       <Card title="Cambio stagione">
         <p>A fine campionato: la nuova etichetta parte da zero con presenze, minuti e cartellini, mentre tutto lo storico resta consultabile. Prima fai un backup.</p>
         <Field label="Nuova stagione" hint="Formato 2027/2028. Poi archivia dalla Rosa chi non resta e carica i nuovi."><Input value={newSeason} onChange={(e) => setNewSeason(e.target.value)} placeholder="2027/2028" /></Field>
@@ -380,7 +377,7 @@ export default function Impostazioni() {
       <Card title="Backup dei dati">
         <p>Firestore non fa copie automatiche sul piano gratuito. Questa esportazione scarica un file CSV per ogni raccolta: conservali su Drive una volta al mese, in una cartella solo tua. Contengono anche infortuni, contatti e numeri di documento.</p>
         <Button variant="secondary" onClick={exportAll} disabled={!!exporting}>
-          {exporting ? 'Esporto…' : '⬇ Esporta tutto in CSV'}
+          {exporting ? 'Esporto…' : 'Esporta tutto in CSV'}
         </Button>
         <p><small>Il browser chiederà di consentire download multipli: accetta. Importi in centesimi (15000 = 150 €), date e ore italiane.</small></p>
       </Card>
@@ -392,10 +389,10 @@ export default function Impostazioni() {
             <div key={u.id} className="prow" style={{ flexWrap: 'wrap' }}>
               <span className="prow__body">
                 <span className="prow__name">{u.name || u.email}</span>
-                <span className="prow__meta"><span>{u.email}</span>{u.active === false && <span>⛔ accesso revocato</span>}</span>
+                <span className="prow__meta"><span>{u.email}</span>{u.active === false && <span>accesso revocato</span>}</span>
               </span>
               <div className="btnrow" style={{ gap: 6 }}>
-                <Select value={u.active === false ? OFF : u.role || 'player'} style={{ minHeight: 38, width: 'auto' }}
+                <Select value={u.active === false ? OFF : u.role || 'player'} style={{ minHeight: 44, width: 'auto' }}
                   onChange={async (e) => {
                     // Chi lascia la squadra perde l'accesso: un ruolo qualsiasi resterebbe attivo.
                     const off = e.target.value === OFF;
@@ -407,9 +404,9 @@ export default function Impostazioni() {
                       toast(u.id === user.uid ? 'Non puoi cambiare il tuo ruolo: lo fa un altro amministratore.' : errorText(err), 'error');
                     }
                   }}
-                  options={[...Object.entries(ROLES).map(([v, l]) => ({ value: v, label: l })), { value: OFF, label: '⛔ Accesso revocato' }]} />
+                  options={[...Object.entries(ROLES).map(([v, l]) => ({ value: v, label: l })), { value: OFF, label: 'Accesso revocato' }]} />
                 {['player', 'readonly'].includes(u.role) && (
-                  <Select value={u.playerId || ''} style={{ minHeight: 38, width: 'auto' }}
+                  <Select value={u.playerId || ''} style={{ minHeight: 44, width: 'auto' }}
                     onChange={(e) => updateDocument('users', u.id, { playerId: e.target.value })}>
                     <option value="">Collega a…</option>
                     {players.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
@@ -420,7 +417,7 @@ export default function Impostazioni() {
           ))}
         </div>
         <Alert level="info">
-          <strong>Giocatore</strong> e <strong>Sola lettura</strong>: home con la prossima partita e la convocazione, calendario, squadra, campionato, cassa e il proprio profilo. Nessuna pagina di gestione.<br />
+          <strong>Giocatore</strong> e <strong>Sola lettura</strong>: home con la prossima partita e la convocazione, calendario, squadra, campionato, cassa e, per chi ha una scheda in rosa, i propri numeri. Nessuna pagina di gestione.<br />
           <strong>Direttore sportivo</strong>: vede rosa, partite, convocazioni, statistiche, avversari, quote e multe, senza modificare nulla.<br />
           <strong>Dirigente accompagnatore</strong>: gestisce calendario, rosa, documenti, quote e multe; prepara e invia le convocazioni.<br />
           <strong>Preparatore portieri</strong>: presenze, bozze di convocazione e scheda avversari.<br />
@@ -437,6 +434,24 @@ export default function Impostazioni() {
   );
 }
 
+/** Tema chiaro o scuro: prima era un pulsante nella testata di ogni pagina. */
+function Aspetto() {
+  const { theme, toggleTheme } = useOutletContext() || {};
+  if (!toggleTheme) return null;
+  const Scelta = ({ value, icon, label }) => (
+    <button type="button" className={`ps-seg__b ${theme === value ? 'ps-seg__b--on' : ''}`} aria-pressed={theme === value}
+      onClick={() => { if (theme !== value) toggleTheme(); }}><Icon name={icon} size={18} inline /> {label}</button>
+  );
+  return (
+    <Card title="Aspetto">
+      <div className="ps-seg" style={{ marginBottom: 0 }}>
+        <Scelta value="light" icon="sun" label="Chiaro" />
+        <Scelta value="dark" icon="moon" label="Scuro" />
+      </div>
+    </Card>
+  );
+}
+
 /** Importazioni, Registro e Diagnostica: si usano poche volte l'anno. */
 function ToolsCard({ role }) {
   const navigate = useNav();
@@ -448,12 +463,12 @@ function ToolsCard({ role }) {
       <div className="plist">
         {tools.map((t) => (
           <button key={t.to} className="prow" onClick={() => navigate(t.to)} style={{ width: '100%', textAlign: 'left' }}>
-            <span className="prow__num" aria-hidden="true">{t.icon}</span>
+            <Icon name={t.icon} />
             <span className="prow__body">
               <span className="prow__name">{t.label}</span>
               <span className="prow__meta"><span>{t.hint}</span></span>
             </span>
-            <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18 }}>›</span>
+            <Icon name="dx" size={20} />
           </button>
         ))}
       </div>
@@ -496,13 +511,13 @@ function PendingUsers({ pending, players, onApprove }) {
                 <span className="prow__meta"><span>{u.email}</span></span>
               </span>
               <div className="btnrow" style={{ gap: 6 }}>
-                <Select aria-label={`Ruolo di ${u.name || u.email}`} value={pick.role} style={{ minHeight: 38, width: 'auto' }}
+                <Select aria-label={`Ruolo di ${u.name || u.email}`} value={pick.role} style={{ minHeight: 44, width: 'auto' }}
                   onChange={(e) => set(u.id, { role: e.target.value })}>
                   <option value="">Scegli ruolo…</option>
                   {Object.entries(ROLES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </Select>
                 {linkable && (
-                  <Select aria-label={`Giocatore collegato a ${u.name || u.email}`} value={pick.playerId} style={{ minHeight: 38, width: 'auto' }}
+                  <Select aria-label={`Giocatore collegato a ${u.name || u.email}`} value={pick.playerId} style={{ minHeight: 44, width: 'auto' }}
                     onChange={(e) => set(u.id, { playerId: e.target.value })}>
                     <option value="">Nessun giocatore</option>
                     {active.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}

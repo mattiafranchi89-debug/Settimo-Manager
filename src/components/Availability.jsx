@@ -11,8 +11,8 @@ const pp = (x) => (x == null ? '–' : x.toLocaleString('it-IT', { minimumFracti
 const r2 = (x) => Math.round(x * 100) / 100;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const fewLabel = (k) => (k === 0 ? 'Rosa al completo' : `Fino a ${plural(k, 'indisponibile', 'indisponibili')}`);
-const META = { fontSize: 12, color: 'var(--muted)' };
-const SUB = { fontSize: 12.5, color: 'var(--ink-soft)', margin: '0 0 6px' };
+const META = { fontSize: 'var(--fs-small)', color: 'var(--muted)' };
+const SUB = { fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', margin: '0 0 6px' };
 
 /** Barra sottile della presenza in settimana; il trattino scuro è la media della stagione. */
 function WeekBar({ value, avg }) {
@@ -52,7 +52,7 @@ export default function Availability({ matches = [], trainings = [], sheets = []
 
   return (
     <>
-      <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 8px' }}>
+      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', margin: '0 0 8px' }}>
         La settimana prima di ogni gara ufficiale: {plural(d.rows.length, 'gara', 'gare')}, {weeks.length} con le presenze registrate.
       </p>
 
@@ -126,7 +126,7 @@ export default function Availability({ matches = [], trainings = [], sheets = []
       </Card>
 
       <Card title="Partita per partita">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 6 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', marginBottom: 6 }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span aria-hidden="true" style={{ width: 12, height: 8, borderRadius: 4, background: 'var(--ink-soft)' }} />presenza in settimana
           </span>
@@ -146,7 +146,7 @@ export default function Availability({ matches = [], trainings = [], sheets = []
             ].filter(Boolean);
             return (
               <div key={r.match.id}>
-                <div className="spread" style={{ fontSize: 13.5, gap: 8, alignItems: 'flex-start' }}>
+                <div className="spread" style={{ fontSize: 'var(--fs-small)', gap: 8, alignItems: 'flex-start' }}>
                   <span><b>{r.us}-{r.them}</b> con {r.match.opponent} <span style={{ color: 'var(--muted)' }}>· {fmtShort(r.match.date)}{r.bucket === 'coppa' ? ' · coppa' : ''}</span></span>
                   <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     {r.out.length > 0 && <Badge tone={x && r.out.length > x.k ? 'orange' : 'grey'}>{r.out.length} fuori</Badge>}
@@ -174,7 +174,7 @@ export default function Availability({ matches = [], trainings = [], sheets = []
         <Card title="Settimane senza presenze">
           <div className="stack" style={{ gap: 4 }}>
             {d.noWeek.map((r) => (
-              <div key={r.match.id} style={{ fontSize: 13.5 }}>{r.match.opponent} <span style={{ color: 'var(--muted)' }}>· {fmtShort(r.match.date)}</span></div>
+              <div key={r.match.id} style={{ fontSize: 'var(--fs-small)' }}>{r.match.opponent} <span style={{ color: 'var(--muted)' }}>· {fmtShort(r.match.date)}</span></div>
             ))}
           </div>
           <p><small>Nessuna seduta con le presenze fra la gara precedente e questa: si registrano da Allenamenti, anche per le sedute già passate.</small></p>

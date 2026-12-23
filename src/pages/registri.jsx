@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Icon from '../components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, createDocument, newId, updateDocument, setDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
@@ -50,8 +51,8 @@ export function Statistiche() {
     { key: 'appearances', label: 'Pres.' },
     { key: 'minutes', label: 'Min.' },
     { key: 'goals', label: 'Gol' },
-    { key: 'ammTot', label: '🟨 Camp.·Coppa' },
-    { key: 'espTot', label: '🟥 Camp.·Coppa' },
+    { key: 'ammTot', label: 'Amm. camp.·coppa' },
+    { key: 'espTot', label: 'Esp. camp.·coppa' },
     { key: 'att', label: 'Allen.' }
   ];
   const [sortBy, setSortBy] = useState('goals');
@@ -100,8 +101,8 @@ export function Statistiche() {
       <div className="pagehead">
         <div><h1>Statistiche</h1><p>{matches} gare ufficiali chiuse · {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute</p></div>
         <div className="btnrow">
-          {canShare && rows.length > 0 && <Button size="sm" variant="secondary" onClick={() => setSharing(true)}>📤 Manda alla squadra</Button>}
-          {canRecalc && <Button size="sm" variant="secondary" onClick={recalc} disabled={busy}>↻ Ricalcola</Button>}
+          {canShare && rows.length > 0 && <Button icon="send" size="sm" variant="secondary" onClick={() => setSharing(true)}>Manda alla squadra</Button>}
+          {canRecalc && <Button icon="refresh" size="sm" variant="secondary" onClick={recalc} disabled={busy}>Ricalcola</Button>}
         </div>
       </div>
 
@@ -119,7 +120,7 @@ export function Statistiche() {
               <tr>
                 {COLS.map((c) => (
                   <th key={c.key} onClick={() => sortOn(c.key)}
-                    style={{ cursor: 'pointer', color: sortBy === c.key ? 'var(--red)' : undefined, userSelect: 'none' }}>
+                    style={{ cursor: 'pointer', color: sortBy === c.key ? 'var(--red-text)' : undefined, userSelect: 'none' }}>
                     {c.label}{sortBy === c.key ? (desc ? ' ↓' : ' ↑') : ''}
                   </th>
                 ))}
@@ -145,9 +146,9 @@ export function Statistiche() {
 
       {seesStaff && (
         <Card title="Staff · ammonizioni e squalifiche"
-          action={REFERTO_ROLES.includes(user?.role) && <Button size="sm" variant="secondary" onClick={() => setScanOpen(true)}>📄 Dai referti</Button>}>
+          action={REFERTO_ROLES.includes(user?.role) && <Button icon="doc" size="sm" variant="secondary" onClick={() => setScanOpen(true)}>Dai referti</Button>}>
           <StaffDiscipline people={staffPeople} />
-          <p style={{ marginTop: 12 }}><small>Le ammonizioni dello staff si segnano nella scheda gara («🟨 Staff») o arrivano dal referto: in campionato il comunicato le pubblica solo dalla diffida in poi. Squalifiche e inibizioni arrivano dai comunicati CRL, controllati più volte al giorno. Soglie come per i giocatori, campionato e coppa separati; una squalifica a gare si sconta giocando le gare di quella competizione, una «fino al» vale per ogni gara.</small></p>
+          <p style={{ marginTop: 12 }}><small>Le ammonizioni dello staff si segnano nella scheda gara («Staff») o arrivano dal referto: in campionato il comunicato le pubblica solo dalla diffida in poi. Squalifiche e inibizioni arrivano dai comunicati CRL, controllati più volte al giorno. Soglie come per i giocatori, campionato e coppa separati; una squalifica a gare si sconta giocando le gare di quella competizione, una «fino al» vale per ogni gara.</small></p>
         </Card>
       )}
       {scanOpen && <StaffRefertiScan club={club} user={user} toast={toast} onClose={() => setScanOpen(false)} />}
@@ -194,8 +195,8 @@ export function Documenti() {
       <div className="pagehead">
         <div><h1>Documenti</h1><p>{docs.length} registrati · {expired.length} scaduti · {expiringSoon.length} in scadenza</p></div>
         <div className="btnrow">
-          <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=documenti')}>⬆ Importa</Button>
-          <Button size="sm" onClick={() => setAdding(true)}>＋ Documento</Button>
+          <Button icon="up" size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=documenti')}>Importa</Button>
+          <Button icon="plus" size="sm" onClick={() => setAdding(true)}>Documento</Button>
         </div>
       </div>
 
@@ -220,7 +221,7 @@ export function Documenti() {
                   <span className="prow__meta"><span>{p?.fullName || 'Società'}</span>{d.expiresAt && <span>{stateLabel === 'Scaduto' ? 'Scaduto il' : 'Scade'} {fmtDate(d.expiresAt)}</span>}</span>
                 </span>
                 <Badge tone={stateTone}>{stateLabel}</Badge>
-                {canDelete && <button className="iconbtn" aria-label="Elimina documento" onClick={() => setRemoving(d)}>🗑</button>}
+                {canDelete && <button className="iconbtn" aria-label="Elimina documento" onClick={() => setRemoving(d)}><Icon name="trash" size={20} /></button>}
               </div>
             );
           })}
@@ -369,7 +370,7 @@ export function QuoteMulte() {
         <div className="btnrow" style={{ gap: 6 }}>
           <Badge tone={r.status === 'saldato' ? 'green' : 'orange'}>{euro(r.amount)}</Badge>
           {canManage && r.status !== 'saldato' && <Button size="sm" variant="ghost" disabled={settling === r.id} onClick={() => settle(kind, r)}>Saldato</Button>}
-          {canManage && <button className="iconbtn" aria-label="Elimina" onClick={() => setRemoving({ row: r, kind, name: p?.fullName })}>🗑</button>}
+          {canManage && <button className="iconbtn" aria-label="Elimina" onClick={() => setRemoving({ row: r, kind, name: p?.fullName })}><Icon name="trash" size={20} /></button>}
         </div>
       </div>
     );
@@ -385,10 +386,10 @@ export function QuoteMulte() {
 
       {canManage && (
         <div className="btnrow" style={{ marginBottom: 12 }}>
-          <Button size="sm" onClick={() => setAdding('payments')}>＋ Quota</Button>
-          <Button size="sm" variant="secondary" onClick={() => setAdding('fines')}>＋ Multa</Button>
-          <Button size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=quote')}>⬆ Importa quote</Button>
-          <Button size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=multe')}>⬆ Importa multe</Button>
+          <Button icon="plus" size="sm" onClick={() => setAdding('payments')}>Quota</Button>
+          <Button icon="plus" size="sm" variant="secondary" onClick={() => setAdding('fines')}>Multa</Button>
+          <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=quote')}>Importa quote</Button>
+          <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=multe')}>Importa multe</Button>
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import { Badge } from './ui';
+import { Cartellino } from './Icon';
 import { COMPS, suspendedIn } from '../lib/discipline';
 
 /**
@@ -18,10 +19,10 @@ export default function DisciplineRows({ player, insight }) {
             ? <Badge tone="orange">In diffida</Badge>
             : <Badge tone="grey">{d.yellow ? `${d.toSuspension} alla squalifica` : 'Pulito'}</Badge>;
         return (
-          <div key={key} className="spread" style={{ fontSize: 14 }}>
+          <div key={key} className="spread" style={{ fontSize: 'var(--fs-small)' }}>
             <span>
               <b>{COMPS[key].label}</b>
-              <span style={{ color: 'var(--muted)', marginLeft: 8 }}>🟨 {d.yellow} · 🟥 {d.red}</span>
+              <span style={{ color: 'var(--muted)', marginLeft: 8 }}><Cartellino /> {d.yellow} · <Cartellino tone="red" /> {d.red}</span>
               <small style={{ display: 'block', color: 'var(--muted)' }}>squalifica {d.rule} o dopo un'espulsione</small>
             </span>
             {status}
@@ -47,7 +48,7 @@ export function StaffDiscipline({ people = [] }) {
         const timed = p.active.filter((s) => s.comp == null);
         return (
           <div key={p.name} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 10 }}>
-            <div className="spread" style={{ fontSize: 14.5 }}>
+            <div className="spread" style={{ fontSize: 'var(--fs-small)' }}>
               <b>{p.name}</b>
               <small style={{ color: 'var(--muted)' }}>{p.roleLabel}</small>
             </div>
@@ -66,16 +67,16 @@ export function StaffDiscipline({ people = [] }) {
                     ? <Badge tone="orange">In diffida</Badge>
                     : <Badge tone="grey">{d.counted ? `${d.toSuspension} alla squalifica` : 'Pulito'}</Badge>;
                 return (
-                  <div key={key} className="spread" style={{ fontSize: 13.5 }}>
-                    <span><b>{COMPS[key].label}</b><span style={{ color: 'var(--muted)', marginLeft: 8 }}>🟨 {d.counted} · 🟥 {d.red}</span></span>
+                  <div key={key} className="spread" style={{ fontSize: 'var(--fs-small)' }}>
+                    <span><b>{COMPS[key].label}</b><span style={{ color: 'var(--muted)', marginLeft: 8 }}><Cartellino /> {d.counted} · <Cartellino tone="red" /> {d.red}</span></span>
                     {status}
                   </div>
                 );
               })}
             </div>
             {p.log.slice(0, 3).map((l, i) => (
-              <div key={i} style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>
-                {fmtDay(l.day || '')} · {l.icon} {l.text} · {COMPS[l.comp]?.short || l.comp}
+              <div key={i} style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4 }}>
+                {fmtDay(l.day || '')} · <Cartellino tone={l.icon === '🟥' ? 'red' : 'yellow'} /> {l.text} · {COMPS[l.comp]?.short || l.comp}
                 {l.doc && <> · {l.url ? <a href={l.url} target="_blank" rel="noreferrer">{l.doc.replace('Comunicato Ufficiale', 'CU')}</a> : l.doc}</>}
               </div>
             ))}

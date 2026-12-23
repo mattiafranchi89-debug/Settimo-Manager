@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '../components/Icon';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, where, orderBy, limit, audit } from '../lib/db';
 import { Card, Button, Select, Badge, Alert, Empty, Loading, Kpi } from '../components/ui';
@@ -80,8 +81,8 @@ export default function Carico() {
       <div className="pagehead">
         <div><h1>Carico</h1><p>sRPE · RPE × minuti di ogni seduta</p></div>
         <div className="btnrow">
-          {canWrite && <Button size="sm" variant="secondary" onClick={() => setHistory(true)}>⬆ Importa</Button>}
-          <Button size="sm" variant="secondary" disabled={!rows.length} onClick={download}>⬇ Excel</Button>
+          {canWrite && <Button icon="up" size="sm" variant="secondary" onClick={() => setHistory(true)}>Importa</Button>}
+          <Button icon="down" size="sm" variant="secondary" disabled={!rows.length} onClick={download}>Excel</Button>
         </div>
       </div>
 
@@ -99,7 +100,7 @@ export default function Carico() {
                 const st = statOf.get(s.id);
                 return (
                   <button key={s.id} className="prow" style={{ width: '100%', textAlign: 'left' }} onClick={() => setEditing(s)}>
-                    <span className="prow__num" aria-hidden="true">📈</span>
+                    <span className="prow__num" aria-hidden="true"><Icon name="trend" size={20} /></span>
                     <span className="prow__body">
                       <span className="prow__name">{capitalize(fmtShort(s.date))}</span>
                       <span className="prow__meta"><span>{st ? `${st.votes} voti su ${st.present} presenti` : 'da iniziare'}</span></span>
@@ -110,10 +111,10 @@ export default function Carico() {
               })}
             </div>
           ) : (
-            <div style={{ fontSize: 14, color: 'var(--muted)' }}>✅ Nessun voto mancante nelle ultime due settimane</div>
+            <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}><Icon name="ok" size={18} inline /> Nessun voto mancante nelle ultime due settimane</div>
           )}
           {waiting.length > 0 && (
-            <p style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 0 }}>
+            <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
               In attesa delle presenze del mister: {waiting.map((s) => fmtShort(s.date)).join(', ')}.
             </p>
           )}
@@ -134,7 +135,7 @@ export default function Carico() {
               style={{ minHeight: 38, padding: '6px 10px', width: 'auto', minWidth: 0, flex: '0 1 auto' }}
               options={[...weeks].reverse().map((w) => ({ value: String(w.week), label: `Sett. ${w.week} · ${weekRange(w.monday, w.sunday)}` }))} />
           )}>
-            {weeks.length === 1 && <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 0 }}>Settimana {week.week} · {weekRange(week.monday, week.sunday)}</p>}
+            {weeks.length === 1 && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>Settimana {week.week} · {weekRange(week.monday, week.sunday)}</p>}
             <div className="grid grid--kpi" style={{ marginBottom: 12 }}>
               <Kpi value={num(week.typical)} label="Settimana tipo (somma dei TL medi)" accent />
               <Kpi value={pct(week.change)} label="Rispetto alla settimana prima" />
@@ -159,7 +160,7 @@ export default function Carico() {
                 </tbody>
               </table>
             </div>
-            {canWrite && <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 0 }}>Tocca una seduta per aggiungere o correggere i voti.</p>}
+            {canWrite && <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>Tocca una seduta per aggiungere o correggere i voti.</p>}
           </Card>
 
           <Card title="Giocatori">
@@ -199,7 +200,7 @@ export default function Carico() {
             </div>
           </Card>
 
-          <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
             TL = RPE × minuti. Settimana tipo = somma dei TL medi delle sedute della settimana; media giocatori = TL della settimana
             medio per giocatore (il «TL settimanale medio» del vecchio foglio). Contano i presenti segnati dal mister:
             un presente senza RPE è un voto mancante. La settimana 1 è quella della prima seduta in calendario{first ? ` (${fmtShort(first)})` : ''}.

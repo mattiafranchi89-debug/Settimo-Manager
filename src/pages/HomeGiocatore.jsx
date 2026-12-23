@@ -103,12 +103,12 @@ export default function HomeGiocatore() {
         <Card
           title="Prossima partita"
           action={<Badge tone="red">{countdown(nextMatch.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 24, fontWeight: 700 }}>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
             {nextMatch.home === false
               ? `${nextMatch.opponent} — ${club.clubName}`
               : `${club.clubName} — ${nextMatch.opponent}`}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 13.5, marginTop: 2 }}>
+          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 2 }}>
             {capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)}
             {nextMatch.competition ? ` · ${nextMatch.competition}` : ''}
           </div>
@@ -126,7 +126,7 @@ export default function HomeGiocatore() {
           )}
 
           {(called || !pid) && (
-            <div className="stack" style={{ gap: 4, marginTop: 6, fontSize: 14 }}>
+            <div className="stack" style={{ gap: 4, marginTop: 6, fontSize: 'var(--fs-small)' }}>
               {nextMatch.meetingTime && <div>⏰ Ritrovo alle {fmtTime(nextMatch.meetingTime)}</div>}
               {nextMatch.venue && <div>📍 {nextMatch.venue}</div>}
               {(nextMatch.venueAddress || nextMatch.venue) && (
@@ -146,11 +146,11 @@ export default function HomeGiocatore() {
         {nextTraining ? (
           <>
             <div style={{ fontWeight: 600 }}>{capitalize(fmtLong(nextTraining.date))}</div>
-            <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>
+            <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>
               {fmtTime(nextTraining.date)}{nextTraining.venue ? ` · ${nextTraining.venue}` : ''}
             </div>
-            {nextTraining.focus && <div style={{ marginTop: 6, fontSize: 13.5 }}>🎯 {nextTraining.focus}</div>}
-            {nextTraining.notes && <div style={{ marginTop: 4, fontSize: 13.5 }}>{nextTraining.notes}</div>}
+            {nextTraining.focus && <div style={{ marginTop: 6, fontSize: 'var(--fs-small)' }}>🎯 {nextTraining.focus}</div>}
+            {nextTraining.notes && <div style={{ marginTop: 4, fontSize: 'var(--fs-small)' }}>{nextTraining.notes}</div>}
           </>
         ) : <Empty title="Nessuna seduta in programma" />}
         <div className="btnrow" style={{ marginTop: 10 }}>
@@ -201,7 +201,7 @@ export default function HomeGiocatore() {
               <div style={{ fontWeight: 600 }}>
                 {lastMatch.home === false ? lastMatch.opponent : club.clubName} {lastMatch.scoreHome} – {lastMatch.scoreAway} {lastMatch.home === false ? club.clubName : lastMatch.opponent}
               </div>
-              <div style={{ color: 'var(--muted)', fontSize: 13.5 }}>{fmtShort(lastMatch.date)} · {lastMatch.competition}</div>
+              <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{fmtShort(lastMatch.date)} · {lastMatch.competition}</div>
               <div className="btnrow" style={{ marginTop: 10 }}>
                 <Button size="sm" variant="ghost" onClick={() => navigate('/campionato')}>Classifica</Button>
               </div>

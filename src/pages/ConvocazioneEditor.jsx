@@ -365,7 +365,7 @@ function Editor() {
 
       {waitingForMe && (
         <Card title="📋 Pronta da inviare">
-          <p style={{ marginTop: 0, fontSize: 14 }}>
+          <p style={{ marginTop: 0, fontSize: 'var(--fs-small)' }}>
             {existing.readyByName || 'Il mister'} l'ha preparata{existing.readyAt ? ` alle ${atTime(existing.readyAt)}` : ''}: {(existing.players || []).length} convocati.
             Controlla il messaggio qui sotto e invialo al gruppo.
           </p>
@@ -415,7 +415,7 @@ function Editor() {
         <>
           <Card>
             <div className="spread" style={{ marginBottom: 8 }}>
-              <strong style={{ fontSize: 20, fontFamily: 'var(--display)' }}>{stats.total} convocati</strong>
+              <strong style={{ fontSize: 'var(--fs-head)', fontFamily: 'var(--display)' }}>{stats.total} convocati</strong>
               <small>massimo {club.maxCallup || 20}</small>
             </div>
             <div className="chiprow" style={{ marginBottom: 0 }}>

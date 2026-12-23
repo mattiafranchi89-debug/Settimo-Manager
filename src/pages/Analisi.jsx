@@ -64,7 +64,7 @@ export default function Analisi() {
     <>
       <div className="pagehead">
         <div><h1>Andamento squadra</h1><p>Stagione {season} · {official.length === 1 ? '1 gara ufficiale' : `${official.length} gare ufficiali`} con risultato</p></div>
-        {staff && <Button as={Link} to="/report" size="sm" variant="secondary">📄 Report per la squadra</Button>}
+        {staff && <Button icon="doc" as={Link} to="/report" size="sm" variant="secondary">Report per la squadra</Button>}
       </div>
       <div className="chiprow">
         {TABS.filter(([k]) => staff || ['campionato', 'rendimento', 'rotazione', 'disciplina'].includes(k)).filter(([k]) => k !== 'impiego' || staff).map(([k, l]) => (
@@ -182,8 +182,8 @@ function Rotazione({ players, matchStats = [] }) {
         <Kpi value={total} label="Gare chiuse" />
       </div>
       <Card title="Minuti giocati su quelli disponibili">
-        <Bars rows={rows.map((r) => ({ key: r.p.id, label: shortName(r.p.fullName), value: r.pct, color: r.pct >= 70 ? 'var(--red)' : r.pct < 10 ? 'var(--orange)' : 'var(--ink-soft)' }))} max={100} unit="%" labelWidth={124} />
-        <p><small>Rosso: chi gioca quasi sempre. Arancione: chi quasi mai. È il quadro da avere in mente prima dei colloqui.</small></p>
+        <Bars rows={rows.map((r) => ({ key: r.p.id, label: shortName(r.p.fullName), value: r.pct, color: r.pct >= 70 ? 'var(--ink)' : r.pct < 10 ? 'var(--orange)' : 'var(--muted)' }))} max={100} unit="%" labelWidth={124} />
+        <p><small>Scuro: chi gioca quasi sempre. Arancione: chi quasi mai. È il quadro da avere in mente prima dei colloqui.</small></p>
       </Card>
     </>
   );
@@ -280,7 +280,7 @@ function GoalCauses({ sheets, type }) {
         <p style={{ margin: 0 }}><small>Nessun gol {mine ? 'fatto' : 'subito'} con la causa: indicala nella scheda gara, accanto a ogni «{mine ? 'Gol' : 'Gol subito'}».</small></p>
       ) : (
         <>
-          <Bars rows={c.causes.map((x) => ({ label: x.label, value: x.n }))} tone={mine ? 'var(--green)' : 'var(--red)'} labelWidth={170} />
+          <Bars rows={c.causes.map((x) => ({ label: x.label, value: x.n }))} tone={mine ? 'var(--green)' : 'var(--err)'} labelWidth={170} />
           <p><small>
             {c.groups.map((g) => `${g.label} ${g.n} (${Math.round((g.n / c.known) * 100)}%)`).join(' · ')}
             {c.missing > 0 ? ` · senza causa: ${c.missing} su ${c.total}` : ''}
@@ -320,7 +320,7 @@ function Disciplina({ players, club }) {
     <Card title="Ammonizioni in campionato">
       <Bars rows={rows.map((r) => ({ key: r.p.id, label: shortName(r.p.fullName), value: r.i.yellow, color: r.i.diffidaIn.includes('campionato') ? 'var(--orange)' : 'var(--ink-soft)' }))} labelWidth={124} />
       <small style={{ display: 'block', marginTop: 6, color: 'var(--muted)' }}>
-        Coppa Lombardia a parte (non fa cumulo): {rows.filter((r) => r.i.cup.yellow || r.i.cup.red).map((r) => `${shortName(r.p.fullName)} ${r.i.cup.yellow}🟨${r.i.cup.red ? ` ${r.i.cup.red}🟥` : ''}`).join(' · ') || 'nessun cartellino'}.
+        Coppa Lombardia a parte (non fa cumulo): {rows.filter((r) => r.i.cup.yellow || r.i.cup.red).map((r) => `${shortName(r.p.fullName)} ${r.i.cup.yellow} amm.${r.i.cup.red ? `, ${r.i.cup.red} esp.` : ''}`).join(' · ') || 'nessun cartellino'}.
       </small>
       <div className="btnrow" style={{ marginTop: 10 }}>
         {rows.filter((r) => r.i.diffidaIn.length).map((r) => <Badge key={`d${r.p.id}`} tone="orange">{r.p.fullName} in diffida ({where(r.i.diffidaIn)})</Badge>)}
