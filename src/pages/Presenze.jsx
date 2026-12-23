@@ -11,6 +11,7 @@ import { GROUPS, groupOf, fmtDay, fmtTime, capitalize, sortPlayers, toDate } fro
 import { nomiCorti } from '../lib/nomi';
 import { useTestata } from '../lib/testata';
 import { leggiBozza, tieniBozza, togliBozza } from '../lib/bozza';
+import { settled } from '../lib/salva';
 import { refreshStats } from '../lib/stats';
 import { attendanceSummary, publicSummary, reasonsRef, reasonsDoc } from '../lib/trainings';
 import { errorText } from './Rosa';
@@ -127,15 +128,19 @@ function Foglio({ session, squad }) {
       const summary = attendanceSummary(list);
       batch.set(reasonsRef(session.id), reasonsDoc(session, summary));
       batch.update(doc(db, 'events', session.id), { attendanceSummary: publicSummary(summary) });
-      await batch.commit();
+      const saving = batch.commit();
+      const late = await settled(saving);
       const esito = `${presentCount} presenti, ${absentCount} ${absentCount === 1 ? 'assente' : 'assenti'}`;
-      toast(`Presenze salvate: ${esito}`);
-      notifyEvent('attendance', session.id, { summary: esito });
-      // Registro e statistiche vengono dopo la conferma: se falliscono, il
-      // salvataggio resta valido e non deve apparire come un errore.
-      audit(user, 'attendance.save', session.id, { presenti: presentCount, assenti: absentCount })
-        .catch((e) => console.warn('registro non aggiornato', e));
-      refreshStats(players, club?.season).catch((e) => console.warn('statistiche non aggiornate', e));
+      toast(late || `Presenze salvate: ${esito}`);
+      // Avviso, registro e statistiche solo dopo la conferma del server, anche se
+      // arriva più tardi: senza rete il ricalcolo leggerebbe dati incompleti. Se
+      // falliscono, il salvataggio resta valido e non deve apparire come un errore.
+      saving.then(() => {
+        notifyEvent('attendance', session.id, { summary: esito });
+        audit(user, 'attendance.save', session.id, { presenti: presentCount, assenti: absentCount })
+          .catch((e) => console.warn('registro non aggiornato', e));
+        refreshStats(players, club?.season).catch((e) => console.warn('statistiche non aggiornate', e));
+      }).catch((e) => { if (late) toast(errorText(e), 'error'); });
       leave();
       return;
     } catch (e) {

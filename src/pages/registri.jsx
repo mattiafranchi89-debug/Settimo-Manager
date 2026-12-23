@@ -7,6 +7,7 @@ import { useCollection, useDoc, useClub, createDocument, newId, updateDocument, 
 import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Alert, Textarea, Kpi, ConfirmDialog } from '../components/ui';
 import { sortPlayers, fmtDate, fmtShort, euro, positionLabel, capitalize, toDate } from '../lib/format';
 import { inNome } from '../lib/nomi';
+import { settled } from '../lib/salva';
 import { can } from '../lib/permissions';
 import { refreshStats } from '../lib/stats';
 import { deleteOne } from '../lib/remove';
@@ -245,17 +246,6 @@ export function Documenti() {
     </>
   );
 }
-
-/**
- * Aspetta il salvataggio. Senza rete la risposta arriva solo al ritorno della
- * linea, ma il dato è già in coda sul telefono: lo si dice e si va avanti,
- * invece di lasciare la finestra aperta (e la voce registrata due volte).
- */
-const settled = async (saving) => {
-  if (navigator.onLine !== false) { await saving; return ''; }
-  saving.catch(() => {});
-  return 'Senza rete: salvato sul telefono, parte appena torna la linea';
-};
 
 /** Un salvataggio alla volta, con lo stesso codice finché la finestra è aperta: il doppio tocco non raddoppia. */
 function useSaveOnce(path, onSave) {

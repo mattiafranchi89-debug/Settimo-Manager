@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './styles.css';
 import { AuthProvider, useAuth } from './lib/auth';
-import { ToastProvider, Loading, Alert, Button } from './components/ui';
+import { ToastProvider, Loading, Alert, Button, Card, Empty } from './components/ui';
 import { can, isPlayerView, isClassicUx, isTrainerView, pathAllowed, playerRedirect } from './lib/permissions';
 import { configMissing } from './lib/firebase';
 import { registerServiceWorker } from './lib/push';
@@ -25,6 +25,8 @@ const lazyPage = (factory) =>
     factory()
       .then((m) => { sessionStorage.removeItem(RELOAD_FLAG); return m; })
       .catch((err) => {
+        // Senza rete ricaricare lascia una pagina bianca: si aspetta la linea.
+        if (navigator.onLine === false) return { default: SenzaRete };
         if (!sessionStorage.getItem(RELOAD_FLAG)) {
           sessionStorage.setItem(RELOAD_FLAG, '1');
           window.location.reload();
@@ -33,6 +35,21 @@ const lazyPage = (factory) =>
         throw err;
       })
   );
+
+/** Una pagina mai aperta non si può scaricare senza rete: lo dice, e si apre da sola quando torna. */
+function SenzaRete() {
+  useEffect(() => {
+    const riapri = () => window.location.reload();
+    if (navigator.onLine) riapri();
+    window.addEventListener('online', riapri);
+    return () => window.removeEventListener('online', riapri);
+  }, []);
+  return (
+    <Card>
+      <Empty title="Sei senza rete">Questa pagina si apre da sola appena torna la linea. Quello che hai salvato è al sicuro sul telefono.</Empty>
+    </Card>
+  );
+}
 
 // Loaded on demand: a player opening the calendar never downloads the
 // call-up editor, the import screen or the match sheet.
