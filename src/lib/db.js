@@ -184,6 +184,11 @@ export const updateDocument = (path, id, data) =>
   updateDoc(doc(db, path, id), data).then((r) => { notifyWrite('update', path, id, data); return r; });
 export const addDocument = (path, data) =>
   addDoc(collection(db, path), data).then((r) => { notifyWrite('add', path, r.id, data); return r; });
+/** Un codice nuovo per un documento, deciso prima di salvarlo: ripetere il salvataggio non ne crea un altro. */
+export const newId = (path) => doc(collection(db, path)).id;
+/** Crea il documento con quel codice. Due tocchi, o un secondo tentativo senza rete, riscrivono lo stesso. */
+export const createDocument = (path, id, data) =>
+  setDoc(doc(db, path, id), data).then((r) => { notifyWrite('add', path, id, data); return r; });
 export const removeDocument = (path, id) =>
   deleteDoc(doc(db, path, id)).then((r) => { notifyWrite('remove', path, id, null); return r; });
 
