@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, replaceFields, updateDocument, serverTimestamp, where, audit } from '../lib/db';
+import { deleteField } from 'firebase/firestore';
+import { noteId, saveNote } from '../lib/matchNote';
+import { useCollection, useDoc, useClub, visibleCallups, replaceFields, updateDocument, serverTimestamp, where, audit } from '../lib/db';
 import { computeMatchTotals, refreshStats, EVENT_TYPES } from '../lib/stats';
 import { Card, Button, Field, Input, Select, Badge, Sheet, Alert, Loading, useToast, ConfirmDialog, Kpi, Textarea } from '../components/ui';
 import { SLOTS, uploadAttachment, saveAttachmentLink, removeAttachment, validateFile, uploadErrorText } from '../lib/attachments';
@@ -30,12 +32,16 @@ export default function SchedaGara() {
 
   const { data: match, loading } = useDoc('events', id);
   const { data: lineup } = useDoc('lineups', id);
-  const { data: saved, loading: savedLoading } = useDoc('matchStats', id);
+  const { data: saved, loading: sheetLoading } = useDoc('matchStats', id);
+  // La nota dopo la partita sta a parte: la scheda gara la leggono anche i giocatori.
+  const { data: noteDoc, loading: noteLoading } = useDoc('matchFiles', noteId(id));
+  const savedLoading = sheetLoading || noteLoading;
+  const savedNote = noteDoc?.text ?? saved?.postNote ?? '';
   // Tutta la rosa, archiviati compresi: chi se n'è andato resta nelle schede delle
   // gare che ha giocato (prima il suo nome diventava «—» e spariva dal minutaggio).
   const { data: everyone } = useCollection('players');
   const players = useMemo(() => everyone.filter((p) => p.active !== false), [everyone]);
-  const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id)], [id]));
+  const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id), ...visibleCallups(user?.role)], [id, user?.role]));
   const { data: votes } = useCollection('votes', useMemo(() => [where('eventId', '==', id)], [id]), canWrite);
 
   // Un voto per persona: se ci sono più documenti dello stesso votante (scritti
@@ -75,7 +81,7 @@ export default function SchedaGara() {
 
   // Scheda salvata su Firestore e scheda sullo schermo, confrontabili.
   const localKey = stableKey({ events, duration, postNote });
-  const remoteKey = stableKey({ events: saved?.events || [], duration: saved?.duration ?? 90, postNote: saved?.postNote || '' });
+  const remoteKey = stableKey({ events: saved?.events || [], duration: saved?.duration ?? 90, postNote: savedNote });
   // Ultimo stato in cui schermo e Firestore coincidevano. Da salvare sono solo
   // le modifiche fatte qui dopo: la scheda appena arrivata dal database, o
   // salvata da un'altra schermata, si mostra e basta, non si riscrive.
@@ -97,8 +103,8 @@ export default function SchedaGara() {
     setBaseKey(remoteRef.current);
     setEvents(saved?.events || []);
     setDuration(saved?.duration ?? 90);
-    setPostNote(saved?.postNote || '');
-  }, [saved, savedLoading]);
+    setPostNote(savedNote);
+  }, [saved, savedLoading, savedNote]);
 
   const byId = useMemo(() => Object.fromEntries(everyone.map((p) => [p.id, p])), [everyone]);
 
@@ -133,11 +139,14 @@ export default function SchedaGara() {
   const persist = async (closedFlag = saved?.closed || false) => {
     // Solo campi valorizzati: gli eventi letti dal referto possono averne di vuoti.
     const clean = events.map((e) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)));
+    // Prima la nota: se era ancora sulla scheda, lì si toglie solo quando è al sicuro.
+    if (postNote !== (noteDoc?.text ?? '')) await saveNote(id, { text: postNote }, user);
     // Totali, eventi e distinta si riscrivono interi: con la fusione un giocatore
     // tolto dalla scheda resterebbe nei totali e nelle statistiche.
     await replaceFields('matchStats', id, {
       eventId: id, date: match.date, opponent: match.opponent,
-      starters, bench, events: clean, duration, totals, closed: closedFlag, postNote,
+      starters, bench, events: clean, duration, totals, closed: closedFlag,
+      ...(saved?.postNote != null ? { postNote: deleteField() } : {}),
       conceded, scored: ourGoals, seasonId: match.seasonId || club.season,
       competition: match.competition || '',
       updatedBy: user.uid, updatedAt: serverTimestamp()
@@ -345,7 +354,7 @@ export default function SchedaGara() {
         <Card title="Nota post-gara">
           <Textarea rows={3} value={postNote} onChange={(e) => setPostNote(e.target.value)}
             placeholder="Tre righe: cosa ha funzionato, cosa no, su cosa lavorare in settimana." />
-          <p><small>Si salva da sola. Le note di tutta la stagione si rileggono in fila nella sezione Andamento.</small></p>
+          <p><small>Si salva da sola e la legge solo lo staff. Le note di tutta la stagione si rileggono in fila nella sezione Andamento.</small></p>
         </Card>
       )}
 

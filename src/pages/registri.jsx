@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, addDocument, updateDocument, setDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
+import { useCollection, useDoc, useClub, createDocument, newId, updateDocument, setDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Alert, Textarea, Kpi, ConfirmDialog } from '../components/ui';
 import { sortPlayers, fmtDate, fmtShort, euro, positionLabel, capitalize } from '../lib/format';
 import { can } from '../lib/permissions';
 import { refreshStats } from '../lib/stats';
 import { deleteOne } from '../lib/remove';
+import { parseMoney } from '../lib/bulk';
 import { audit } from '../lib/db';
 import { errorText } from './Rosa';
 import { cardsOf } from '../lib/discipline';
@@ -176,13 +177,13 @@ export function Documenti() {
   const expiringSoon = docs.filter((d) => stateOf(d) === 'in_scadenza');
   const STATE = { scaduto: ['Scaduto', 'red'], in_scadenza: ['In scadenza', 'orange'], valido: ['Valido', 'green'] };
 
-  const add = async (form) => {
-    await addDocument('documents', {
+  const add = async (form, id) => {
+    const saving = createDocument('documents', id, {
       ...form,
       expiresAt: form.expiresAt ? new Date(form.expiresAt) : null,
       createdBy: user.uid, createdAt: serverTimestamp()
     });
-    toast('Documento registrato');
+    toast(await settled(saving) || 'Documento registrato');
     setAdding(false);
   };
 
@@ -241,11 +242,39 @@ export function Documenti() {
   );
 }
 
+/**
+ * Aspetta il salvataggio. Senza rete la risposta arriva solo al ritorno della
+ * linea, ma il dato è già in coda sul telefono: lo si dice e si va avanti,
+ * invece di lasciare la finestra aperta (e la voce registrata due volte).
+ */
+const settled = async (saving) => {
+  if (navigator.onLine !== false) { await saving; return ''; }
+  saving.catch(() => {});
+  return 'Senza rete: salvato sul telefono, parte appena torna la linea';
+};
+
+/** Un salvataggio alla volta, con lo stesso codice finché la finestra è aperta: il doppio tocco non raddoppia. */
+function useSaveOnce(path, onSave) {
+  const [id] = useState(() => newId(path));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const lock = useRef(false);
+  const run = async (form) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError('');
+    try { await onSave(form, id); } catch (e) { setError(errorText(e)); }
+    lock.current = false; setBusy(false);
+  };
+  return { run, busy, error };
+}
+
 function DocForm({ players, onSave, onClose }) {
+  const { run, busy, error } = useSaveOnce('documents', onSave);
   const [form, setForm] = useState({ title: 'Certificato medico', playerId: '', expiresAt: '', notes: '' });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
     <Sheet title="Nuovo documento" onClose={onClose}>
+      {error && <Alert level="error">{error}</Alert>}
       <Field label="Tipo"><Select value={form.title} onChange={set('title')}
         options={['Certificato medico', 'Tesseramento', 'Nulla osta', 'Documento identità', 'Altro']} /></Field>
       <Field label="Giocatore">
@@ -256,7 +285,7 @@ function DocForm({ players, onSave, onClose }) {
       </Field>
       <Field label="Scadenza"><Input type="date" value={form.expiresAt} onChange={set('expiresAt')} /></Field>
       <Field label="Note"><Textarea rows={2} value={form.notes} onChange={set('notes')} /></Field>
-      <div className="btnrow"><Button onClick={() => onSave(form)}>Salva</Button><Button variant="ghost" onClick={onClose}>Annulla</Button></div>
+      <div className="btnrow"><Button disabled={busy} onClick={() => run(form)}>{busy ? 'Salvo…' : 'Salva'}</Button><Button variant="ghost" onClick={onClose}>Annulla</Button></div>
     </Sheet>
   );
 }
@@ -264,6 +293,7 @@ function DocForm({ players, onSave, onClose }) {
 /* ============================== QUOTE E MULTE ============================== */
 export function QuoteMulte() {
   const { user } = useAuth();
+  const { club, loading: loadingClub } = useClub();
   const navigate = useNavigate();
   const toast = useToast();
   const canManage = can(user?.role, 'finance.write');
@@ -284,7 +314,7 @@ export function QuoteMulte() {
   useEffect(() => {
     // Tutto caricato, multe comprese: con l'elenco ancora vuoto la Cassa della
     // squadra mostrava per un attimo zero euro raccolti.
-    if (!canManage || loading || loadingFines || loadingPlayers || loadingCassa || !players.length) return;
+    if (!canManage || loading || loadingFines || loadingPlayers || loadingCassa || loadingClub || !players.length) return;
     const byPlayer = {};
     fines.forEach((f) => {
       const p = players.find((x) => x.id === f.playerId);
@@ -296,7 +326,8 @@ export function QuoteMulte() {
       collected: fines.filter((f) => f.status === 'saldato').reduce((s, f) => s + (f.amount || 0), 0),
       open: fines.filter((f) => f.status !== 'saldato').reduce((s, f) => s + (f.amount || 0), 0),
       count: fines.length,
-      contributors: Object.values(byPlayer).filter((c) => c.amount > 0)
+      // Classifica disattivata in Impostazioni: i nomi non si pubblicano, non basta nasconderli.
+      contributors: club.cassaClassifica === false ? [] : Object.values(byPlayer).filter((c) => c.amount > 0)
     };
     // Si riscrive solo se cambia: ogni scrittura arriva a tutti i telefoni aperti sulla Cassa.
     // (Firestore restituisce i campi in un altro ordine: si confrontano i valori.)
@@ -304,21 +335,25 @@ export function QuoteMulte() {
     const same = cassa && ['collected', 'open', 'count'].every((k) => cassa[k] === summary[k])
       && people(cassa.contributors) === people(summary.contributors);
     if (!same) setDocument('config', 'cassa', { ...summary, updatedAt: serverTimestamp() }).catch(() => {});
-  }, [canManage, loading, loadingFines, loadingPlayers, loadingCassa, cassa, fines, players]);
+  }, [canManage, loading, loadingFines, loadingPlayers, loadingCassa, loadingClub, club.cassaClassifica, cassa, fines, players]);
 
-  const add = async (kind, form) => {
-    await addDocument(kind, {
-      ...form, amount: Math.round(Number(form.amount) * 100), status: 'aperto',
+  const add = async (kind, form, id) => {
+    const saving = createDocument(kind, id, {
+      ...form, amount: parseMoney(form.amount), status: 'aperto',
       dueDate: form.dueDate ? new Date(form.dueDate) : null,
       createdBy: user.uid, createdAt: serverTimestamp()
     });
-    toast(kind === 'payments' ? 'Quota registrata' : 'Multa registrata');
+    toast(await settled(saving) || (kind === 'payments' ? 'Quota registrata' : 'Multa registrata'));
     setAdding(null);
   };
 
+  const [settling, setSettling] = useState('');
   const settle = async (kind, row) => {
-    await updateDocument(kind, row.id, { status: 'saldato', settledAt: serverTimestamp(), settledBy: user.uid });
-    toast('Segnato come saldato');
+    setSettling(row.id);
+    try {
+      toast(await settled(updateDocument(kind, row.id, { status: 'saldato', settledAt: serverTimestamp(), settledBy: user.uid })) || 'Segnato come saldato');
+    } catch (e) { toast(errorText(e), 'error'); }
+    setSettling('');
   };
 
   if (loading) return <Loading />;
@@ -333,7 +368,7 @@ export function QuoteMulte() {
         </span>
         <div className="btnrow" style={{ gap: 6 }}>
           <Badge tone={r.status === 'saldato' ? 'green' : 'orange'}>{euro(r.amount)}</Badge>
-          {canManage && r.status !== 'saldato' && <Button size="sm" variant="ghost" onClick={() => settle(kind, r)}>Saldato</Button>}
+          {canManage && r.status !== 'saldato' && <Button size="sm" variant="ghost" disabled={settling === r.id} onClick={() => settle(kind, r)}>Saldato</Button>}
           {canManage && <button className="iconbtn" aria-label="Elimina" onClick={() => setRemoving({ row: r, kind, name: p?.fullName })}>🗑</button>}
         </div>
       </div>
@@ -372,7 +407,7 @@ export function QuoteMulte() {
       {visibleFines.length === 0 ? <Card><Empty title="Nessuna multa registrata" /></Card>
         : <div className="plist">{visibleFines.map((r) => <Row key={r.id} r={r} kind="fines" />)}</div>}
 
-      {adding && <MoneyForm kind={adding} players={players} onSave={(f) => add(adding, f)} onClose={() => setAdding(null)} />}
+      {adding && <MoneyForm kind={adding} players={players} onSave={(f, id) => add(adding, f, id)} onClose={() => setAdding(null)} />}
 
       {removing && (
         <ConfirmDialog title={removing.kind === 'fines' ? 'Eliminare la multa?' : 'Eliminare la quota?'} destructive confirmLabel="Elimina"
@@ -389,13 +424,16 @@ export function QuoteMulte() {
 
 function MoneyForm({ kind, players, onSave, onClose }) {
   const isFine = kind === 'fines';
+  const { run, busy, error } = useSaveOnce(kind, onSave);
   const [form, setForm] = useState({
     playerId: '', amount: isFine ? '10' : '150',
     reason: isFine ? 'Ritardo al ritrovo' : 'Quota associativa stagionale', dueDate: ''
   });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const validAmount = parseMoney(form.amount) > 0 && form.amount !== '';
   return (
     <Sheet title={isFine ? 'Nuova multa' : 'Nuova quota'} onClose={onClose}>
+      {error && <Alert level="error">{error}</Alert>}
       <Field label="Giocatore">
         <Select value={form.playerId} onChange={set('playerId')}>
           <option value="">Seleziona…</option>
@@ -409,11 +447,11 @@ function MoneyForm({ kind, players, onSave, onClose }) {
             : ['Quota associativa stagionale', 'Kit gara', 'Trasferta', 'Altro']} />
       </Field>
       <div className="row2">
-        <Field label="Importo (€)"><Input type="number" min="0" step="0.5" value={form.amount} onChange={set('amount')} /></Field>
+        <Field label="Importo (€)" error={validAmount ? undefined : 'Serve un importo maggiore di zero.'}><Input type="number" min="0.5" step="0.5" value={form.amount} onChange={set('amount')} /></Field>
         <Field label="Scadenza"><Input type="date" value={form.dueDate} onChange={set('dueDate')} /></Field>
       </div>
       <div className="btnrow">
-        <Button disabled={!form.playerId} onClick={() => onSave(form)}>Registra</Button>
+        <Button disabled={!form.playerId || !validAmount || busy} onClick={() => run(form)}>{busy ? 'Salvo…' : 'Registra'}</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
       </div>
     </Sheet>

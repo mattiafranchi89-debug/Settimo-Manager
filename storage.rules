@@ -18,11 +18,12 @@ service firebase.storage {
     }
 
     match /club/{fileName} {
-      allow read: if true;                                   // logo is shown on the public confirmation page
+      allow read: if true;                                   // il logo si vede anche nella pagina di accesso
       allow write: if active() && role() == 'admin' && validImage();
     }
     match /players/{playerId}/{fileName} {
-      allow read: if signedIn();
+      // Solo account attivi: bastava aver fatto accesso, anche in attesa o revocati.
+      allow read: if active();
       allow write: if isStaff() && validImage();
     }
     match /matches/{eventId}/{fileName} {

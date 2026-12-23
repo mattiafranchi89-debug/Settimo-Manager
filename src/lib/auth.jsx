@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
         await updateProfile(cred.user, { displayName: name });
         const ref = doc(db, 'users', cred.user.uid);
         try {
-          await setDoc(ref, { name, email, role: 'player', active: false, createdAt: serverTimestamp() });
+          await setDoc(ref, { name, email: cred.user.email, role: 'player', active: false, createdAt: serverTimestamp() });
         } catch {
           // Il profilo in attesa può averlo già creato l'ascolto qui sopra (con
           // l'email al posto del nome): le regole lasciano cambiare solo il nome.

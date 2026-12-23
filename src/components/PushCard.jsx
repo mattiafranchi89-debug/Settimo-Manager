@@ -39,7 +39,7 @@ export default function PushCard({ compact = false, staff = true, text = '' }) {
 
   if (!status) return null;
   const what = text || (staff
-    ? 'Ricevi un avviso quando qualcuno dello staff salva convocazioni, partite, presenze, formazioni, schede e multe.'
+    ? 'Ricevi un avviso quando qualcuno dello staff salva convocazioni, partite, presenze, formazioni e schede gara.'
     : 'Ricevi un avviso per convocazioni, partite, risultati e allenamenti.');
 
   if (compact) {

@@ -7,7 +7,8 @@ import { Card, Kpi, Badge, Empty, Loading, Alert, Bars, Button } from '../compon
 import { Link } from 'react-router-dom';
 import { fmtShort, fmtDate, toDate, sortPlayers, seasonStart, shortName } from '../lib/format';
 import { can } from '../lib/permissions';
-import { ensureAttendanceSummaries } from '../lib/trainings';
+import { ensureAttendanceSummaries, useReasons, withReasons } from '../lib/trainings';
+import { useMedical, withMedical } from '../lib/medical';
 import { goalsByCause, setPieceBalance } from '../lib/goalCauses';
 import LeagueTrend from '../components/LeagueTrend';
 import GameSituations from '../components/GameSituations';
@@ -52,6 +53,11 @@ export default function Analisi() {
   const competitionOf = useMemo(() => Object.fromEntries(matches.map((m) => [m.id, m.competition || ''])), [matches]);
   const officialStats = useMemo(() => matchStats.filter((m) => compBucket(m.competition || competitionOf[m.eventId] || '') !== 'amichevole'), [matchStats, competitionOf]);
 
+  // Motivi delle assenze e storico degli infortuni: riservati, si leggono solo per la scheda che li usa.
+  const since = useMemo(() => seasonStart(season), [season]);
+  const reasons = useReasons(since, staff && tab === 'disponibilita');
+  const medical = useMedical(players, can(user?.role, 'medical.read') && tab === 'disponibilita');
+
   if (loading) return <Loading />;
 
   return (
@@ -69,7 +75,7 @@ export default function Analisi() {
       {tab === 'campionato' && <LeagueTrend club={club} matches={matches} user={user} canFix={can(user?.role, 'events.write')} />}
       {tab === 'partite' && <GameSituations matches={matches} sheets={officialStats} />}
       {tab === 'giocatori' && <PlayerImpact matches={matches} sheets={officialStats} players={players} />}
-      {tab === 'disponibilita' && <Availability matches={matches} trainings={trainings} sheets={officialStats} players={players} club={club} />}
+      {tab === 'disponibilita' && <Availability matches={matches} trainings={withReasons(trainings, reasons)} sheets={officialStats} players={withMedical(players, medical)} club={club} />}
       {tab === 'rendimento' && <Rendimento played={official} friendlies={played.length - official.length} club={club} />}
       {tab === 'rotazione' && <Rotazione players={players} matchStats={officialStats} />}
       {tab === 'impiego' && <Impiego players={players} club={club} />}
@@ -328,8 +334,12 @@ function Disciplina({ players, club }) {
 
 function Note({ matchStats, matches }) {
   const byId = Object.fromEntries(matches.map((m) => [m.id, m]));
-  const rows = matchStats.filter((m) => m.postNote).map((m) => ({ m, match: byId[m.eventId] }))
+  const { data: notes, loading } = useCollection('matchFiles', useMemo(() => [where('slot', '==', 'nota')], []));
+  // Le gare salvate prima dello spostamento hanno ancora la nota sulla scheda.
+  const text = Object.fromEntries([...matchStats.filter((m) => m.postNote).map((m) => [m.eventId || m.id, m.postNote]), ...notes.filter((n) => n.text != null).map((n) => [n.eventId, n.text])]);
+  const rows = matchStats.map((m) => ({ m: { ...m, postNote: text[m.eventId || m.id] }, match: byId[m.eventId || m.id] })).filter(({ m }) => m.postNote)
     .sort((a, b) => (toDate(b.m.date)?.getTime() || 0) - (toDate(a.m.date)?.getTime() || 0));
+  if (loading) return <Loading />;
   if (!rows.length) return <Card><Empty title="Nessuna nota">Dopo ogni gara, tre righe nella scheda: qui le rileggi in fila.</Empty></Card>;
   return (
     <div className="stack">

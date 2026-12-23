@@ -163,7 +163,7 @@ function App() {
         <Route path="convocazioni/nuova" element={<Protected perm="callup.draft"><ConvocazioneEditor /></Protected>} />
         <Route path="convocazioni/:id" element={<Protected perm="players.read"><ConvocazioneEditor /></Protected>} />
         {/* Raggiungibile solo dal pulsante della convocazione, non dal menu. */}
-        <Route path="formazioni" element={<Protected perm="lineup.write"><Formazioni /></Protected>} />
+        <Route path="formazioni" element={<Protected perm="lineup.read"><Formazioni /></Protected>} />
         <Route path="calendario" element={<CalendarioPage />} />
         <Route path="campionato" element={<Campionato />} />
         <Route path="statistiche" element={<Protected perm="players.read"><Statistiche /></Protected>} />

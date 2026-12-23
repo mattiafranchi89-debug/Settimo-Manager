@@ -5,7 +5,7 @@
 
 const it = (n) => Number(n || 0).toLocaleString('it-IT');
 
-/** «DI BENEDETTO ANDREA» → «Di Benedetto Andrea», «D'ANNA» → «D'Anna». */
+/** «DE MARCHI LUCA» → «De Marchi Luca», «D'ANGELO» → «D'Angelo». */
 export const titleName = (s = '') => String(s).toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).trim();
 
 /** Le colonne che si possono mandare, nell'ordine della pagina. */

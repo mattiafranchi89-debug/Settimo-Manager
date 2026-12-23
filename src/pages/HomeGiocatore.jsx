@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, where, orderBy, limit } from '../lib/db';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit, doc, getDoc } from '../lib/db';
+import { db } from '../lib/firebase';
 import { Card, Kpi, Button, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, toDate, countdown, euro } from '../lib/format';
 import { mapsLink, callupFor } from '../lib/callup';
@@ -30,7 +31,6 @@ export default function HomeGiocatore() {
 
   const { data: me } = useDoc('players', pid, !!pid);
   const { data: squad } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
-  const { data: callups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(6)], []));
 
   // Le proprie multe: la query è filtrata perché le regole non consentono
   // di leggere quelle degli altri.
@@ -41,6 +41,9 @@ export default function HomeGiocatore() {
   const nextMatch = upcoming.find((e) => e.type === 'match');
   const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const lastMatch = past.find((e) => e.type === 'match' && e.scoreHome != null);
+  // Solo quella della prossima gara, e solo se inviata: le bozze restano allo staff.
+  const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(user?.role)], [nextMatch?.id, user?.role]);
+  const { data: callups } = useCollection('callups', callupQ, !!nextMatch);
 
   // Convocazione pubblicata per la prossima gara: una bozza non conta.
   const callup = useMemo(() => callupFor(callups, nextMatch?.id), [callups, nextMatch]);
@@ -49,7 +52,17 @@ export default function HomeGiocatore() {
   const insight = useMemo(() => (me ? playerInsight(me, club) : null), [me, club]);
   const s = me?.stats || {};
   // Le ultime sedute segnate, dalle stesse letture della pagina (nessuna in più).
-  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, season: club.season }).slice(0, 8).reverse() : []), [pid, past, club.season]);
+  // Il motivo delle proprie assenze sta nella riga di presenza: si leggono solo quelle (al massimo otto).
+  const [reasons, setReasons] = useState([]);
+  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, rows: reasons, season: club.season }).slice(0, 8).reverse() : []), [pid, past, reasons, club.season]);
+  const awayKey = lastSessions.filter((r) => r.status !== 'presente').map((r) => r.eventId).join('|');
+  useEffect(() => {
+    if (!pid || !awayKey) return undefined;
+    let alive = true;
+    Promise.all(awayKey.split('|').map((id) => getDoc(doc(db, 'attendance', `${id}_${pid}`)).then((d) => (d.exists() ? d.data() : null)).catch(() => null)))
+      .then((rows) => { if (alive) setReasons(rows.filter(Boolean)); });
+    return () => { alive = false; };
+  }, [pid, awayKey]);
   const openMoney = [...myFines, ...myPayments].filter((r) => r.status !== 'saldato');
 
   const birthdays = useMemo(() => {
@@ -77,7 +90,8 @@ export default function HomeGiocatore() {
 
       <PushCard compact staff={false} />
 
-      {!pid && (
+      {/* Solo ai giocatori: un dirigente in sola lettura non ha una scheda da collegare. */}
+      {!pid && user?.role === 'player' && (
         <Alert level="info">
           Il tuo account non è ancora collegato alla tua scheda: chiedi a un responsabile di collegarlo e qui vedrai
           convocazioni e statistiche tue.

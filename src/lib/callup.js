@@ -1,7 +1,8 @@
 import { compBucket, isSuspendedFor } from './discipline';
 import { GROUPS, groupOf, fmtLong, fmtTime, capitalize, sortPlayers, toDate } from './format';
 
-const LIVE_STATUSES = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
+/** Stati di una convocazione arrivata ai giocatori: come in firestore.rules (callups). */
+export const LIVE_STATUSES = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
 const touched = (c) => toDate(c.updatedAt || c.createdAt)?.getTime() || 0;
 
 /**
@@ -64,12 +65,25 @@ export function validateCallup({ selected, maxCallup, competition = '', insights
 }
 
 /**
- * Avvisi bloccanti ancora da motivare: quelli che l'allenatore ha già motivato
- * su questa convocazione (`overrideWarnings` con `overrideReason`) non bloccano
- * più chi la invia. Uno nuovo o diverso (altro giocatore, altro problema) sì.
+ * L'ultima motivazione dell'allenatore su una convocazione, con gli avvisi che
+ * copriva: { reason, warnings } o null. Sta nello storico delle versioni, che
+ * legge solo lo staff: nel documento della convocazione la leggevano anche i
+ * giocatori. `callup`: le convocazioni salvate prima la tengono ancora lì.
  */
-export function openBlocking(blocking = [], existing = null) {
-  const ok = new Set(existing?.overrideReason ? existing.overrideWarnings || [] : []);
+export function lastOverride(versions = [], callup = null) {
+  // A pari versione quella con gli avvisi: le voci più vecchie hanno solo il motivo.
+  const v = [...versions].sort((a, b) => (b.version || 0) - (a.version || 0) || !!b.warnings - !!a.warnings).find((x) => x.reason);
+  if (v) return { reason: v.reason, warnings: v.warnings || [] };
+  return callup?.overrideReason ? { reason: callup.overrideReason, warnings: callup.overrideWarnings || [] } : null;
+}
+
+/**
+ * Avvisi bloccanti ancora da motivare: quelli già motivati dall'allenatore su
+ * questa convocazione (vedi lastOverride) non bloccano più chi la invia. Uno
+ * nuovo o diverso (altro giocatore, altro problema) sì.
+ */
+export function openBlocking(blocking = [], override = null) {
+  const ok = new Set(override?.reason ? override.warnings || [] : []);
   return blocking.filter((w) => !ok.has(w.msg));
 }
 
@@ -303,6 +317,7 @@ export function unexcusedAbsences(trainings = [], summaries = {}) {
   const out = {};
   trainings.forEach((t) => {
     const s = summaries[t.id] || t.attendanceSummary;
+    if (s?.reserved) return; // senza i motivi non si sa chi era giustificato
     Object.entries(s?.absent || {}).forEach(([pid, status]) => {
       if (status === 'assente') (out[pid] ||= []).push(toDate(t.date));
     });

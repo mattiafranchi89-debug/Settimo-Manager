@@ -34,14 +34,18 @@ La matrice dei permessi vive in un solo file (`permissions.js`) e le regole Fire
 |---|---|---|
 | `config/club` | singleton | nome, stagione, logo, colori, staff, default gara, competizioni |
 | `users/{uid}` | utente | `name`, `role`, `playerId`, `active` — il ruolo lo scrive solo un admin |
-| `players/{slug}` | giocatore | anagrafica, ruolo, maglia, `stats`, `injury`, certificato |
+| `players/{slug}` | giocatore | anagrafica, ruolo, maglia, `stats`, `injury` (**solo** `active` ed `expectedReturn`): lo legge ogni account attivo |
+| `players/{slug}/medical/infortuni` | infortuni | `current` (tipo, data, rientro, nota) e `history[]`: solo amministratore e allenatore |
+| `players/{slug}/riservato/contatti` | contatti | telefono, email, indirizzo, contatto d'emergenza: solo amministratore, allenatore, dirigente |
 | `events/{id}` | partita **o** allenamento | `type: match\|training`, `date`, logistica, risultato |
 | `availability/{eventId}_{playerId}` | risposta | `status`, `comment`, `source`, `updatedBy` |
 | `availabilityTokens/{token}` | link pubblico | `playerId`, `eventId`, `expiresAt`, `revoked`, `response` |
-| `attendance/{eventId}_{playerId}` | presenza allenamento | `status` |
+| `attendance/{eventId}_{playerId}` | presenza allenamento | `status`: lo staff e il giocatore interessato |
+| `attendance/motivi_{eventId}` | riepilogo di seduta | motivi delle assenze di tutta la rosa: solo staff. Su `events.attendanceSummary` resta «presente/assente» |
 | `callups/{id}` | convocazione | `players[]`, `logistics`, `message`, `status`, `version` |
-| `callups/{id}/versions/{v}` | storico | append-only: chi, quando, cosa è cambiato |
-| `lineups/{eventId}` | formazione | `module`, `slots`, `captain`, panchina |
+| `callups/{id}/versions/{v}` | storico | append-only: chi, quando, cosa è cambiato, **motivazione e avvisi forzati**: solo staff |
+| `lineups/{eventId}` | formazione | `module`, `slots`, `captain`, panchina: staff e direttore sportivo |
+| `matchFiles/{eventId}_nota` | nota tecnica | nota post gara e nota al risultato: staff e direttore sportivo |
 | `matchStats/{eventId}` | scheda gara | `events[]` (gol, assist, cartellini, cambi, cartellini allo staff), `totals` per giocatore, `closed` |
 | `ratings/{eventId}_{playerId}` | voto | `value`, `note`, autore |
 | `public/data/crl-settimo.json` | file statico | estratti dei comunicati CRL che citano la società (vedi sotto) |
@@ -64,6 +68,7 @@ Scelte da conoscere:
 | Ruolo | Cosa può fare in più rispetto al precedente |
 |---|---|
 | Giocatore / Sola lettura | vista dedicata: home con la propria convocazione, calendario, squadra, campionato, profilo personale e cassa. Nessuna sezione di gestione |
+| Direttore sportivo | **sola lettura** di convocazioni inviate, formazioni, schede gara, quote e multe |
 | Dirigente accompagnatore | logistica, contatti, documenti, quote e multe, condivisione convocazioni |
 | Preparatore portieri | note e presenze dei portieri, valutazioni |
 | Preparatore atletico | **vista dedicata**: solo allenamenti e **carico interno (sRPE)** dopo le presenze del mister, con export Excel. Non vede rosa, convocazioni, avversari, partite, statistiche di presenze e minutaggio, documenti; dei giocatori solo i nomi dei presenti da compilare |
@@ -115,7 +120,9 @@ Fuori perimetro, consapevolmente:
 - Ruoli in `users/{uid}.role`, scritti solo dall'amministratore; un account con `active: false` perde ogni accesso, anche i permessi del dirigente accompagnatore (documenti d'identità, documenti, eliminazione delle gare).
 - Il registro delle azioni (`auditLogs`) è in sola aggiunta e ognuno scrive solo a proprio nome.
 - Il voto del migliore in campo è uno per gara e per persona (documento «gara_utente»).
-- Le schede `players` sono leggibili da ogni account attivo, giocatori compresi: i campi sanitari (`injury`, `medicalNotes`, `medicalCertExpiry`) l'app li mostra solo allo staff, ma le regole non li isolano. Per isolarli vanno spostati in `players/{id}/medical/*`.
+- **Regola di fondo:** ciò che un documento contiene, chi può leggerlo lo legge tutto, anche se l'app non lo mostra. `players`, `events`, `matchStats` e le convocazioni inviate sono leggibili da ogni account attivo: niente dettagli sanitari, contatti, motivi delle assenze, note tecniche o motivazioni lì dentro. Le regole rifiutano le scritture che provano a rimetterceli.
+- Chi non è dello staff legge solo le convocazioni inviate: la ricerca **deve** filtrare per stato (`visibleCallups` in `lib/db.js`), altrimenti Firestore la nega per intero.
+- I dati salvati prima di questa separazione si spostano da **Diagnostica → Dati riservati**: copia, spostamento, ricontrollo; dalla stessa scheda si torna indietro con la copia (con le regole vecchie pubblicate). Prima si spostano i dati, poi si pubblicano le regole.
 - Dopo ogni modifica di `firestore.rules` o `storage.rules` le regole vanno pubblicate (console Firebase o `npm run deploy:rules`): il deploy del sito non le aggiorna.
 
 ---
@@ -137,7 +144,10 @@ Caricamento della rosa:
 ADMIN_UID=<uid-del-tuo-utente> npm run seed
 ```
 
-Lo script scrive `config/club`, i 25 giocatori e il tuo utente come amministratore.
+Lo script scrive `config/club` e il tuo utente come amministratore. La rosa si importa
+dall'app (Impostazioni → Importazioni, file CSV) oppure da `scripts/rosa.local.json`,
+che git ignora: **nomi e date di nascita non vanno mai nel codice**, perché il codice
+finisce nel sito pubblico, leggibile senza accesso.
 
 ## 8. Deploy
 

@@ -55,6 +55,8 @@ const MATRIX = {
   'callup.share': ['admin', 'head_coach', 'team_manager'],
 
   'lineup.write': ['admin', 'head_coach', 'assistant_coach'],
+  // La legge chi compila la distinta (dirigente) e il resto dello staff; i giocatori no.
+  'lineup.read': [...TEAM_ROLES, 'sporting_director'],
   'matchstats.write': ['admin', 'head_coach', 'assistant_coach'],
 
   // Scheda avversari: preparazione della partita, resta allo staff.

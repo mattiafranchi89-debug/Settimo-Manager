@@ -1,7 +1,9 @@
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
-import { docRef as reservedRef } from './players';
+import { reservedRefs } from './players';
 import { removeAttachment } from './attachments';
+import { reasonsRef } from './trainings';
+import { isNote } from './matchNote';
 
 /** Deletes documents in chunks — Firestore batches cap at 500 operations. */
 async function deleteRefs(refs, updates = []) {
@@ -52,8 +54,8 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
 
   // Anche eliminare un documento che non esiste passa dalle regole: si tocca
   // solo ciò che c'è.
-  const [event, lineup, stats, load] = await Promise.all([
-    getDoc(doc(db, 'events', eventId)),
+  const [event, reasons, lineup, stats, load] = await Promise.all([
+    getDoc(doc(db, 'events', eventId)), getDoc(reasonsRef(eventId)),
     getDoc(doc(db, 'lineups', eventId)), getDoc(doc(db, 'matchStats', eventId)),
     LOAD_WRITERS.includes(role) ? getDoc(doc(db, 'trainingLoad', eventId)) : null
   ]);
@@ -62,6 +64,7 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
   }
   const closedSheet = stats.exists() && !!stats.data()?.closed;
   const hadResult = event.exists() && event.data().scoreHome != null && event.data().scoreAway != null;
+  if (reasons.exists()) refs.push(reasons.ref);
   if (lineup.exists()) refs.push(lineup.ref);
   if (stats.exists()) refs.push(stats.ref);
   if (load?.exists()) refs.push(load.ref);
@@ -91,7 +94,8 @@ export async function countEventDependencies(eventId) {
     idsWhere('callups', 'eventId', eventId),
     idsWhere('matchFiles', 'eventId', eventId)
   ]);
-  return { attendance: att.length, callups: callups.length, files: files.length };
+  // La nota tecnica della gara sta fra gli allegati, ma non è un file.
+  return { attendance: att.length, callups: callups.length, files: files.filter((r) => !isNote(r)).length };
 }
 
 /** Deletes every document written by one import, then the import record itself. */
@@ -104,8 +108,8 @@ export async function deleteImportBatch(batchId, collectionName, opts = {}) {
     await deleteDoc(doc(db, 'imports', batchId));
     return total;
   }
-  // Con un giocatore se ne va anche il suo numero di documento (sotto-raccolta a parte).
-  const reserved = collectionName === 'players' ? refs.map((r) => ['delete', reservedRef(r.id)]) : [];
+  // Con un giocatore se ne vanno anche i suoi dati riservati (sotto-raccolte a parte).
+  const reserved = collectionName === 'players' ? refs.flatMap((r) => reservedRefs(r.id).map((ref) => ['delete', ref])) : [];
   const n = await deleteRefs(refs, reserved);
   await deleteDoc(doc(db, 'imports', batchId));
   return n;

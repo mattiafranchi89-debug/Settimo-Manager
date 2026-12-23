@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { doc, collection, addDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, addDoc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
 import {
-  Card, Button, Field, Input, Select, Badge, Sheet,
+  Card, Button, Field, Input, Select, Badge, Empty,
   Alert, Loading, useToast, ConfirmDialog
 } from '../components/ui';
 import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
-import { callupFor, validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
-import { ensureAttendanceSummaries } from '../lib/trainings';
+import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { ensureAttendanceSummaries, readReasons } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
 import { useStaffDiscipline, staffAlerts, dayIso } from '../lib/staffDiscipline';
@@ -23,7 +23,16 @@ import { errorText } from './Rosa';
 
 const STEPS = ['Partita', 'Convocati', 'Messaggio'];
 
-export default function ConvocazioneEditor() {
+/**
+ * Chi prepara le convocazioni le modifica; il direttore sportivo le legge. Due
+ * componenti: le ricerche dell'editor (bozze, assenze) a lui sono negate.
+ */
+export default function Convocazione() {
+  const { user } = useAuth();
+  return can(user?.role, 'callup.draft') ? <Editor /> : <Lettura />;
+}
+
+function Editor() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -88,7 +97,8 @@ export default function ConvocazioneEditor() {
     if (!sessions.length) { setUnexcused({}); return undefined; }
     let alive = true;
     ensureAttendanceSummaries(sessions)
-      .then((summaries) => { if (alive) setUnexcused(unexcusedAbsences(sessions, summaries)); })
+      .then((summaries) => readReasons(sessions, summaries))
+      .then((reasons) => { if (alive) setUnexcused(unexcusedAbsences(sessions, reasons)); })
       // Senza i riepiloghi delle sedute vecchie si usano almeno quelli già salvati.
       .catch(() => { if (alive) setUnexcused(unexcusedAbsences(sessions, {})); });
     return () => { alive = false; };
@@ -155,7 +165,9 @@ export default function ConvocazioneEditor() {
   // Avvisi già motivati dall'allenatore su questa convocazione: chi la manda poi
   // (il dirigente) non resta bloccato dagli stessi avvisi. Uno nuovo o diverso
   // (altro giocatore, altro problema) torna a bloccare.
-  const stillOpen = openBlocking(blocking, existing);
+  const { data: versions } = useCollection(`callups/${id}/versions`, [], !!id);
+  const override = useMemo(() => lastOverride(versions, existing), [versions, existing]);
+  const stillOpen = openBlocking(blocking, override);
   const acknowledged = new Set(blocking.filter((w) => !stillOpen.includes(w)).map((w) => w.msg));
   const stats = summarise(selectedPlayers);
 
@@ -192,7 +204,11 @@ export default function ConvocazioneEditor() {
     toast(`Copiati ${list.length} convocati dalla gara con ${prev.opponent}`);
   };
 
-  const persist = async (status, overrideReason) => {
+  // Già arrivata ai giocatori: finché non cambia stato la vedono in app.
+  const live = !!existing && LIVE_STATUSES.includes(existing.status);
+
+  /** `sending` falso: si aggiorna in app una convocazione già inviata, senza rimandare il messaggio. */
+  const persist = async (status, overrideReason, { sending = true } = {}) => {
     setBusy(true);
     const payload = {
       eventId,
@@ -212,11 +228,12 @@ export default function ConvocazioneEditor() {
       updatedByName: user.name,
       updatedAt: serverTimestamp(),
       ...(existing ? {} : { createdBy: user.uid, createdByName: user.name, createdAt: serverTimestamp() }),
-      ...(status === 'pubblicata' ? { publishedAt: serverTimestamp() } : {}),
-      ...(status === 'condivisa' ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
+      ...(status === 'pubblicata' && sending ? { publishedAt: serverTimestamp() } : {}),
+      ...(status === 'condivisa' && sending ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
       // Passaggio di mano: il mister la prepara, il dirigente la manda al gruppo.
       ...(status === 'da_revisionare' ? { readyAt: serverTimestamp(), readyBy: user.uid, readyByName: user.name } : {}),
-      ...(overrideReason ? { overrideReason, overrideWarnings: blocking.map((w) => w.msg) } : {})
+      // La motivazione sta solo nello storico (versions): questo documento lo leggono i giocatori.
+      ...(existing ? { overrideReason: deleteField(), overrideWarnings: deleteField() } : {})
     };
 
     const ref = existing ? doc(db, 'callups', existing.id) : doc(collection(db, 'callups'));
@@ -226,7 +243,8 @@ export default function ConvocazioneEditor() {
       await setDoc(ref, payload, { merge: true });
       await addDoc(collection(db, 'callups', ref.id, 'versions'), {
         version: payload.version, status, players: selected, logistics,
-        by: user.name, at: serverTimestamp(), reason: overrideReason || null
+        by: user.name, at: serverTimestamp(), reason: overrideReason || null,
+        ...(overrideReason ? { warnings: blocking.map((w) => w.msg) } : {})
       });
     } catch (e) {
       setBusy(false);
@@ -245,7 +263,7 @@ export default function ConvocazioneEditor() {
     }
     notifyEvent('callups', ref.id, payload, existing ? 'update' : 'add');
     setBusy(false);
-    toast(status === 'bozza' ? 'Bozza salvata' : 'Convocazione registrata');
+    toast(!sending ? 'Aggiornata in app: ricordati di avvisare il gruppo' : status === 'bozza' ? 'Bozza salvata' : 'Convocazione registrata');
     if (!existing) navigate(`/convocazioni/${ref.id}`, { replace: true });
     return ref.id;
   };
@@ -294,7 +312,7 @@ export default function ConvocazioneEditor() {
       return;
     }
     // Avvisi già motivati: la motivazione dell'allenatore resta e si riporta.
-    action(blocking.length ? existing?.overrideReason : undefined);
+    action(blocking.length ? override?.reason : undefined);
   };
 
   const shareAndPublish = withChecks(shareToGroup);
@@ -311,6 +329,9 @@ export default function ConvocazioneEditor() {
   const waitingForMe = existing?.status === 'da_revisionare' && existing.readyBy !== user?.uid && can(user?.role, 'callup.share');
   const atTime = (v) => (toDate(v) ? fmtTime(v) : '');
   const sendAndPublish = withChecks(sendDirect);
+  // Convocazione già inviata e poi corretta: resta visibile ai giocatori, con la lista nuova.
+  // «Salva bozza» la riportava a bozza e a loro spariva («non sono ancora uscite»).
+  const updateLive = withChecks((reason) => persist(existing.status, reason, { sending: false }));
 
   if (loadingPlayers || (id && loadingCallup)) return <Loading />;
 
@@ -497,8 +518,11 @@ export default function ConvocazioneEditor() {
 
           <div className="btnrow" style={{ marginTop: 18 }}>
             <Button onClick={() => setStep(2)} disabled={!selected.length}>Vai al messaggio</Button>
-            <Button variant="ghost" onClick={() => persist('bozza')} disabled={busy}>Salva bozza</Button>
+            {live
+              ? <Button variant="ghost" onClick={updateLive} disabled={busy || !selected.length}>Aggiorna in app senza reinviare</Button>
+              : <Button variant="ghost" onClick={() => persist('bozza')} disabled={busy}>Salva bozza</Button>}
           </div>
+          {live && <p><small>I giocatori vedono subito la nuova lista. Il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</small></p>}
         </>
       )}
 
@@ -514,10 +538,10 @@ export default function ConvocazioneEditor() {
             <div className="msgbox">{message}</div>
 
             <div className="btnrow" style={{ marginTop: 12 }}>
-              {isHandoff && (
+              {isHandoff && !live && (
                 <Button onClick={markReady} disabled={busy}>✅ Pronta per {senderName}</Button>
               )}
-              {directPhone && !isHandoff && (
+              {directPhone && (!isHandoff || live) && (
                 <Button onClick={sendAndPublish} disabled={busy}>
                   Invia a {directName}
                 </Button>
@@ -533,8 +557,8 @@ export default function ConvocazioneEditor() {
             </div>
 
             <Alert level="info">
-              {isHandoff && `«Pronta per ${senderName}» gli manda una notifica: la invia lui al gruppo, senza passare da WhatsApp. `}
-              {directPhone && !isHandoff && `Il primo pulsante apre la chat con ${directName} (${directPhone}) e il messaggio è già scritto. `}
+              {isHandoff && !live && `«Pronta per ${senderName}» gli manda una notifica: la invia lui al gruppo, senza passare da WhatsApp. `}
+              {directPhone && (!isHandoff || live) && `Il primo pulsante apre la chat con ${directName} (${directPhone}) e il messaggio è già scritto. `}
               {club.groupLink
                 ? 'Il messaggio viene copiato negli appunti e il gruppo si apre: tieni premuto nel campo di testo e incolla. La convocazione viene salvata come condivisa.'
                 : 'Il messaggio viene copiato: incollalo nel gruppo. Imposta il link del gruppo in Impostazioni per aprirlo con un tocco.'}
@@ -544,7 +568,7 @@ export default function ConvocazioneEditor() {
           {blocking.length > 0 && (
             <Card title="Avvisi bloccanti">
               {blocking.map((w, i) => <Alert key={i} level={acknowledged.has(w.msg) ? 'warn' : 'error'}>{w.msg}{acknowledged.has(w.msg) ? ' (già motivato dall\'allenatore)' : ''}</Alert>)}
-              {stillOpen.length === 0 && existing?.overrideReason && <p><small>Motivazione dell'allenatore: «{existing.overrideReason}». Si può inviare.</small></p>}
+              {stillOpen.length === 0 && override && <p><small>Motivazione dell'allenatore: «{override.reason}». Si può inviare.</small></p>}
               {stillOpen.length > 0 && !canOverride && <p><small>Solo l'allenatore può procedere motivando la scelta.</small></p>}
             </Card>
           )}
@@ -553,6 +577,68 @@ export default function ConvocazioneEditor() {
 
       {confirmDialog && (
         <ConfirmDialog {...confirmDialog} confirmLabel="Procedi comunque" onClose={() => setConfirmDialog(null)} />
+      )}
+    </>
+  );
+}
+
+/** La convocazione per chi non può modificarla: lista per reparto e messaggio da copiare. */
+function Lettura() {
+  const { id } = useParams();
+  const toast = useToast();
+  // Lettura singola: una bozza (o una convocazione ritirata) gli è negata, e un
+  // ascolto negato manda in errore Firestore anche sulle pagine dopo.
+  const [callup, setCallup] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    getDoc(doc(db, 'callups', id))
+      .then((d) => { if (alive) setCallup(d.exists() ? { id: d.id, ...d.data() } : null); })
+      .catch(() => { if (alive) setCallup(null); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [id]);
+  // Tutta la rosa: in una convocazione vecchia può esserci chi ora è archiviato.
+  const { data: players, loading: loadingPlayers } = useCollection('players');
+  if (loading || loadingPlayers) return <Loading />;
+  if (!callup) return <Card><Empty title="Convocazione non disponibile">Non è ancora stata inviata, oppure è stata eliminata.</Empty></Card>;
+
+  const called = players.filter((p) => (callup.players || []).includes(p.id));
+  const message = callup.message || '';
+  return (
+    <>
+      <div className="pagehead">
+        <div>
+          <h1>{`vs ${callup.opponent}`}</h1>
+          <p>{`${capitalize(fmtLong(callup.matchDate))} · ${fmtTime(callup.matchDate)}`}</p>
+        </div>
+        <Badge tone="green">{(callup.players || []).length} convocati</Badge>
+      </div>
+      {GROUPS.map((g) => {
+        const list = sortPlayers(called.filter((p) => groupOf(p.position) === g.key));
+        if (!list.length) return null;
+        return (
+          <div key={g.key}>
+            <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
+            <div className="plist">
+              {list.map((p) => (
+                <div key={p.id} className="prow">
+                  <span className="prow__num">{p.position}</span>
+                  <span className="prow__body"><span className="prow__name">{p.fullName}</span></span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {message && (
+        <Card title="Messaggio inviato al gruppo">
+          <div className="msgbox">{message}</div>
+          <div className="btnrow" style={{ marginTop: 12 }}>
+            <Button variant="secondary" onClick={async () => { await copyText(message); toast('Messaggio copiato'); }}>Copia il messaggio</Button>
+          </div>
+        </Card>
       )}
     </>
   );

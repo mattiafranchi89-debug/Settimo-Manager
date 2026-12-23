@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, where, orderBy, limit } from '../lib/db';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy } from '../lib/db';
 import { playerInsight } from '../lib/insights';
 import { Card, Kpi, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers, seasonStart } from '../lib/format';
@@ -19,7 +19,7 @@ export default function MiaPagina() {
   const { user } = useAuth();
   const { club } = useClub();
   const { data: me, loading } = useDoc('players', user?.playerId, !!user?.playerId);
-  const { data: callups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(60)], []), !!user?.playerId);
+  const { data: callups } = useCollection('callups', useMemo(() => visibleCallups(user?.role), [user?.role]), !!user?.playerId);
   // Gli eventi della stagione (partite e sedute), letti come fa il ricalcolo
   // delle statistiche: così il dettaglio torna con i totali della scheda.
   const since = useMemo(() => seasonStart(club.season), [club.season]);
@@ -27,11 +27,8 @@ export default function MiaPagina() {
   const { data: squad } = useCollection('players', useMemo(() => [where('active', '==', true)], []), !!user?.playerId);
   const { data: myVotes } = useCollection('votes', useMemo(() => [where('voterUid', '==', user?.uid || '-')], [user?.uid]), !!user?.playerId);
   const { data: matchStats, loading: sheetsLoading } = useCollection('matchStats', useMemo(() => [where('date', '>=', since)], [since]), !!user?.playerId);
-  // Le righe di presenza servono solo per le sedute vecchie senza riepilogo salvato.
-  // (quella di oggi non ancora segnata non conta: non ha righe comunque).
-  const today0 = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
-  const needRows = events.some((e) => e.type === 'training' && !e.attendanceSummary && toDate(e.date) < today0);
-  const { data: myRows, loading: rowsLoading } = useCollection('attendance', useMemo(() => [where('playerId', '==', user?.playerId || '-')], [user?.playerId]), !!user?.playerId && needRows);
+  // Le proprie righe di presenza: dicono il motivo delle assenze, che sulla seduta (letta da tutti) non c'è.
+  const { data: myRows, loading: rowsLoading } = useCollection('attendance', useMemo(() => [where('playerId', '==', user?.playerId || '-')], [user?.playerId]), !!user?.playerId);
   const [params, setParams] = useSearchParams();
   const view = params.get('vista') === 'partite' ? 'partite' : 'allenamenti';
   const setView = (v) => setParams((p) => { const n = new URLSearchParams(p); n.set('vista', v); return n; }, { replace: true });
@@ -116,7 +113,7 @@ export default function MiaPagina() {
       </div>
 
       <PlayerSeason view={view} onView={setView} matches={myMatches} trainings={myTrainings} teamPct={teamPct}
-        callups={officialCallups} loading={eventsLoading || sheetsLoading || (needRows && rowsLoading)} />
+        callups={officialCallups} loading={eventsLoading || sheetsLoading || rowsLoading} />
 
       {(i.trainingStreak >= 2 || i.startStreak >= 2) && (
         <Card title="Strisce aperte">
@@ -242,7 +239,7 @@ function VotoMvp({ match, candidates, current, onVote }) {
   const [busy, setBusy] = useState(false);
   return (
     <Card title={`Il migliore contro ${match.opponent}`}>
-      <p><small>Voto segreto, non puoi votare te stesso. Il risultato lo pubblica lo staff. Puoi cambiare idea finché il voto è aperto.</small></p>
+      <p><small>I compagni non vedono chi hai votato, e non puoi votare te stesso. Il risultato lo pubblica lo staff. Puoi cambiare idea finché il voto è aperto.</small></p>
       <div className="plist">
         {candidates.map((p) => (
           <button key={p.id} className={`prow ${current?.playerId === p.id ? 'prow--selected' : ''}`} disabled={busy}

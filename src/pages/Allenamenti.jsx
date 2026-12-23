@@ -12,7 +12,7 @@ import { deleteEventCascade } from '../lib/remove';
 import { refreshStats } from '../lib/stats';
 import { errorText } from './Rosa';
 import { buildTrainingMessage, copyText } from '../lib/callup';
-import { attendanceSummary, dayKey, ensureAttendanceSummaries } from '../lib/trainings';
+import { attendanceSummary, publicSummary, reasonsRef, reasonsDoc, dayKey, ensureAttendanceSummaries } from '../lib/trainings';
 import { collection, setDoc, serverTimestamp as ts } from 'firebase/firestore';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
@@ -333,8 +333,10 @@ export function Attendance({ session, players: squad, user, onClose }) {
           updatedBy: user.uid, updatedAt: serverTimestamp()
         }, { merge: true });
       });
-      // Lo stesso, in breve, sulla seduta: lo leggono statistiche e pagine.
-      batch.update(doc(db, 'events', session.id), { attendanceSummary: attendanceSummary(rows) });
+      // Lo stesso, in breve: con i motivi per lo staff, senza sulla seduta (la leggono tutti).
+      const summary = attendanceSummary(rows);
+      batch.set(reasonsRef(session.id), reasonsDoc(session, summary));
+      batch.update(doc(db, 'events', session.id), { attendanceSummary: publicSummary(summary) });
       await batch.commit();
       toast(`Presenze salvate: ${presentCount} presenti, ${absentCount} assenti`);
       notifyEvent('attendance', session.id, { summary: `${presentCount} presenti, ${absentCount} assenti` });

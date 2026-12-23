@@ -7,6 +7,7 @@ import { suspendedIn } from '../lib/discipline';
 import { useGirone } from '../lib/crl';
 import { gironeRow } from '../lib/scouting';
 import { ensureAttendanceSummaries } from '../lib/trainings';
+import { useMedical, withMedical } from '../lib/medical';
 import { PERIODS, periodStart, teamTrend, trainingReport, minutesReport, injuryReport, performanceReport } from '../lib/teamReport';
 import { Card, Kpi, Badge, Empty, Loading, Bars, Button, useToast } from '../components/ui';
 import { fmtDate, fmtShort, seasonStart } from '../lib/format';
@@ -54,7 +55,10 @@ export default function Report() {
   const att = useMemo(() => trainingReport(trainings, players, from, now), [trainings, players, from, now]);
   const compOf = useMemo(() => Object.fromEntries(matches.map((m) => [m.id, m.competition || ''])), [matches]);
   const mins = useMemo(() => minutesReport(matchStats, players, from, now, compOf), [matchStats, players, from, now, compOf]);
-  const injured = useMemo(() => injuryReport(players, now), [players, now]);
+  // Tipo e data dell'infortunio dall'archivio riservato, solo per chi è autorizzato.
+  const hurt = useMemo(() => players.filter((p) => p.injury?.active), [players]);
+  const details = useMedical(hurt, medical);
+  const injured = useMemo(() => injuryReport(withMedical(hurt, details), now), [hurt, details, now]);
   const insights = useMemo(() => buildInsights({ players, club }), [players, club]);
   const standing = useMemo(() => gironeRow(girone, club.clubName), [girone, club.clubName]);
   const perf = useMemo(() => performanceReport({ trend, matchStats, girone, clubName: club.clubName, withStanding: period === 'stagione' }),

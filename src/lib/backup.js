@@ -14,6 +14,13 @@ export const BACKUP_COLLECTIONS = [
   'scouting', 'matchFiles', 'payments', 'fines', 'documents', 'users', 'config'
 ];
 
+/**
+ * Archivi riservati dentro altri documenti, da salvare con la stessa copia:
+ * infortuni, numeri di documento e contatti dei giocatori, storico delle
+ * convocazioni con le motivazioni. Nel file l'id è «genitore/documento».
+ */
+export const BACKUP_SUBCOLLECTIONS = [['players', 'medical'], ['players', 'riservato'], ['callups', 'versions']];
+
 /** Data vera: Timestamp di Firestore o Date. Numeri e testi non lo sono mai. */
 const isTime = (v) => v instanceof Date || (!!v && typeof v === 'object' && typeof v.toDate === 'function');
 const timeOf = (v) => {

@@ -2,16 +2,15 @@ import { useEffect, useState } from 'react';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { writeBatch, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { SQUAD, slug, emptyStats } from '../lib/seedData';
 import { getDocs, collection } from 'firebase/firestore';
-import { downloadCsv } from '../lib/bulk';
+import { downloadCsv, normName } from '../lib/bulk';
 import { refreshStats } from '../lib/stats';
 import { parseThresholds, LEAGUE_THRESHOLDS } from '../lib/discipline';
 import { CLUB_STAFF } from '../lib/staffDiscipline';
 import { MODULES } from '../lib/modules';
 import { ConfirmDialog } from '../components/ui';
 import { dayIso } from '../lib/format';
-import { BACKUP_COLLECTIONS, backupRows } from '../lib/backup';
+import { BACKUP_COLLECTIONS, BACKUP_SUBCOLLECTIONS, backupRows } from '../lib/backup';
 import { rolloverPatch } from '../lib/season';
 import { errorText } from './Rosa';
 import { storage } from '../lib/firebase';
@@ -70,21 +69,16 @@ export default function Impostazioni() {
     setRolling(false);
   };
 
-  // One-tap alternative to scripts/seed.mjs for people without a computer.
-  const loadSquad = async () => {
+  /** Primo avvio senza computer: solo le impostazioni di partenza della società, mai nomi di giocatori. */
+  const loadDefaults = async () => {
     setSeeding(true);
     try {
       const batch = writeBatch(db);
       batch.set(doc(db, 'config', 'club'), { ...DEFAULT_CLUB, updatedAt: serverTimestamp() }, { merge: true });
       batch.set(doc(db, 'config', 'branding'), { clubName: DEFAULT_CLUB.clubName, season: DEFAULT_CLUB.season, logoUrl: DEFAULT_CLUB.logoUrl }, { merge: true });
-      SQUAD.forEach((p) => batch.set(doc(db, 'players', slug(p.fullName)), {
-        ...p, birthDate: new Date(p.birthDate), secondaryPosition: '', shirtNumber: null, preferredFoot: 'destro',
-        phone: '', email: '', active: true, registered: true, injury: { active: false }, stats: emptyStats(),
-        createdAt: serverTimestamp()
-      }, { merge: true }));
       await batch.commit();
-      await audit(user, 'seed.squad', 'players', { count: SQUAD.length });
-      toast(`Caricati ${SQUAD.length} giocatori e la configurazione della società`);
+      await audit(user, 'seed.club', 'config/club');
+      toast('Impostazioni di partenza caricate');
     } catch (e) {
       toast(errorText(e), 'error');
     }
@@ -100,11 +94,18 @@ export default function Impostazioni() {
   const pending = users.filter((u) => u.active === false && !u.revokedAt);
 
 
-  /** Gives every waiting account the same role in one go. */
-  const approveAll = async (role) => {
-    await Promise.all(pending.map((u) => updateDocument('users', u.id, { role, active: true })));
-    await audit(user, 'users.bulk_approve', role, { count: pending.length });
-    toast(`${pending.length} utenti abilitati come ${ROLES[role]}`);
+  /**
+   * Dà accesso a chi è in attesa. Il collegamento al giocatore lo decide solo
+   * chi approva: si riscrive sempre, anche vuoto, così non resta un valore
+   * scritto da chi si è registrato.
+   */
+  const approve = async (list, role, playerId = '') => {
+    try {
+      await Promise.all(list.map((u) => updateDocument('users', u.id, { role, active: true, revokedAt: null, playerId })));
+      if (list.length === 1) await audit(user, 'user.role', list[0].id, { role, ...(playerId ? { playerId } : {}) });
+      else await audit(user, 'users.bulk_approve', role, { count: list.length });
+      toast(list.length === 1 ? `${list[0].name || list[0].email} abilitato come ${ROLES[role]}` : `${list.length} utenti abilitati come ${ROLES[role]}`);
+    } catch (e) { toast(errorText(e), 'error'); }
   };
 
   /**
@@ -116,17 +117,30 @@ export default function Impostazioni() {
     const day = dayIso(new Date());
     const failed = [];
     let files = 0;
+    const ids = {};
+    const write = async (name, docs) => {
+      if (!docs.length) return;
+      const { headers, rows } = backupRows(docs);
+      downloadCsv(`${name}-${day}.csv`, headers, rows);
+      files++;
+      await new Promise((r) => { setTimeout(r, 400); }); // browsers throttle rapid downloads
+    };
     // Una raccolta che non si legge non ferma le altre: si dice alla fine quale manca.
     for (const name of BACKUP_COLLECTIONS) {
       try {
         const snap = await getDocs(collection(db, name));
-        if (snap.empty) continue;
-        const { headers, rows } = backupRows(snap.docs.map((d) => ({ id: d.id, data: d.data() })));
-        downloadCsv(`${name}-${day}.csv`, headers, rows);
-        files++;
-        await new Promise((r) => { setTimeout(r, 400); }); // browsers throttle rapid downloads
+        ids[name] = snap.docs.map((d) => d.id);
+        await write(name, snap.docs.map((d) => ({ id: d.id, data: d.data() })));
       } catch {
         failed.push(name);
+      }
+    }
+    for (const [parent, sub] of BACKUP_SUBCOLLECTIONS) {
+      try {
+        const found = await Promise.all((ids[parent] || []).map(async (id) => (await getDocs(collection(db, parent, id, sub))).docs.map((d) => ({ id: `${id}/${d.id}`, data: d.data() }))));
+        await write(`${parent}-${sub}`, found.flat());
+      } catch {
+        failed.push(`${parent}-${sub}`);
       }
     }
     try { await audit(user, 'backup.export', 'all', { files, failed }); } catch { /* il backup è già scaricato */ }
@@ -143,6 +157,8 @@ export default function Impostazioni() {
     await setDocument('config', 'club', { ...form, maxCallup: Number(form.maxCallup) || 20, cardThresholds: parseThresholds(form.cardThresholds) || LEAGUE_THRESHOLDS, cupCardsPerSuspension: Number(form.cupCardsPerSuspension) || 2, updatedAt: serverTimestamp() });
     // Copia pubblica per giocatori e sola lettura (cassa, voto MVP, girone).
     await setDocument('config', 'branding', publicSettings(form));
+    // Classifica della cassa disattivata: via subito anche i nomi già pubblicati (se la cassa esiste).
+    if (form.cassaClassifica === false) await updateDocument('config', 'cassa', { contributors: [] }).catch(() => {});
     await audit(user, 'club.update', 'config/club');
     toast('Configurazione salvata');
     } catch (e) { toast(errorText(e), 'error'); }
@@ -204,10 +220,10 @@ export default function Impostazioni() {
 
       {players.length === 0 && (
         <Card title="Primo avvio">
-          <p>La rosa è vuota. Carica i 25 giocatori della stagione 2026/2027 e i valori di default della società con un tocco.</p>
+          <p>La rosa è vuota. Caricala da un file CSV: il modello da compilare si scarica nella stessa pagina.</p>
           <div className="btnrow">
-            <Button onClick={loadSquad} disabled={seeding}>{seeding ? 'Carico…' : 'Carica rosa iniziale'}</Button>
-            <Button variant="secondary" as="a" href="#/importa" onClick={(e) => { e.preventDefault(); window.location.assign('/importa'); }}>Importa da file CSV</Button>
+            <Button as="a" href="/importa?tipo=giocatori">Importa la rosa</Button>
+            <Button variant="secondary" onClick={loadDefaults} disabled={seeding}>{seeding ? 'Carico…' : 'Carica le impostazioni di partenza'}</Button>
           </div>
         </Card>
       )}
@@ -293,8 +309,9 @@ export default function Impostazioni() {
       <Card title="Come aggiungere una persona">
         <ol style={{ paddingLeft: 20, margin: '0 0 8px' }}>
           <li>Mandagli l'indirizzo dell'app: nella pagina di accesso tocca <strong>Registrati</strong> e sceglie da sé email e password.</li>
-          <li>Comparirà qui sotto come <em>in attesa</em>: assegnagli il ruolo e diventa operativo.</li>
-          <li>Se è un giocatore, collegalo anche alla sua scheda della rosa.</li>
+          <li>Comparirà qui sotto <em>in attesa di approvazione</em>: scegli il ruolo e tocca «Abilita».</li>
+          <li>Se è un giocatore, nello stesso punto collegalo alla sua scheda della rosa.</li>
+          <li>Abilita solo chi conosci: chiunque può registrarsi, con il nome che vuole.</li>
         </ol>
         <p><small>Chi non ha ancora un ruolo vede solo un avviso di attesa. Le password si cambiano da soli con "Password dimenticata" nella pagina di accesso.</small></p>
       </Card>
@@ -331,7 +348,7 @@ export default function Impostazioni() {
           </button>
           <button className={`prow ${form.mvpEnabled !== false ? 'prow--selected' : ''}`} onClick={() => setForm((f) => ({ ...f, mvpEnabled: !(f.mvpEnabled !== false) }))}>
             <span className="prow__check">{form.mvpEnabled !== false ? '✓' : ''}</span>
-            <span className="prow__body"><span className="prow__name">Voto del migliore in campo</span><span className="prow__meta"><span>Segreto; il risultato lo pubblica lo staff dalla scheda gara</span></span></span>
+            <span className="prow__body"><span className="prow__name">Voto del migliore in campo</span><span className="prow__meta"><span>I compagni non vedono chi ha votato chi; il risultato lo pubblica lo staff</span></span></span>
           </button>
         </div>
       </Card>
@@ -344,26 +361,7 @@ export default function Impostazioni() {
         <p><small>Serve per risultati, classifica e marcatori di Tuttocampo nella pagina Campionato. Vuoto: la pagina resta, senza quei riquadri.</small></p>
       </Card>
 
-      {pending.length > 0 && (
-        <Card title={`In attesa di approvazione (${pending.length})`}>
-          <p>Chi si registra da solo resta inattivo finché non gli assegni un ruolo. Puoi abilitarli tutti insieme.</p>
-          <div className="plist" style={{ marginBottom: 12 }}>
-            {pending.map((u) => (
-              <div key={u.id} className="prow">
-                <span className="prow__body">
-                  <span className="prow__name">{u.name || u.email}</span>
-                  <span className="prow__meta"><span>{u.email}</span></span>
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="btnrow">
-            <Button onClick={() => approveAll('readonly')}>Abilita tutti in sola lettura</Button>
-            <Button variant="secondary" onClick={() => approveAll('player')}>Abilita tutti come giocatori</Button>
-          </div>
-          <p><small>Per un ruolo diverso da questi due, assegnalo singolarmente qui sotto.</small></p>
-        </Card>
-      )}
+      {pending.length > 0 && <PendingUsers pending={pending} players={players} onApprove={approve} />}
 
       <Card title="Cambio stagione">
         <p>A fine campionato: la nuova etichetta parte da zero con presenze, minuti e cartellini, mentre tutto lo storico resta consultabile. Prima fai un backup.</p>
@@ -380,7 +378,7 @@ export default function Impostazioni() {
       </Card>
 
       <Card title="Backup dei dati">
-        <p>Firestore non fa copie automatiche sul piano gratuito. Questa esportazione scarica un file CSV per ogni raccolta: conservali su Drive una volta al mese.</p>
+        <p>Firestore non fa copie automatiche sul piano gratuito. Questa esportazione scarica un file CSV per ogni raccolta: conservali su Drive una volta al mese, in una cartella solo tua. Contengono anche infortuni, contatti e numeri di documento.</p>
         <Button variant="secondary" onClick={exportAll} disabled={!!exporting}>
           {exporting ? 'Esporto…' : '⬇ Esporta tutto in CSV'}
         </Button>
@@ -389,14 +387,15 @@ export default function Impostazioni() {
 
       <Card title="Utenti e ruoli">
         <div className="plist">
-          {[...users].sort((a, b) => (a.active === false ? -1 : 1) - (b.active === false ? -1 : 1)).map((u) => (
+          {/* Chi è in attesa si abilita dal riquadro sopra, scegliendo il ruolo. */}
+          {users.filter((u) => !pending.includes(u)).sort((a, b) => (a.active === false ? 1 : 0) - (b.active === false ? 1 : 0)).map((u) => (
             <div key={u.id} className="prow" style={{ flexWrap: 'wrap' }}>
               <span className="prow__body">
                 <span className="prow__name">{u.name || u.email}</span>
-                <span className="prow__meta"><span>{u.email}</span>{u.active === false && <span>{u.revokedAt ? '⛔ accesso revocato' : '⏳ in attesa di un ruolo'}</span>}</span>
+                <span className="prow__meta"><span>{u.email}</span>{u.active === false && <span>⛔ accesso revocato</span>}</span>
               </span>
               <div className="btnrow" style={{ gap: 6 }}>
-                <Select value={u.active === false ? (u.revokedAt ? OFF : u.role || 'player') : u.role || 'player'} style={{ minHeight: 38, width: 'auto' }}
+                <Select value={u.active === false ? OFF : u.role || 'player'} style={{ minHeight: 38, width: 'auto' }}
                   onChange={async (e) => {
                     // Chi lascia la squadra perde l'accesso: un ruolo qualsiasi resterebbe attivo.
                     const off = e.target.value === OFF;
@@ -458,6 +457,75 @@ function ToolsCard({ role }) {
           </button>
         ))}
       </div>
+    </Card>
+  );
+}
+
+/** Il giocatore con lo stesso nome (in qualunque ordine) di chi si è registrato. Solo un suggerimento. */
+const sameName = (name, players) => {
+  const key = (v) => normName(v || '').split(' ').sort().join(' ');
+  const k = key(name);
+  return (k && players.find((p) => p.active !== false && key(p.fullName) === k)?.id) || '';
+};
+
+/**
+ * Chi si è registrato e aspetta. Per ognuno si sceglie il ruolo e, se serve,
+ * il giocatore, poi si abilita. Prima il menu partiva già su «Giocatore»:
+ * sceglierlo non cambiava nulla e restava solo «Abilita tutti».
+ */
+function PendingUsers({ pending, players, onApprove }) {
+  const [picks, setPicks] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [all, setAll] = useState(null);
+  const active = players.filter((p) => p.active !== false).sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '', 'it'));
+  const pickOf = (u) => ({ role: '', playerId: sameName(u.name, players), ...picks[u.id] });
+  const set = (id, patch) => setPicks((x) => ({ ...x, [id]: { ...x[id], ...patch } }));
+  const run = async (list, role, playerId) => { setBusy(true); await onApprove(list, role, playerId); setBusy(false); };
+
+  return (
+    <Card title={`In attesa di approvazione (${pending.length})`}>
+      <p>Chi si registra non vede nulla finché non lo abiliti. L'email non è verificata: abilita solo chi conosci.</p>
+      <div className="plist" style={{ marginBottom: 12 }}>
+        {pending.map((u) => {
+          const pick = pickOf(u);
+          const linkable = ['player', 'readonly'].includes(pick.role);
+          return (
+            <div key={u.id} className="prow" style={{ flexWrap: 'wrap' }}>
+              <span className="prow__body">
+                <span className="prow__name">{u.name || u.email}</span>
+                <span className="prow__meta"><span>{u.email}</span></span>
+              </span>
+              <div className="btnrow" style={{ gap: 6 }}>
+                <Select aria-label={`Ruolo di ${u.name || u.email}`} value={pick.role} style={{ minHeight: 38, width: 'auto' }}
+                  onChange={(e) => set(u.id, { role: e.target.value })}>
+                  <option value="">Scegli ruolo…</option>
+                  {Object.entries(ROLES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </Select>
+                {linkable && (
+                  <Select aria-label={`Giocatore collegato a ${u.name || u.email}`} value={pick.playerId} style={{ minHeight: 38, width: 'auto' }}
+                    onChange={(e) => set(u.id, { playerId: e.target.value })}>
+                    <option value="">Nessun giocatore</option>
+                    {active.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
+                  </Select>
+                )}
+                <Button size="sm" disabled={!pick.role || busy} onClick={() => run([u], pick.role, linkable ? pick.playerId : '')}>Abilita</Button>
+              </div>
+              {pick.role === 'player' && !pick.playerId && <small style={{ flexBasis: '100%', color: 'var(--muted)' }}>Senza un giocatore collegato non vedrà convocazioni e statistiche sue.</small>}
+            </div>
+          );
+        })}
+      </div>
+      {pending.length > 1 && (
+        <div className="btnrow">
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setAll('readonly')}>Abilita tutti in sola lettura</Button>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setAll('player')}>Abilita tutti come giocatori</Button>
+        </div>
+      )}
+      {all && (
+        <ConfirmDialog title={`Abilitare ${pending.length} persone come ${ROLES[all]}?`} confirmLabel="Li conosco tutti: abilita"
+          message={`Avranno accesso: ${pending.map((u) => `${u.name || 'senza nome'} (${u.email})`).join(', ')}. ${all === 'player' ? 'Andranno poi collegati uno per uno alla loro scheda.' : ''}`}
+          onConfirm={() => run(pending, all, '')} onClose={() => setAll(null)} />
+      )}
     </Card>
   );
 }

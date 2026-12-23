@@ -28,6 +28,10 @@ service cloud.firestore {
     // convocazioni, formazioni, schede gara, presenze, avversari, documenti).
     function isStaff()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach','team_manager']; }
     function isCoach()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach']; }
+    // Formazioni e schede gara (lineup.write e matchstats.write in src/lib/permissions.js).
+    function isMatchCoach() { return active() && role() in ['admin','head_coach','assistant_coach']; }
+    // Chi gestisce il calendario (events.write in src/lib/permissions.js).
+    function isPlanner() { return active() && role() in ['admin','head_coach','assistant_coach','team_manager']; }
     function isMedical() { return active() && role() in ['admin','head_coach']; }
     function isTrainer() { return active() && role() == 'athletic_trainer'; }
     // Reading the ledger: the sporting director is included.
@@ -54,24 +58,29 @@ service cloud.firestore {
     // ---------- users ----------
     match /users/{uid} {
       allow read: if isStaff() || request.auth.uid == uid;
+      // Chi si registra scrive solo questi campi: senza l'elenco poteva mettersi
+      // da solo il codice di un giocatore (playerId) e, una volta abilitato,
+      // leggerne quote, multe e certificati.
       allow create: if isAdmin()
                     || (request.auth.uid == uid
+                        && request.resource.data.keys().hasOnly(['name','email','role','active','createdAt'])
                         && request.resource.data.role == 'player'
-                        && request.resource.data.active == false);
-      // A user may edit their own display fields but never their own role/active flag.
+                        && request.resource.data.active == false
+                        && request.resource.data.email.lower() == request.auth.token.email.lower());
+      // Il proprio nome si corregge solo finché si è in attesa (lo usa la registrazione);
+      // dopo lo cambia l'amministratore. Mai il proprio ruolo o lo stato.
       // Admins included: a stale client once overwrote an admin's own profile as
       // "player, inactive" and the rule let it through, locking the admin out.
       allow update: if (isAdmin()
                         && (request.auth.uid != uid
                             || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','active'])))
-                    || (request.auth.uid == uid && onlyChanged(['name','phone','photoUrl','updatedAt']));
+                    || (request.auth.uid == uid && resource.data.get('active', true) == false && onlyChanged(['name','updatedAt']));
       allow delete: if isAdmin();
     }
 
     // ---------- club configuration ----------
-    // config/branding holds only public identity (name, season, logo) so the
-    // confirmation page can be branded without exposing staff or defaults.
-    // Public identity only: club name, season, logo. Safe for everyone.
+    // Public identity only: club name, season, logo and the public settings the
+    // app copies here (publicSettings in src/lib/db.js). Safe for everyone.
     match /config/branding {
       allow get: if true;
       allow list, write: if isAdmin();
@@ -84,38 +93,66 @@ service cloud.firestore {
     }
 
     // ---------- players ----------
-    // Medical + financial fields are protected at write level here; the app also
-    // hides them at read level. For hard read-level isolation move medical data to
-    // players/{id}/medical/* (sub-collection rule below).
+    // Questo documento lo legge ogni account attivo: niente dati di salute né
+    // contatti. Di un infortunio resta «infortunato» e il rientro previsto; tipo,
+    // date, note e storico stanno in medical, telefono e indirizzo in riservato.
+    // Il controllo vale su ciò che cambia: una versione vecchia dell'app rimasta
+    // aperta su un telefono non può riscriverli qui.
     match /players/{playerId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        let d = request.resource.data;
+        return (!changed.hasAny(['injury']) || d.get('injury', {}).keys().hasOnly(['active','expectedReturn']))
+          && !changed.intersection(d.keys().toSet()).hasAny(['injuryHistory','medicalNotes','medicalCertExpiry',
+                                                             'phone','email','address','emergencyContact','emergencyPhone']);
+      }
+
       allow read: if active();
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isHead()
-                    || (isMedical() && onlyChanged(['injury','updatedAt']))
-                    || (isStaff() && unchanged(['injury','medicalNotes','medicalCertExpiry']))
-                    || (isSelfPlayer(playerId) && onlyChanged(['phone','email','address','emergencyContact','emergencyPhone','photoUrl','updatedAt']));
+      allow create: if isAdmin() && onlyPublic();
+      allow delete: if isAdmin();
+      allow update: if ((isAdmin() || isHead()) && onlyPublic())
+                    || (isTeamManager() && unchanged(['injury']) && onlyPublic())
+                    // Vice e preparatore portieri: solo i numeri ricalcolati dopo presenze e schede gara.
+                    || (isStaff() && onlyChanged(['stats','updatedAt']));
 
       match /medical/{docId} {
         allow read, write: if isMedical();
       }
 
-      // Identity document number: never readable by team-mates.
+      // Numero del documento d'identità e contatti: mai ai compagni.
       match /riservato/{docId} {
         allow read, write: if isAdmin() || isHead() || isTeamManager();
       }
     }
 
     // ---------- events (matches + trainings) ----------
+    // Anche questo lo leggono tutti: il riepilogo delle presenze dice chi c'era,
+    // non perché mancava (i motivi stanno in attendance), e le note tecniche sul
+    // risultato stanno in matchFiles.
     match /events/{eventId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        let d = request.resource.data;
+        return (!changed.hasAny(['attendanceSummary']) || d.attendanceSummary.reserved == true)
+          && !(changed.hasAny(['resultNotes']) && 'resultNotes' in d);
+      }
+
       allow read: if active();
-      allow create, update: if isStaff();
+      allow create: if isPlanner() && onlyPublic();
+      allow update: if (isPlanner() && onlyPublic())
+                    // Il preparatore portieri registra presenze e prepara convocazioni, non sposta le gare.
+                    || (isStaff() && onlyPublic() && onlyChanged(['attendanceSummary','venue','venueAddress','meetingTime','updatedAt']));
       allow delete: if isAdmin() || isHead() || isTeamManager();
     }
 
     // ---------- training attendance ----------
+    // Con il motivo dell'assenza (giustificato, infortunato): lo staff legge tutto,
+    // ognuno solo le proprie righe. I riepiloghi «motivi_…» non hanno playerId.
     match /attendance/{docId} {
-      allow read: if active() && !isTrainer();
-      allow write: if isStaff();
+      allow read: if isStaff() || isSelfPlayer(resource.data.playerId);
+      allow create, update: if isCoach();
+      // Il dirigente può eliminare una seduta: con lei se ne vanno le presenze.
+      allow delete: if isCoach() || isTeamManager();
     }
 
     // ---------- carico interno (sRPE) ----------
@@ -133,33 +170,50 @@ service cloud.firestore {
     }
 
     // ---------- call-ups ----------
+    // Bozze e convocazioni in preparazione solo allo staff. Gli altri leggono quelle
+    // inviate (stessi stati di LIVE_STATUSES in src/lib/callup.js) e devono cercarle
+    // con lo stesso filtro (visibleCallups in src/lib/db.js).
     match /callups/{callupId} {
-      allow read: if active() && !isTrainer();
-      allow create, update: if isCoach() || (isStaff() && role() == 'team_manager');
+      allow read: if isStaff()
+                  || (active() && !isTrainer()
+                      && resource.data.status in ['pubblicata','condivisa','parzialmente_confermata','completamente_confermata','chiusa']);
+      allow create, update: if isCoach() || isTeamManager();
       allow delete: if isAdmin() || isHead();
 
+      // Storico in sola aggiunta, con la motivazione dell'allenatore: solo staff.
       match /versions/{versionId} {
         allow read: if isStaff();
         allow create: if isStaff();
-        allow update, delete: if false; // version history is append-only
-      }
-      match /confirmations/{playerId} {
-        allow read: if active() && !isTrainer();
-        allow write: if isStaff() || isSelfPlayer(playerId);
+        allow update, delete: if false;
       }
     }
 
     // ---------- match documents (referee report, team sheets) ----------
-    // Le distinte riportano i documenti d'identità dei tesserati: le vede chi
-    // apre la scheda gara (staff e direttore sportivo), non tutta la squadra.
+    // Le distinte riportano i documenti d'identità dei tesserati, e «…_nota» le
+    // note tecniche: le vede chi apre la scheda gara (staff e direttore sportivo),
+    // non tutta la squadra.
     match /matchFiles/{docId} {
       allow read: if isStaff() || (active() && role() == 'sporting_director');
       allow write: if isStaff();
     }
 
     // ---------- lineups & match data ----------
-    match /lineups/{eventId}      { allow read: if active() && !isTrainer(); allow write: if isCoach(); }
-    match /matchStats/{eventId}   { allow read: if active() && !isTrainer(); allow write: if isCoach(); }
+    // La formazione con numeri e note resta a staff e direttore sportivo: ai
+    // giocatori arriva dal mister. La scheda gara (minuti, gol, cartellini) serve
+    // anche a loro: niente nota tecnica (postNote), che sta in matchFiles.
+    match /lineups/{eventId} {
+      allow read: if isStaff() || (active() && role() == 'sporting_director');
+      allow write: if isMatchCoach();
+    }
+    match /matchStats/{eventId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        return !(changed.hasAny(['postNote']) && 'postNote' in request.resource.data);
+      }
+      allow read: if active() && !isTrainer();
+      allow create, update: if isMatchCoach() && onlyPublic();
+      allow delete: if isMatchCoach();
+    }
 
     // ---------- scheda avversari ----------
     // Preparazione della partita: la legge anche il direttore sportivo,
@@ -172,9 +226,13 @@ service cloud.firestore {
     // ---------- notifiche push ----------
     // Un documento per telefono iscritto. Lo scrive solo il proprietario; lo
     // legge lo staff perché il servizio di invio usa il token di chi salva.
+    // Il telefono cambia proprietario solo a parità di indirizzo push (due account
+    // sullo stesso telefono): non basta conoscere il codice del documento.
     match /pushSubs/{subId} {
       allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create, update: if active() && request.resource.data.uid == request.auth.uid;
+      allow create: if active() && request.resource.data.uid == request.auth.uid;
+      allow update: if active() && request.resource.data.uid == request.auth.uid
+                    && (resource.data.uid == request.auth.uid || resource.data.endpoint == request.resource.data.endpoint);
       allow delete: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
@@ -196,12 +254,13 @@ service cloud.firestore {
 
     // ---------- import batches (used to undo a bulk upload) ----------
     match /imports/{batchId} {
-      allow read: if active();
+      allow read: if isStaff();
       allow create, delete: if isStaff();
       allow update: if false;
     }
 
     // ---------- cassa multe (aggregato pubblico, senza causali) ----------
+    // Con la classifica disattivata l'app ci scrive solo i totali, senza nomi.
     match /config/cassa {
       allow read: if active();
       allow write: if isTreasurer();
@@ -212,12 +271,22 @@ service cloud.firestore {
     // pubblica lo staff, così il voto resta segreto. Un voto per gara e per
     // persona: il documento si chiama «gara_utente», altrimenti si potevano
     // aggiungere voti a piacere con documenti diversi.
+    // Si vota solo una gara con la scheda chiusa, giocata da pochi giorni (l'app ne
+    // concede tre), e solo chi era in distinta.
     match /votes/{docId} {
+      function votable() {
+        let sheet = get(/databases/$(database)/documents/matchStats/$(request.resource.data.eventId)).data;
+        return sheet.closed == true
+          && sheet.date > request.time - duration.value(4, 'd')
+          && (request.resource.data.playerId in sheet.get('starters', []) || request.resource.data.playerId in sheet.get('bench', []));
+      }
       allow read: if isStaff() || (signedIn() && resource.data.voterUid == request.auth.uid);
       allow create, update: if active()
+                            && request.resource.data.keys().hasOnly(['eventId','voterUid','playerId','at'])
                             && request.resource.data.voterUid == request.auth.uid
                             && docId == request.resource.data.eventId + '_' + request.auth.uid
-                            && request.resource.data.playerId != myPlayerId();
+                            && request.resource.data.playerId != myPlayerId()
+                            && votable();
       allow delete: if isStaff();
     }
 
@@ -225,7 +294,10 @@ service cloud.firestore {
     // Everyone records their own visits; only the leadership reads them.
     match /usage/{docId} {
       allow read: if isAdmin() || isHead();
-      allow create, update: if active() && request.resource.data.userId == request.auth.uid;
+      // Il documento si chiama «giorno_utente»: nessuno può riscrivere quello di un altro.
+      allow create, update: if active() && request.resource.data.userId == request.auth.uid
+                            && docId == request.resource.data.day + '_' + request.auth.uid
+                            && request.resource.data.role == role();
       allow delete: if isAdmin();
     }
 
@@ -235,7 +307,11 @@ service cloud.firestore {
     // registrare azioni attribuite ad altri (es. all'amministratore).
     match /auditLogs/{logId} {
       allow read: if isAdmin() || isHead();
-      allow create: if active() && request.resource.data.userId == request.auth.uid;
+      // Con il proprio nome e ruolo, e solo da chi lavora con l'app (staff e preparatore atletico).
+      allow create: if (isStaff() || isTrainer())
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.role == role()
+                    && request.resource.data.userName in [profile().get('name', ''), request.auth.token.email];
       allow update, delete: if false;
     }
 

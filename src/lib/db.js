@@ -6,6 +6,8 @@ import {
 import { db } from './firebase';
 import { notifyWrite } from './notify';
 import { useAuth } from './auth';
+import { can } from './permissions';
+import { LIVE_STATUSES } from './callup';
 
 export { where, orderBy, fbLimit as limit, serverTimestamp, increment, getDoc, getDocs, doc, collection };
 
@@ -184,8 +186,20 @@ export const updateDocument = (path, id, data) =>
   updateDoc(doc(db, path, id), data).then((r) => { notifyWrite('update', path, id, data); return r; });
 export const addDocument = (path, data) =>
   addDoc(collection(db, path), data).then((r) => { notifyWrite('add', path, r.id, data); return r; });
+/** Un codice nuovo per un documento, deciso prima di salvarlo: ripetere il salvataggio non ne crea un altro. */
+export const newId = (path) => doc(collection(db, path)).id;
+/** Crea il documento con quel codice. Due tocchi, o un secondo tentativo senza rete, riscrivono lo stesso. */
+export const createDocument = (path, id, data) =>
+  setDoc(doc(db, path, id), data).then((r) => { notifyWrite('add', path, id, data); return r; });
 export const removeDocument = (path, id) =>
   deleteDoc(doc(db, path, id)).then((r) => { notifyWrite('remove', path, id, null); return r; });
+
+/**
+ * Il filtro sulle convocazioni per chi non le prepara (giocatori, sola lettura,
+ * direttore sportivo): solo quelle inviate. Le regole negano le bozze, e senza
+ * il filtro negherebbero l'intera ricerca.
+ */
+export const visibleCallups = (role) => (can(role, 'callup.draft') ? [] : [where('status', 'in', LIVE_STATUSES)]);
 
 /** Append-only audit trail. Used for overrides, publications and deletions. */
 export async function audit(user, action, target, details = {}) {

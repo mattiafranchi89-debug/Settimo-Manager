@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firest
 import { db, auth } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { Card, Button, Alert, Badge, Loading } from '../components/ui';
+import DatiRiservati from '../components/DatiRiservati';
 
 const OK = (v) => <Badge tone="green">{v}</Badge>;
 const KO = (v) => <Badge tone="red">{v}</Badge>;
@@ -38,8 +39,8 @@ export default function Diagnostica() {
       setDoc(doc(db, 'players', '_diagnostica'), { fullName: '_TEST', position: 'CC', active: false, createdAt: serverTimestamp() }));
     await attempt('Scrittura su config/club (serve ruolo admin)', () =>
       setDoc(doc(db, 'config', 'club'), { diagnosticaAt: serverTimestamp() }, { merge: true }));
-    await attempt('Scrittura su auditLogs (basta essere attivo)', () =>
-      setDoc(doc(db, 'auditLogs', `_diagnostica_${Date.now()}`), { action: 'diagnostica', userId: uid, at: serverTimestamp() }));
+    await attempt('Scrittura su auditLogs (serve un ruolo dello staff)', () =>
+      setDoc(doc(db, 'auditLogs', `_diagnostica_${Date.now()}`), { action: 'diagnostica', userId: uid, userName: user?.name || user?.email, role: user?.role, at: serverTimestamp() }));
     try { await deleteDoc(doc(db, 'players', '_diagnostica')); } catch { /* ignorabile */ }
     setTests(out);
     setBusy(false);
@@ -52,7 +53,9 @@ export default function Diagnostica() {
 
   return (
     <>
-      <div className="pagehead"><div><h1>Diagnostica</h1><p>Serve solo a capire perché una scrittura viene rifiutata</p></div></div>
+      <div className="pagehead"><div><h1>Diagnostica</h1><p>Dati riservati, collegamento a Firebase e prove di scrittura</p></div></div>
+
+      <DatiRiservati />
 
       <Card title="Collegamento">
         <table className="data" style={{ minWidth: 0 }}>

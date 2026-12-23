@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, updateDocument, serverTimestamp, where } from '../lib/db';
+import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverTimestamp, where } from '../lib/db';
 import { Card, Button, Badge, Empty, Loading, useToast, Alert, Input } from '../components/ui';
 import { capitalize, fmtLong, fmtTime, countdown, toDate, toInputValue, CALLUP_STATUS } from '../lib/format';
 import { can } from '../lib/permissions';
-import { callupFor } from '../lib/callup';
+import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
 import { ResultForm } from './Partite';
 import { Attendance } from './Allenamenti';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
 import { dayKey } from '../lib/trainings';
 import { refreshActiveStats } from '../lib/stats';
+import { noteId, saveResult } from '../lib/matchNote';
 import { errorText } from './Rosa';
 
-const PUBLISHED = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
 
 /**
  * Scheda di un impegno: tutto ciò che riguarda una partita (o un
@@ -55,12 +55,13 @@ function Match({ ev }) {
   const role = user?.role;
   const [editingResult, setEditingResult] = useState(false);
 
-  const callupQ = useMemo(() => [where('eventId', '==', ev.id)], [ev.id]);
+  const callupQ = useMemo(() => [where('eventId', '==', ev.id), ...visibleCallups(role)], [ev.id, role]);
   const { data: callups } = useCollection('callups', callupQ);
   // La stessa regola del resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(callups, ev.id, { drafts: true }), [callups, ev.id]);
   const { data: lineup } = useDoc('lineups', ev.id);
   const { data: stats } = useDoc('matchStats', ev.id);
+  const { data: note } = useDoc('matchFiles', noteId(ev.id));
 
   const date = toDate(ev.date);
   const past = date && date < new Date();
@@ -114,7 +115,7 @@ function Match({ ev }) {
         <Step icon="⚽" title="Formazione"
           status={lineup ? (lineup.module || 'Salvata') : 'Da fare'} tone={lineup ? 'green' : 'grey'}
           meta={lineup ? 'Titolari e panchina' : 'Disponibile dopo la convocazione'}
-          onClick={can(role, 'lineup.write') ? () => navigate(`/formazioni?event=${ev.id}`) : null} />
+          onClick={can(role, 'lineup.write') || (lineup && can(role, 'lineup.read')) ? () => navigate(`/formazioni?event=${ev.id}`) : null} />
       </div>
 
       <div className="grouphead">Dopo la partita</div>
@@ -122,7 +123,7 @@ function Match({ ev }) {
         <Step icon="🏁" title="Risultato"
           status={hasScore ? `${ev.scoreHome}-${ev.scoreAway}` : past ? 'Da registrare' : 'Non ancora'}
           tone={hasScore ? (us > them ? 'green' : us === them ? 'grey' : 'red') : past ? 'orange' : 'grey'}
-          meta={ev.resultNotes || (past ? null : 'Si registra a fine gara')}
+          meta={note?.resultText || ev.resultNotes || (past ? null : 'Si registra a fine gara')}
           onClick={can(role, 'events.write') && past ? () => setEditingResult(true) : null} disabled={!past} />
         <Step icon="📝" title="Scheda gara"
           status={stats?.closed ? 'Chiusa' : stats ? 'Aperta' : past ? 'Da compilare' : 'Non ancora'}
@@ -139,7 +140,7 @@ function Match({ ev }) {
       {editingResult && (
         <ResultForm match={ev} onClose={() => setEditingResult(false)} onSave={async (r) => {
           try {
-            await updateDocument('events', ev.id, { ...r, updatedAt: serverTimestamp() });
+            await saveResult(ev, r, user);
             toast('Risultato registrato');
             // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
             refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
@@ -174,10 +175,10 @@ function Training({ ev }) {
   };
   const canAttend = can(role, 'attendance.write');
 
-  const attQ = useMemo(() => [where('eventId', '==', ev.id)], [ev.id]);
-  const { data: rows } = useCollection('attendance', attQ);
+  // Presenti e assenti dal riepilogo della seduta: le righe, con i motivi, le legge solo lo staff.
+  const recorded = ev.attendanceSummary?.total || 0;
+  const present = ev.attendanceSummary?.present || 0;
   const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []), canAttend);
-  const present = rows.filter((r) => r.status === 'presente').length;
   // Carico (sRPE): dopo le presenze, per chi lo compila (la vista del mister non cambia).
   const seesLoad = can(role, 'load.write');
   const { data: load } = useDoc('trainingLoad', ev.id, seesLoad);
@@ -225,9 +226,9 @@ function Training({ ev }) {
 
       {!ev.cancelled && <div className="plist" style={{ marginTop: 12 }}>
         <Step icon="✅" title="Presenze"
-          status={rows.length ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
-          tone={rows.length ? 'green' : started ? 'orange' : 'grey'}
-          meta={rows.length ? `${rows.length - present} assenti` : 'Tutti presenti salvo chi segni assente'}
+          status={recorded ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
+          tone={recorded ? 'green' : started ? 'orange' : 'grey'}
+          meta={recorded ? `${recorded - present} assenti` : 'Tutti presenti salvo chi segni assente'}
           onClick={canAttend ? () => setAttending(true) : null} />
         {seesLoad && (
           <Step icon="📈" title="Carico (RPE)"
