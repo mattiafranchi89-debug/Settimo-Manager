@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useClub, useCollection, useDoc, audit } from '../lib/db';
 import { Sheet, Button, Field, Input, Alert, Loading, useToast } from './ui';
-import { fmtShort, fmtLong, capitalize, toDate } from '../lib/format';
+import { Griglia, Nome } from './Foglio';
+import { fmtShort, fmtDay, capitalize, toDate } from '../lib/format';
+import { nomiCorti } from '../lib/nomi';
 import { errorText } from '../pages/Rosa';
 import { can } from '../lib/permissions';
-import { RPE_VALUES, RPE_LABELS, validRpe, validMinutes, parseNum, presentIds, loadable, statusLabel } from '../lib/srpe';
+import { RPE_LABELS, validRpe, validMinutes, parseNum, presentIds, loadable, statusLabel } from '../lib/srpe';
 import { commonMinutes } from '../lib/srpeImport';
 import CaricoImport from './CaricoImport';
 
@@ -24,12 +26,15 @@ const toForm = (load) => ({
  * mister, l'RPE da 0 a 10 e, se diversi dalla durata della seduta, i suoi
  * minuti. Il carico (TL) è RPE × minuti. Si può salvare a metà e completare
  * dopo: chi non ha ancora risposto resta «voto mancante».
+ * I voti si danno con un tastierino fisso in basso, che dopo ogni voto passa da
+ * solo al giocatore dopo; per correggere si tocca il nome.
  */
 export default function CaricoSheet({ session, user, onClose }) {
   const toast = useToast();
   const { club } = useClub();
   const { data: squad } = useCollection('players');
   const names = useMemo(() => Object.fromEntries(squad.map((p) => [p.id, p.fullName])), [squad]);
+  const short = useMemo(() => nomiCorti(squad), [squad]);
 
   // undefined = in lettura; null = ancora nulla di salvato.
   const [load, setLoad] = useState(undefined);
@@ -42,14 +47,19 @@ export default function CaricoSheet({ session, user, onClose }) {
   const [form, setForm] = useState(null);
   const [touched, setTouched] = useState(false);
   useEffect(() => { if (!touched && load !== undefined) setForm(toForm(load)); }, [load, touched]);
-  const [open, setOpen] = useState({});
+  const [cur, setCur] = useState('');        // a chi va il prossimo voto
+  const [half, setHalf] = useState(false);   // mezzo punto in più sul prossimo voto
+  const [details, setDetails] = useState(false);
+  const curRef = useRef(null);
+  // Il nome che aspetta il voto resta in vista, sopra al tastierino.
+  useEffect(() => { curRef.current?.scrollIntoView({ block: 'nearest' }); }, [cur]);
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [imported, setImported] = useState(0);
 
   const present = useMemo(() => presentIds(session).sort((a, b) => (names[a] || '').localeCompare(names[b] || '', 'it')), [session, names]);
   const away = (session.attendanceSummary?.players || []).filter((pid) => !present.includes(pid));
-  const title = `Carico · ${fmtShort(session.date)}`;
+  const title = `Voti RPE · ${fmtShort(session.date)}`;
   const canAttend = can(user.role, 'attendance.write');
   const { data: reasons } = useDoc('attendance', `motivi_${session.id}`, canAttend);
   const reasonOf = (pid) => (reasons || session.attendanceSummary)?.absent?.[pid];
@@ -116,6 +126,19 @@ export default function CaricoSheet({ session, user, onClose }) {
   const tls = entries.map((e) => e.tl).filter((v) => v != null);
   const invalid = minErr || entries.some((e) => e.ownErr);
 
+  // Chi vota adesso: quello toccato, altrimenti il primo che manca.
+  const at = entries.find((e) => e.pid === cur) || entries.find((e) => e.rpe == null) || entries[0];
+  const nameOf = (pid) => short[pid] || 'Non più in rosa';
+  const next = (from) => {
+    const i = present.indexOf(from);
+    return [...present.slice(i + 1), ...present.slice(0, i)].find((pid) => !validRpe(parseNum(form.players[pid]?.rpe)));
+  };
+  const vota = (n) => {
+    setP(at.pid, 'rpe', String(half ? n + 0.5 : n));
+    setHalf(false); setDetails(false);
+    setCur(next(at.pid) || at.pid);
+  };
+
   const save = async () => {
     setBusy(true);
     try {
@@ -146,72 +169,29 @@ export default function CaricoSheet({ session, user, onClose }) {
 
   return (
     <Sheet title={title} onClose={onClose}>
-      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 0 }}>
-        {capitalize(fmtLong(session.date))} · {present.length} presenti secondo le presenze
-      </p>
-      <Field label="Durata della seduta (minuti)" error={minErr ? 'Da 1 a 300 minuti, senza decimali' : null}
-        hint="Vale per tutti. Per chi è entrato tardi o uscito prima: ✎ e i suoi minuti.">
-        <Input inputMode="numeric" value={form.minutes} placeholder="es. 78"
+      <p style={{ color: 'var(--muted)', marginTop: 0 }}>{capitalize(fmtDay(session.date))} · {present.length} presenti</p>
+      <Field label="Durata della seduta, in minuti" error={minErr ? 'Da 1 a 300 minuti, senza decimali' : null}>
+        <Input inputMode="numeric" value={form.minutes} placeholder="78"
           onChange={(e) => edit((f) => { f.minutes = e.target.value; return f; })} />
       </Field>
 
-      {importing ? (
+      {importing && (
         <CaricoImport session={session} names={names} present={present} absent={away}
           onApply={applyImport} onClose={() => setImporting(false)} />
-      ) : (
-        <div className="btnrow" style={{ marginBottom: 10 }}>
-          <Button size="sm" variant="secondary" onClick={() => setImporting(true)}>⬆ Importa elenco</Button>
-        </div>
       )}
       {imported > 0 && !importing && (
         <Alert level="ok">Inseriti {imported} giocatori dall'elenco: controlla e premi Salva.</Alert>
       )}
 
-      <div className="chiprow">
-        <span className={`badge badge--${votes.length === present.length ? 'green' : 'orange'}`}>Voti: {votes.length}/{present.length}</span>
-        <span className="badge badge--grey">RPE medio {num(votes.length ? votes.reduce((a, e) => a + e.rpe, 0) / votes.length : null)}</span>
-        <span className="badge badge--grey">TL medio {num(tls.length ? tls.reduce((a, b) => a + b, 0) / tls.length : null, 0)}</span>
-      </div>
-
-      <div className="plist">
-        {entries.map(({ pid, f, rpe, own, ownErr, tl }) => {
-          const name = names[pid] || 'Giocatore non più in rosa';
-          return (
-            <div key={pid} className="prow prow--card" style={{ gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 100%', minWidth: 0 }}>
-                <span className="prow__body">
-                  <span className="prow__name" style={{ whiteSpace: 'normal' }}>{name}</span>
-                  <span className="prow__meta">
-                    {rpe == null ? <span style={{ color: 'var(--orange)', fontWeight: 600 }}>Voto mancante</span>
-                      : <span>{RPE_LABELS[Math.round(rpe)]}{tl != null ? ` · TL ${num(tl)}` : ' · manca la durata'}</span>}
-                    {own != null && <span>{own}′ propri</span>}
-                    {f.note && <span>📝</span>}
-                  </span>
-                </span>
-                <select className="select" aria-label={`RPE di ${name}`} value={f.rpe ?? ''}
-                  style={{ width: 76, flex: '0 0 auto', paddingLeft: 8, paddingRight: 4 }}
-                  onChange={(e) => setP(pid, 'rpe', e.target.value)}>
-                  <option value="">RPE</option>
-                  {RPE_VALUES.map((v) => <option key={v} value={String(v)}>{num(v)}</option>)}
-                </select>
-                <button className="iconbtn" aria-label={`Minuti e nota di ${name}`} aria-expanded={!!open[pid]}
-                  style={{ width: 40, height: 46 }} onClick={() => setOpen((o) => ({ ...o, [pid]: !o[pid] }))}>✎</button>
-              </div>
-              {(open[pid] || ownErr) && (
-                <div className="row2" style={{ flex: '1 1 100%' }}>
-                  <Field label="Minuti suoi" error={ownErr ? 'Da 1 a 300' : null}>
-                    <Input inputMode="numeric" value={f.minutes || ''} placeholder={form.minutes || 'min'}
-                      onChange={(e) => setP(pid, 'minutes', e.target.value)} />
-                  </Field>
-                  <Field label="Nota">
-                    <Input value={f.note || ''} maxLength={300} onChange={(e) => setP(pid, 'note', e.target.value)} />
-                  </Field>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <Griglia label="Voti">
+        {entries.map(({ pid, f, rpe, own }) => (
+          <div key={pid} ref={pid === at?.pid ? curRef : null} style={{ display: 'grid', scrollMarginBottom: 300 }}>
+            <Nome stato={rpe != null ? 'in' : ''} aria-current={pid === at?.pid ? 'true' : undefined}
+              nota={[rpe != null ? `RPE ${num(rpe)}` : 'da votare', own != null && `${own}′`, f.note && 'nota'].filter(Boolean).join(' · ')}
+              onClick={() => { setCur(pid); setDetails(false); }}>{nameOf(pid)}</Nome>
+          </div>
+        ))}
+      </Griglia>
 
       {away.length > 0 && (
         <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 10 }}>
@@ -221,14 +201,43 @@ export default function CaricoSheet({ session, user, onClose }) {
         </p>
       )}
 
-      <div className="btnrow" style={{ marginTop: 12 }}>
-        <Button onClick={save} disabled={busy || invalid}>{busy ? 'Salvo…' : `Salva (${votes.length}/${present.length} voti)`}</Button>
-        <Button variant="ghost" onClick={onClose}>Annulla</Button>
-      </div>
-      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>
-        RPE: 0 riposo · 1 molto, molto facile · 2 facile · 3 moderato · 4 piuttosto duro · 5–6 duro · 7–9 molto duro · 10 massimale.
+      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>
+        0 riposo · 1 molto, molto facile · 2 facile · 3 moderato · 4 piuttosto duro · 5 e 6 duro · da 7 a 9 molto duro · 10 massimale.
         Si chiede circa 30 minuti dopo la fine della seduta.
       </p>
+      {!importing && <Button icon="up" size="sm" variant="ghost" style={{ marginLeft: -8 }} onClick={() => setImporting(true)}>Importa un elenco</Button>}
+
+      <div className="foot">
+        {at && (
+          <>
+            <div className="spread">
+              <span><b>{nameOf(at.pid)}</b>{at.rpe != null && <small> · {num(at.rpe)}, {RPE_LABELS[Math.round(at.rpe)].toLowerCase()}{at.tl != null ? `, carico ${num(at.tl, 0)}` : ''}</small>}</span>
+              <Button size="sm" variant="ghost" style={{ flex: 'none' }} aria-expanded={details || at.ownErr} onClick={() => setDetails((v) => !v)}>Minuti e nota</Button>
+            </div>
+            {(details || at.ownErr) && (
+              <div className="row2">
+                <Field label="Minuti suoi" error={at.ownErr ? 'Da 1 a 300' : null}>
+                  <Input inputMode="numeric" value={at.f.minutes || ''} placeholder={form.minutes || 'min'}
+                    onChange={(e) => { setCur(at.pid); setP(at.pid, 'minutes', e.target.value); }} />
+                </Field>
+                <Field label="Nota">
+                  <Input value={at.f.note || ''} maxLength={300} onChange={(e) => { setCur(at.pid); setP(at.pid, 'note', e.target.value); }} />
+                </Field>
+              </div>
+            )}
+            <div className="tastiera" role="group" aria-label={`Voto di ${nameOf(at.pid)}`}>
+              {Array.from({ length: 11 }, (_, n) => (
+                <button key={n} type="button" disabled={half && n === 10} aria-pressed={at.rpe === (half ? n + 0.5 : n)} onClick={() => vota(n)}>{half && n < 10 ? `${n},5` : n}</button>
+              ))}
+              <button type="button" aria-pressed={half} aria-label="Mezzo punto in più" onClick={() => setHalf((h) => !h)}>½</button>
+            </div>
+          </>
+        )}
+        <div className="spread" style={{ marginTop: 8 }}>
+          <span className="azioni__testo"><b>{votes.length}</b> voti su {present.length}{votes.length > 0 && <><br />media {num(votes.reduce((a, e) => a + e.rpe, 0) / votes.length)}{tls.length ? `, carico ${num(tls.reduce((a, b) => a + b, 0) / tls.length, 0)}` : ', manca la durata'}</>}</span>
+          <Button onClick={save} disabled={busy || invalid} style={{ minWidth: 140 }}>{busy ? 'Salvo…' : 'Salva'}</Button>
+        </div>
+      </div>
     </Sheet>
   );
 }

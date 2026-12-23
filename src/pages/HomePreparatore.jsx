@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, where, orderBy, limit } from '../lib/db';
-import { Card, Button, Badge, Loading } from '../components/ui';
+import { useCollection, where, orderBy, limit } from '../lib/db';
+import { Loading } from '../components/ui';
+import { Riga } from '../components/Foglio';
+import CaricoSheet from '../components/CaricoSheet';
 import PushCard, { TRAINER_PUSH } from '../components/PushCard';
-import { fmtShort, fmtLong, fmtTime, countdown, capitalize, toDate } from '../lib/format';
+import { fmtShort, fmtDay, fmtTime, capitalize, toDate } from '../lib/format';
 import { loadable, presentIds } from '../lib/srpe';
 
 const DAY = 86400000;
@@ -16,8 +17,7 @@ const DAY = 86400000;
  */
 export default function HomePreparatore() {
   const { user } = useAuth();
-  const { club } = useClub();
-  const navigate = useNavigate();
+  const [voting, setVoting] = useState(null);
   const nowTs = useMemo(() => new Date(), []);
   const now = nowTs.getTime();
 
@@ -41,65 +41,30 @@ export default function HomePreparatore() {
   if (loading) return <Loading />;
   const days = nextMatch ? Math.round((new Date(toDate(nextMatch.date)).setHours(0, 0, 0, 0) - new Date(nowTs).setHours(0, 0, 0, 0)) / DAY) : null;
 
+  const votes = (e) => presentIds(e).filter((pid) => loadOf.get(e.id)?.players?.[pid]?.rpe != null).length;
+
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>Ciao, {(user?.name || '').split(' ')[0]}</h1>
-          <p>{club.teamName} · Preparatore atletico</p>
-        </div>
+      <h1 className="solo-lettori">Home</h1>
+      <h2 className="sez">Da fare</h2>
+      <div className="lista">
+        {/* Ogni voce apre i voti di quella seduta, non un altro elenco. */}
+        {!loadsLoading && missing.map((e) => (
+          <Riga key={e.id} icon="trend" title={`Voti RPE di ${fmtShort(e.date)}`} sub={`${votes(e)} su ${presentIds(e).length} presenti`} onClick={() => setVoting(e)} />
+        ))}
+        {!loadsLoading && !missing.length && <Riga icon="ok" title="Nessun voto da raccogliere" />}
+        {waiting.length > 0 && <Riga icon="clock" title="In attesa delle presenze del mister" sub={waiting.map((e) => fmtShort(e.date)).join(', ')} />}
       </div>
 
-      <Card title="Da fare" action={!loadsLoading && missing.length > 0 && <Badge tone="orange">{missing.length}</Badge>}>
-        {!loadsLoading && missing.length > 0 ? (
-          <div className="plist">
-            {missing.map((e) => (
-              <button key={e.id} className="prow" onClick={() => navigate('/carico')} style={{ width: '100%', textAlign: 'left' }}>
-                <span className="prow__num" aria-hidden="true">📈</span>
-                <span className="prow__body">
-                  <span className="prow__name">RPE da compilare</span>
-                  <span className="prow__meta"><span>allenamento di {fmtShort(e.date)}</span></span>
-                </span>
-                <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 'var(--fs-head)' }}>›</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>✅ Nessun RPE da compilare</div>
-        )}
-        {waiting.length > 0 && (
-          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>
-            In attesa delle presenze del mister: {waiting.map((e) => fmtShort(e.date)).join(', ')}.
-          </p>
-        )}
-        <div style={{ marginTop: 10 }}><PushCard compact staff={false} text={TRAINER_PUSH} /></div>
-      </Card>
-
-      {nextTraining ? (
-        <Card title="Prossimo allenamento" action={<Badge tone="grey">{countdown(nextTraining.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700, lineHeight: 1.2 }}>
-            {capitalize(fmtLong(nextTraining.date))}
-          </div>
-          <div style={{ fontSize: 'var(--fs-small)', color: 'var(--ink-soft)', marginTop: 4 }}>
-            {fmtTime(nextTraining.date)}{nextTraining.venue ? ` · ${nextTraining.venue}` : ''}
-          </div>
-          {nextTraining.focus && <div style={{ fontSize: 'var(--fs-small)', marginTop: 6 }}>🎯 {nextTraining.focus}</div>}
-        </Card>
-      ) : (
-        <Card title="Prossimo allenamento"><div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)' }}>Nessuna seduta in calendario.</div></Card>
-      )}
-
-      {nextMatch && (
-        <Card title="Prossima gara" action={days != null && <Badge tone="red">{days === 0 ? 'Oggi' : `MD-${days}`}</Badge>}>
-          <div style={{ fontSize: 'var(--fs-body)', fontWeight: 600 }}>{capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)}</div>
-          <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginBottom: 0 }}>Il giorno gara, per programmare il carico della settimana.</p>
-        </Card>
-      )}
-
-      <div className="btnrow" style={{ marginTop: 4 }}>
-        <Button variant="secondary" onClick={() => navigate('/carico')}>📈 Carico della squadra</Button>
-        <Button variant="ghost" onClick={() => navigate('/allenamenti')}>🏃 Allenamenti</Button>
+      <h2 className="sez">Prossimi impegni</h2>
+      <div className="lista">
+        {nextTraining ? <Riga icon="watch" title={`${capitalize(fmtDay(nextTraining.date))}, ${fmtTime(nextTraining.date)}`} sub={['Allenamento', nextTraining.venue, nextTraining.focus].filter(Boolean).join(' · ')} />
+          : <Riga icon="watch" title="Nessun allenamento in calendario" />}
+        {nextMatch && <Riga icon="ball" title={`${capitalize(fmtDay(nextMatch.date))}, ${fmtTime(nextMatch.date)}`} sub="Prossima gara" tag={days === 0 ? 'oggi' : `MD-${days}`} />}
       </div>
+
+      <div style={{ marginTop: 16 }}><PushCard compact staff={false} text={TRAINER_PUSH} /></div>
+      {voting && <CaricoSheet session={recent.find((e) => e.id === voting.id) || voting} user={user} onClose={() => setVoting(null)} />}
     </>
   );
 }
