@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { writeBatch, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { SQUAD, slug, emptyStats } from '../lib/seedData';
 import { getDocs, collection } from 'firebase/firestore';
 import { downloadCsv } from '../lib/bulk';
 import { refreshStats } from '../lib/stats';
@@ -70,21 +69,16 @@ export default function Impostazioni() {
     setRolling(false);
   };
 
-  // One-tap alternative to scripts/seed.mjs for people without a computer.
-  const loadSquad = async () => {
+  /** Primo avvio senza computer: solo le impostazioni di partenza della società, mai nomi di giocatori. */
+  const loadDefaults = async () => {
     setSeeding(true);
     try {
       const batch = writeBatch(db);
       batch.set(doc(db, 'config', 'club'), { ...DEFAULT_CLUB, updatedAt: serverTimestamp() }, { merge: true });
       batch.set(doc(db, 'config', 'branding'), { clubName: DEFAULT_CLUB.clubName, season: DEFAULT_CLUB.season, logoUrl: DEFAULT_CLUB.logoUrl }, { merge: true });
-      SQUAD.forEach((p) => batch.set(doc(db, 'players', slug(p.fullName)), {
-        ...p, birthDate: new Date(p.birthDate), secondaryPosition: '', shirtNumber: null, preferredFoot: 'destro',
-        phone: '', email: '', active: true, registered: true, injury: { active: false }, stats: emptyStats(),
-        createdAt: serverTimestamp()
-      }, { merge: true }));
       await batch.commit();
-      await audit(user, 'seed.squad', 'players', { count: SQUAD.length });
-      toast(`Caricati ${SQUAD.length} giocatori e la configurazione della società`);
+      await audit(user, 'seed.club', 'config/club');
+      toast('Impostazioni di partenza caricate');
     } catch (e) {
       toast(errorText(e), 'error');
     }
@@ -204,10 +198,10 @@ export default function Impostazioni() {
 
       {players.length === 0 && (
         <Card title="Primo avvio">
-          <p>La rosa è vuota. Carica i 25 giocatori della stagione 2026/2027 e i valori di default della società con un tocco.</p>
+          <p>La rosa è vuota. Caricala da un file CSV: il modello da compilare si scarica nella stessa pagina.</p>
           <div className="btnrow">
-            <Button onClick={loadSquad} disabled={seeding}>{seeding ? 'Carico…' : 'Carica rosa iniziale'}</Button>
-            <Button variant="secondary" as="a" href="#/importa" onClick={(e) => { e.preventDefault(); window.location.assign('/importa'); }}>Importa da file CSV</Button>
+            <Button as="a" href="/importa?tipo=giocatori">Importa la rosa</Button>
+            <Button variant="secondary" onClick={loadDefaults} disabled={seeding}>{seeding ? 'Carico…' : 'Carica le impostazioni di partenza'}</Button>
           </div>
         </Card>
       )}

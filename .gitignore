@@ -5,3 +5,4 @@ dist
 serviceAccount.json
 .firebase
 __pycache__/
+scripts/rosa.local.json

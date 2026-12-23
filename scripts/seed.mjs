@@ -1,14 +1,19 @@
 /**
- * Seed Firestore with the club configuration and the 2026/2027 squad.
+ * Seed Firestore with the club configuration and, if present, the squad.
  *
  *   1. Firebase console > Project settings > Service accounts > Generate new private key
  *   2. Save it as serviceAccount.json in the project root (already git-ignored)
  *   3. Create your own user in Authentication > Users
  *   4. ADMIN_UID=<your-uid> npm run seed
  *
+ * La rosa si legge da scripts/rosa.local.json, ignorato da git: nomi e date di
+ * nascita non stanno nel repository. Formato:
+ *   [{ "fullName": "ROSSI MARIO", "position": "CC", "birthDate": "2004-12-24" }]
+ * Senza il file si carica solo la configurazione (la rosa si importa dall'app).
+ *
  * Re-running is safe: documents are keyed by a slug of the player name.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
@@ -16,13 +21,16 @@ const svc = JSON.parse(readFileSync(new URL('../serviceAccount.json', import.met
 initializeApp({ credential: cert(svc) });
 const db = getFirestore();
 
-import { SQUAD, slug, emptyStats } from '../src/lib/seedData.js';
+import { slug, emptyStats } from '../src/lib/seedData.js';
+
+const SQUAD_FILE = new URL('./rosa.local.json', import.meta.url);
+const SQUAD = existsSync(SQUAD_FILE) ? JSON.parse(readFileSync(SQUAD_FILE, 'utf8')) : [];
 
 const CLUB = {
   clubName: 'Settimo Milanese',
   teamName: 'Prima Squadra',
   season: '2026/2027',
-  logoUrl: '/logo-fallback.svg',
+  logoUrl: '/logo.png',
   colors: { primary: '#D40000', primaryDark: '#A80000' },
   homeStadium: 'Centro Sportivo Comunale, Settimo Milanese',
   defaultMeetingPoint: 'Spogliatoi campo di casa',
@@ -52,7 +60,6 @@ async function run() {
       secondaryPosition: '',
       shirtNumber: null,
       preferredFoot: 'destro',
-      phone: '', email: '',
       active: true,
       registered: true,
       injury: { active: false },
@@ -61,7 +68,7 @@ async function run() {
     }, { merge: true });
   });
   await batch.commit();
-  console.log(`✓ ${SQUAD.length} giocatori caricati`);
+  console.log(SQUAD.length ? `✓ ${SQUAD.length} giocatori caricati` : '! scripts/rosa.local.json assente: rosa non caricata, importala dall\'app');
 
   const uid = process.env.ADMIN_UID;
   if (uid) {

@@ -137,7 +137,10 @@ Caricamento della rosa:
 ADMIN_UID=<uid-del-tuo-utente> npm run seed
 ```
 
-Lo script scrive `config/club`, i 25 giocatori e il tuo utente come amministratore.
+Lo script scrive `config/club` e il tuo utente come amministratore. La rosa si importa
+dall'app (Impostazioni → Importazioni, file CSV) oppure da `scripts/rosa.local.json`,
+che git ignora: **nomi e date di nascita non vanno mai nel codice**, perché il codice
+finisce nel sito pubblico, leggibile senza accesso.
 
 ## 8. Deploy
 
