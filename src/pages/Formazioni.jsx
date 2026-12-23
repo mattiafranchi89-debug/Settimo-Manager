@@ -4,7 +4,7 @@ import { useAutosave, AutosaveBadge } from '../lib/autosave';
 const stableKey = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter((key) => x[key] !== undefined && x[key] !== '').map((key) => [key, x[key]])) : x));
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, replaceFields, serverTimestamp, where, limit } from '../lib/db';
+import { useCollection, useDoc, useClub, replaceFields, serverTimestamp, where, limit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Badge, Empty, Loading, useToast, Alert, Textarea, Sheet } from '../components/ui';
 import { buildLineupMessage, copyText, shareMessage, whatsappLink, callupFor, lineupNumbers, duplicateNumbers } from '../lib/callup';
 import { errorText } from './Rosa';
@@ -21,7 +21,58 @@ const numberTag = (fullName = '') => {
 /** Ordinamento in memoria: la query filtra per tipo, senza indici da creare. */
 const byDateDesc = (list) => [...list].sort((a, b) => (toDate(b.date)?.getTime() || 0) - (toDate(a.date)?.getTime() || 0));
 
+/** Chi la prepara la modifica; chi compila la distinta (e il resto dello staff) la legge e la copia. */
 export default function Formazioni() {
+  const { user } = useAuth();
+  return can(user?.role, 'lineup.write') ? <Editor /> : <Lettura />;
+}
+
+function Lettura() {
+  const { club } = useClub();
+  const toast = useToast();
+  const [params] = useSearchParams();
+  const { data: allEvents, loading } = useCollection('events', useMemo(() => [where('type', '==', 'match'), limit(120)], []));
+  const matches = useMemo(() => byDateDesc(allEvents), [allEvents]);
+  // L'indirizzo decide la gara, anche se cambia a pagina aperta (un'altra notifica).
+  const asked = params.get('event') || '';
+  const [picked, setPicked] = useState(asked);
+  useEffect(() => { if (asked) setPicked(asked); }, [asked]);
+  const eventId = picked || ([...matches].reverse().find((m) => (toDate(m.date) || 0) >= new Date()) || matches[0])?.id || '';
+  const { data: lineup, loading: reading } = useDoc('lineups', eventId);
+  // Tutta la rosa: in una formazione vecchia può esserci chi ora è archiviato.
+  const { data: players } = useCollection('players');
+  const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
+  const match = matches.find((m) => m.id === eventId);
+  const slotList = MODULES[lineup?.module] || [];
+  const message = match && lineup?.starters?.length ? buildLineupMessage({
+    club, match, module: lineup.module, byId, captain: lineup.captain, vice: lineup.vice, numbers: lineup.numbers || {},
+    slots: slotList.map((s) => ({ label: s.label, playerId: lineup.slots?.[s.id] })),
+    bench: (lineup.bench || []).map((id) => byId[id]).filter(Boolean)
+  }) : '';
+
+  if (loading || reading) return <Loading />;
+  if (!matches.length) return <Card><Empty title="Nessuna partita">Le formazioni compaiono dopo aver aggiunto una gara.</Empty></Card>;
+  return (
+    <>
+      <div className="pagehead"><div><h1>Formazione</h1><p>{lineup?.ready ? `Segnata come pronta da ${lineup.ready.byName || 'il mister'}` : 'Preparata da allenatore e vice'}</p></div></div>
+      <Field label="Partita">
+        <Select value={eventId} onChange={(e) => setPicked(e.target.value)}>
+          {matches.map((m) => <option key={m.id} value={m.id}>{fmtShort(m.date)} — {m.opponent}</option>)}
+        </Select>
+      </Field>
+      {!message ? <Card><Empty title="Formazione non ancora preparata">Quando il mister la salva la trovi qui, pronta da copiare nella distinta.</Empty></Card> : (
+        <Card title="Per la distinta" action={<Badge tone={lineup.starters.length === 11 ? 'green' : 'orange'}>{lineup.starters.length}/11</Badge>}>
+          <div className="msgbox">{message}</div>
+          <div className="btnrow" style={{ marginTop: 12 }}>
+            <Button onClick={async () => { await copyText(message); toast('Formazione copiata: incollala nella distinta'); }}>Copia per la distinta</Button>
+          </div>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function Editor() {
   const { user } = useAuth();
   const { club } = useClub();
   const toast = useToast();

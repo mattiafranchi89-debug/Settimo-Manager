@@ -1,7 +1,7 @@
 // Notifiche push dopo ogni salvataggio. Il testo nasce qui, dal tipo di dato
 // salvato; l'invio lo fa il worker (/api/notify), che sceglie i destinatari
-// (lo staff, o tutti per convocazioni, partite e allenamenti) e salta chi ha
-// salvato. Mai bloccante: se la notifica non parte, il salvataggio resta.
+// (lo staff, tutti per convocazioni, partite e allenamenti, solo chi può aprire
+// la pagina per multe, documenti e importazioni) e salta chi ha salvato. Mai bloccante: se la notifica non parte, il salvataggio resta.
 
 import { auth } from './firebase';
 import { toDate } from './format';
@@ -71,16 +71,16 @@ export function describeWrite(op, path, id, data = {}) {
     case 'scouting':
       return { tag: `scout-${id}`, title: 'Scheda avversario aggiornata', body: d.name || fromSlug(id), url: `/avversari?nome=${encodeURIComponent(d.name || fromSlug(id))}` };
     case 'documents':
-      return { tag: 'documents', title: 'Documenti', body: op === 'add' ? 'Nuovo documento caricato' : 'Documento aggiornato', url: '/documenti' };
+      return { tag: 'documents', title: 'Documenti', body: op === 'add' ? 'Nuovo documento caricato' : 'Documento aggiornato', url: '/documenti', audience: 'documents' };
     case 'fines':
-      return { tag: 'fines', title: 'Multe', body: op === 'add' ? 'Nuova multa registrata' : 'Multa aggiornata', url: '/quote' };
+      return { tag: 'fines', title: 'Multe', body: op === 'add' ? 'Nuova multa registrata' : 'Multa aggiornata', url: '/quote', audience: 'finance' };
     case 'payments':
-      return { tag: 'payments', title: 'Quote', body: op === 'add' ? 'Nuova quota registrata' : 'Quota aggiornata', url: '/quote' };
+      return { tag: 'payments', title: 'Quote', body: op === 'add' ? 'Nuova quota registrata' : 'Quota aggiornata', url: '/quote', audience: 'finance' };
     case 'config':
       if (id === 'cassa' || id === 'branding') return null; // aggiornati in automatico insieme ad altro
       return { tag: 'config', title: 'Impostazioni della società aggiornate', body: '', url: '/impostazioni' };
     case 'imports':
-      return { tag: `import-${id}`, title: 'Importazione completata', body: d.count ? `${d.count} ${d.label || 'righe'}` : '', url: '/importa' };
+      return { tag: `import-${id}`, title: 'Importazione completata', body: d.count ? `${d.count} ${d.label || 'righe'}` : '', url: '/importa', audience: 'imports' };
     case 'users':
       return null; // ruoli e profili: restano nel Registro
     default:

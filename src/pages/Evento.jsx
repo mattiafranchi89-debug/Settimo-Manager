@@ -113,7 +113,7 @@ function Match({ ev }) {
         <Step icon="⚽" title="Formazione"
           status={lineup ? (lineup.module || 'Salvata') : 'Da fare'} tone={lineup ? 'green' : 'grey'}
           meta={lineup ? 'Titolari e panchina' : 'Disponibile dopo la convocazione'}
-          onClick={can(role, 'lineup.write') ? () => navigate(`/formazioni?event=${ev.id}`) : null} />
+          onClick={can(role, 'lineup.write') || (lineup && can(role, 'lineup.read')) ? () => navigate(`/formazioni?event=${ev.id}`) : null} />
       </div>
 
       <div className="grouphead">Dopo la partita</div>

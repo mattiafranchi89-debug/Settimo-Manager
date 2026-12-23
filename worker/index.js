@@ -17,7 +17,13 @@ const STAFF = ['admin', 'head_coach', 'assistant_coach', 'gk_coach', 'team_manag
 const AUDIENCE = {
   staff: new Set([...STAFF, 'sporting_director']),
   all: new Set([...STAFF, 'sporting_director', 'readonly', 'player']),
-  training: new Set([...STAFF, 'sporting_director', 'readonly', 'player', 'athletic_trainer'])
+  training: new Set([...STAFF, 'sporting_director', 'readonly', 'player', 'athletic_trainer']),
+  // Avvisi che aprono una pagina riservata: solo a chi può aprirla (come permissions.js:
+  // finance.read, documents.write, players.write). Al mister arrivavano multe e documenti
+  // e toccandoli leggeva «Non hai i permessi».
+  finance: new Set(['admin', 'team_manager', 'sporting_director']),
+  documents: new Set(['admin', 'team_manager']),
+  imports: new Set(['admin', 'head_coach', 'team_manager'])
 };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
