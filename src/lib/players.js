@@ -1,5 +1,6 @@
-import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, query, where, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
+import { toDate } from './format';
 
 /**
  * The identity document number lives in players/{id}/riservato/documento,
@@ -26,6 +27,17 @@ export async function readDocumentNumber(playerId) {
     return snap.exists() ? snap.data().numeroDocumento || '' : '';
   } catch {
     return null; // not authorised
+  }
+}
+
+/** Scadenza del certificato medico più recente fra i documenti del giocatore (null se non c'è). */
+export async function readCertificateExpiry(playerId) {
+  try {
+    const snap = await getDocs(query(collection(db, 'documents'), where('playerId', '==', playerId)));
+    return snap.docs.map((d) => d.data()).filter((d) => /certificat/i.test(d.title || '') && d.expiresAt)
+      .map((d) => toDate(d.expiresAt)).sort((a, b) => b - a)[0] || null;
+  } catch {
+    return null; // non autorizzato o senza rete
   }
 }
 

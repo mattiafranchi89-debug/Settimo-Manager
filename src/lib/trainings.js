@@ -90,10 +90,11 @@ export async function ensureUpcomingTrainings({ club, user, weeks = 3 }) {
   const flag = `sm-train-gen-${dayKey(new Date())}`;
   try { if (localStorage.getItem(flag)) return 0; } catch { /* ignorabile */ }
 
-  // Solo da oggi in avanti: bastano per i giorni occupati e per l'ultima seduta
-  // in calendario (se non ce ne sono di future si parte da domani comunque).
-  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
-  const snap = await getDocs(query(collection(db, 'events'), where('date', '>=', today0)));
+  // Da `weeks` settimane fa in avanti. Per i giorni occupati e l'ultima seduta
+  // basterebbe da oggi, ma una seduta anticipata e già svolta tiene occupato il
+  // giorno futuro da cui viene (`movedFrom`): senza leggerla, lì ne nasceva un'altra.
+  const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - weeks * 7);
+  const snap = await getDocs(query(collection(db, 'events'), where('date', '>=', since)));
   const events = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
   const trainings = events.filter((e) => e.type === 'training');
   const busyDays = new Set(events.flatMap(daysOf));

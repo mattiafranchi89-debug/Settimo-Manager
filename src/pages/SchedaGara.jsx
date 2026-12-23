@@ -192,6 +192,15 @@ export default function SchedaGara() {
     setBusy(false);
   };
 
+  /**
+   * Risultato registrato da qui con la scheda ancora aperta: una gara giocata
+   * sconta una giornata di squalifica. Da chiusa ci pensa il salvataggio della scheda.
+   */
+  const onScoreSaved = () => {
+    if (saved?.closed) return;
+    refreshStats(players, club.season).catch((e) => console.warn('statistiche non aggiornate', e));
+  };
+
   /** Foto del referto: si archivia tra gli allegati e si legge in automatico. */
   const onRefertoPhoto = async (file) => {
     if (!file) return;
@@ -214,6 +223,7 @@ export default function SchedaGara() {
     if (score && score.home !== '' && score.away !== '') {
       try {
         await updateDocument('events', id, { scoreHome: Number(score.home), scoreAway: Number(score.away), updatedAt: serverTimestamp() });
+        onScoreSaved();
       } catch (e) { toast(errorText(e), 'error'); }
     }
     setReferto(null);
@@ -252,7 +262,7 @@ export default function SchedaGara() {
 
       {canWrite && !closed && (
         <AfterMatch match={match} events={events} ourGoals={ourGoals} reading={reading} busy={busy} lineup={lineup}
-          onPhoto={onRefertoPhoto} onScorers={() => setScorersOpen(true)} onConceded={() => setConcededOpen(true)} onClose={closeMatch} toast={toast} />
+          onPhoto={onRefertoPhoto} onScorers={() => setScorersOpen(true)} onConceded={() => setConcededOpen(true)} onClose={closeMatch} onScoreSaved={onScoreSaved} toast={toast} />
       )}
 
       {canWrite && closed && (
@@ -794,7 +804,7 @@ function RefertoButtons({ reading, onPhoto, done = false }) {
   );
 }
 
-function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, onScorers, onConceded, onClose, toast }) {
+function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, onScorers, onConceded, onClose, onScoreSaved, toast }) {
   const [home, setHome] = useState('');
   const [away, setAway] = useState('');
   const [editScore, setEditScore] = useState(false);
@@ -809,6 +819,7 @@ function AfterMatch({ match, events, ourGoals, reading, busy, lineup, onPhoto, o
       await updateDocument('events', match.id, { scoreHome: Number(home), scoreAway: Number(away), updatedAt: serverTimestamp() });
       setEditScore(false);
       toast('Risultato salvato');
+      onScoreSaved();
     } catch (e) { toast(errorText(e), 'error'); }
   };
 

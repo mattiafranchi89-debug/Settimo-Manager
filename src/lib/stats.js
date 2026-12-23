@@ -31,8 +31,20 @@ export const EVENT_TYPES = {
  * Runs a full recalculation after a staff action that changes the figures.
  * The cost falls on the one person recording data, so that everyone else
  * only ever reads /players.
+ *
+ * Un ricalcolo alla volta, nell'ordine in cui sono chiesti: partono da molti
+ * punti (risultato, chiusura, presenze) e due insieme si pestavano i piedi. Il
+ * primo, con i dati letti prima della chiusura della gara, poteva finire dopo il
+ * secondo e riscrivere le statistiche vecchie.
  */
-export async function refreshStats(players, season) {
+let lastRefresh = Promise.resolve();
+export function refreshStats(players, season) {
+  const run = lastRefresh.then(() => refreshNow(players, season));
+  lastRefresh = run.catch(() => { /* l'errore va a chi l'ha chiesto; il prossimo parte lo stesso */ });
+  return run;
+}
+
+async function refreshNow(players, season) {
   const { getDocs, collection, query, where } = await import('firebase/firestore');
   const { db } = await import('./firebase');
   const { seasonStart } = await import('./format');
@@ -132,6 +144,9 @@ export async function recalculateAllStats({ players, matchStats, attendance, cal
     if (day) dates[bucket].push(day);
     // Senza scheda chiusa non si sa chi è sceso in campo: la gara conta come giocata
     // dalla squadra. Se no, con le schede mai chiuse, nessuno risultava più fermo.
+    // Un'amichevole con il solo risultato no: durante la sosta bastavano due di
+    // quelle e tutta la rosa risultava ferma per scelta tecnica.
+    if (!sheet && bucket === 'amichevole') return;
     const totals = sheet ? totalsOf.get(sheet) : {};
     Object.entries(stats).forEach(([pid, acc]) => { acc.missedMatches = totals[pid]?.played ? 0 : acc.missedMatches + 1; });
   });

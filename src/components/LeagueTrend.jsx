@@ -4,6 +4,7 @@ import LineChart from './LineChart';
 import { useGirone } from '../lib/crl';
 import { leagueDashboard, reading, opponentOutlook, teamLabel, n1 } from '../lib/trend';
 import { resultChecks, applyOfficialResult, appScore } from '../lib/results';
+import { refreshActiveStats } from '../lib/stats';
 import { compBucket } from '../lib/discipline';
 import { toDate, fmtShort } from '../lib/format';
 
@@ -80,6 +81,8 @@ export default function LeagueTrend({ club, matches = [], user, canFix = false }
     try {
       await applyOfficialResult(user, c.match, c.off);
       toast(`Risultato ufficiale inserito: ${c.off.us}-${c.off.them} con ${c.match.opponent}`);
+      // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
+      refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
     } catch (e) { toast(`Non salvato: ${e.message || e}`, 'error'); }
     setFixing(null);
   };

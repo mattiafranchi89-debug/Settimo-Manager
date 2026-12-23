@@ -467,7 +467,10 @@ export function splitAbsent(list = []) {
     const s = raw.trim();
     const name = s.split(/\s[–-]\s/)[0].trim();
     if (/^nessun/i.test(s)) res.info.push(s);
-    else if (/salta la gara|\bnon disponibile|indisponibile|\bnon (ancora )?scontat/i.test(s)) res.out.push(s);
+    // «diffidato: alla prossima ammonizione salta la gara dopo»: contro di noi gioca.
+    else if (/diffid/i.test(s) && /(prossima|altra) ammonizione|se (viene )?ammonito/i.test(s)) res.diffidati.push(name);
+    // «scontate 8/11 e 15/11, resta fuori contro di noi (4ª su 5)»: scontata solo in parte, manca ancora.
+    else if (/salta la gara|\bresta fuori|\bnon disponibile|indisponibile|\bnon (ancora )?scontat/i.test(s)) res.out.push(s);
     else if (/squalificat/i.test(s) && !/scontat/i.test(s)) res.out.push(s);
     else if (/diffid/i.test(s)) res.diffidati.push(name);
     else if (/scontat|\bdisponibile contro di noi/i.test(s)) res.info.push(s);

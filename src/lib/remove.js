@@ -32,8 +32,8 @@ const LOAD_WRITERS = ['admin', 'athletic_trainer'];
  * e distinte con i documenti d'identità, e senza la gara non li vedeva più nessuno.
  * Lo storico delle versioni di una convocazione è in sola aggiunta: resta,
  * senza la convocazione. Chi non può eliminare una convocazione la annulla.
- * Se la gara aveva una scheda chiusa, o la seduta le presenze, le statistiche
- * si ricalcolano senza.
+ * Se la gara aveva una scheda chiusa o un risultato (sconta le squalifiche), o
+ * la seduta le presenze, le statistiche si ricalcolano senza.
  */
 export async function deleteEventCascade(eventId, { role, season } = {}) {
   const refs = [...(await idsWhere('attendance', 'eventId', eventId))];
@@ -52,7 +52,8 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
 
   // Anche eliminare un documento che non esiste passa dalle regole: si tocca
   // solo ciò che c'è.
-  const [lineup, stats, load] = await Promise.all([
+  const [event, lineup, stats, load] = await Promise.all([
+    getDoc(doc(db, 'events', eventId)),
     getDoc(doc(db, 'lineups', eventId)), getDoc(doc(db, 'matchStats', eventId)),
     LOAD_WRITERS.includes(role) ? getDoc(doc(db, 'trainingLoad', eventId)) : null
   ]);
@@ -60,6 +61,7 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
     throw new Error('Questa partita ha già formazione o scheda gara: può eliminarla solo l\'allenatore o l\'amministratore.');
   }
   const closedSheet = stats.exists() && !!stats.data()?.closed;
+  const hadResult = event.exists() && event.data().scoreHome != null && event.data().scoreAway != null;
   if (lineup.exists()) refs.push(lineup.ref);
   if (stats.exists()) refs.push(stats.ref);
   if (load?.exists()) refs.push(load.ref);
@@ -69,7 +71,7 @@ export async function deleteEventCascade(eventId, { role, season } = {}) {
   for (const f of files) await removeAttachment(f).catch((e) => console.warn('allegato non eliminato', f.id, e));
 
   let statsRefreshed = false;
-  if (closedSheet || hadAttendance) {
+  if (closedSheet || hadResult || hadAttendance) {
     try {
       const { refreshStats } = await import('./stats');
       const players = (await getDocs(query(collection(db, 'players'), where('active', '==', true)))).docs.map((d) => ({ id: d.id, ...d.data() }));

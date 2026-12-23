@@ -56,6 +56,8 @@ export default function Layout({ theme, toggleTheme }) {
   // Risultati ufficiali dai comunicati CRL: i mancanti si completano da soli.
   // Aspetta la stagione della società: con quella di partenza non troverebbe le partite.
   const resultsAt = useRef(0);
+  // Ricalcolo delle statistiche ancora da fare dopo un risultato inserito.
+  const statsDue = useRef(false);
   useEffect(() => {
     if (!manager || clubLoading) return undefined;
     const run = () => {
@@ -66,7 +68,10 @@ export default function Layout({ theme, toggleTheme }) {
           filled.forEach((f) => toast(f.provisional ? `Risultato provvisorio (Tuttocampo) inserito: ${f.us}-${f.them} con ${f.opponent}`
           : `Risultato ufficiale CRL ${f.corrected ? 'corretto' : 'inserito'}: ${f.us}-${f.them} con ${f.opponent}`));
           // Una gara giocata sconta una giornata di squalifica anche prima di chiuderne la scheda.
-          return filled.length ? refreshActiveStats(club.season) : null;
+          // I risultati non si ripropongono: se il ricalcolo fallisce, si riprova al prossimo giro.
+          if (filled.length) statsDue.current = true;
+          if (!statsDue.current) return null;
+          return refreshActiveStats(club.season).then(() => { statsDue.current = false; });
         })
         .catch((e) => console.warn('risultati CRL', e));
     };
