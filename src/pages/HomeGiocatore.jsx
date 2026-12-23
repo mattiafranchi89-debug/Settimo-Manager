@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit, doc, getDoc } from '../lib/db';
-import { db } from '../lib/firebase';
-import { Card, Kpi, Button, Badge, Empty, Loading, Alert } from '../components/ui';
-import { fmtShort, fmtTime, fmtLong, capitalize, toDate, countdown, euro } from '../lib/format';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit } from '../lib/db';
+import { Card, Button, Empty, Loading, Alert } from '../components/ui';
+import Icon from '../components/Icon';
+import { Riga } from '../components/Foglio';
+import { fmtShort, fmtTime, fmtDay, dayIso, capitalize, toDate, euro } from '../lib/format';
+import { inNome } from '../lib/nomi';
 import { mapsLink, callupFor } from '../lib/callup';
 import { playerInsight } from '../lib/insights';
 import PushCard from '../components/PushCard';
 import { suspendedIn } from '../lib/discipline';
-import { trainingLog } from '../lib/playerLog';
-import { SessionTile } from '../components/PlayerSeason';
+
+/** Oltre questo tempo senza risposta dal server si mostra l'ultima cosa nota, dicendolo. */
+const ATTESA_RETE = 8000;
 
 /**
- * La home di un giocatore risponde a tre domande, in quest'ordine:
- * sono convocato, quando si torna in campo, come sto andando.
- * Tutto il resto vive altrove.
+ * La home di un giocatore risponde a tre domande, in quest'ordine: sono
+ * convocato, dove e a che ora; quando si torna in campo; come sto andando.
+ * La prima ha tutto lo spazio che serve, come un biglietto.
  */
 export default function HomeGiocatore() {
   const { user } = useAuth();
@@ -38,31 +41,29 @@ export default function HomeGiocatore() {
   const { data: myFines } = useCollection('fines', minesQ, !!pid);
   const { data: myPayments } = useCollection('payments', minesQ, !!pid);
 
-  const nextMatch = upcoming.find((e) => e.type === 'match');
-  const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
+  const nextMatch = upcoming.find((e) => e.type === 'match' && !e.cancelled);
+  const trainings = upcoming.filter((e) => e.type === 'training' && !e.cancelled).slice(0, 2);
   const lastMatch = past.find((e) => e.type === 'match' && e.scoreHome != null);
   // Solo quella della prossima gara, e solo se inviata: le bozze restano allo staff.
   const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(user?.role)], [nextMatch?.id, user?.role]);
-  const { data: callups } = useCollection('callups', callupQ, !!nextMatch);
-
-  // Convocazione pubblicata per la prossima gara: una bozza non conta.
+  const { data: callups, ready, fromCache } = useCollection('callups', callupQ, !!nextMatch, { metadata: true });
   const callup = useMemo(() => callupFor(callups, nextMatch?.id), [callups, nextMatch]);
   const called = !!(callup && pid && (callup.players || []).includes(pid));
 
+  // «Non sei in lista» e «non ancora uscita» si dicono solo quando lo conferma il
+  // server: la memoria del telefono può essere rimasta a ieri, e per un attimo
+  // anche i convocati leggevano una cosa falsa. «Sei convocato» si mostra subito.
+  const [late, setLate] = useState(false);
+  const sure = ready && !fromCache;
+  useEffect(() => {
+    if (sure || !nextMatch) return undefined;
+    const t = setTimeout(() => setLate(true), navigator.onLine === false ? 0 : ATTESA_RETE);
+    return () => clearTimeout(t);
+  }, [sure, nextMatch]);
+  const stato = !(sure || called || late) ? 'controllo' : !callup ? 'attesa' : !pid ? 'uscita' : called ? 'si' : 'no';
+
   const insight = useMemo(() => (me ? playerInsight(me, club) : null), [me, club]);
   const s = me?.stats || {};
-  // Le ultime sedute segnate, dalle stesse letture della pagina (nessuna in più).
-  // Il motivo delle proprie assenze sta nella riga di presenza: si leggono solo quelle (al massimo otto).
-  const [reasons, setReasons] = useState([]);
-  const lastSessions = useMemo(() => (pid ? trainingLog({ pid, events: past, rows: reasons, season: club.season }).slice(0, 8).reverse() : []), [pid, past, reasons, club.season]);
-  const awayKey = lastSessions.filter((r) => r.status !== 'presente').map((r) => r.eventId).join('|');
-  useEffect(() => {
-    if (!pid || !awayKey) return undefined;
-    let alive = true;
-    Promise.all(awayKey.split('|').map((id) => getDoc(doc(db, 'attendance', `${id}_${pid}`)).then((d) => (d.exists() ? d.data() : null)).catch(() => null)))
-      .then((rows) => { if (alive) setReasons(rows.filter(Boolean)); });
-    return () => { alive = false; };
-  }, [pid, awayKey]);
   const openMoney = [...myFines, ...myPayments].filter((r) => r.status !== 'saldato');
 
   const birthdays = useMemo(() => {
@@ -79,172 +80,123 @@ export default function HomeGiocatore() {
 
   if (loading) return <Loading />;
 
+  const away = nextMatch?.home === false;
+  const venue = nextMatch && (nextMatch.venue || (away ? '' : club.homeStadium));
+  const again = trainings[0];
+
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>Ciao, {(user?.name || '').split(' ')[0]}</h1>
-          <p>{club.clubName} · {club.season}</p>
-        </div>
-      </div>
-
-      <PushCard compact staff={false} />
+      <h1 className="solo-lettori">Home</h1>
 
       {/* Solo ai giocatori: un dirigente in sola lettura non ha una scheda da collegare. */}
       {!pid && user?.role === 'player' && (
         <Alert level="info">
           Il tuo account non è ancora collegato alla tua scheda: chiedi a un responsabile di collegarlo e qui vedrai
-          convocazioni e statistiche tue.
+          convocazioni e numeri tuoi.
         </Alert>
       )}
 
       {/* ---------- sono convocato? ---------- */}
       {nextMatch ? (
-        <Card
-          title="Prossima partita"
-          action={<Badge tone="red">{countdown(nextMatch.date)}</Badge>}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--fs-head)', fontWeight: 700 }}>
-            {nextMatch.home === false
-              ? `${nextMatch.opponent} — ${club.clubName}`
-              : `${club.clubName} — ${nextMatch.opponent}`}
+        <section className="biglietto" aria-label="Prossima partita">
+          <div className={`biglietto__stato biglietto__stato--${stato}`} role="status">
+            {stato === 'si' && <><Icon name="check" size={28} /> Sei convocato</>}
+            {stato === 'no' && 'Non sei in lista'}
+            {stato === 'attesa' && <><Icon name="clock" /> Convocazione non ancora uscita</>}
+            {stato === 'uscita' && `Convocazione uscita: ${(callup.players || []).length} giocatori`}
+            {stato === 'controllo' && 'Controllo la convocazione…'}
           </div>
-          <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)', marginTop: 2 }}>
-            {capitalize(fmtLong(nextMatch.date))} · {fmtTime(nextMatch.date)}
-            {nextMatch.competition ? ` · ${nextMatch.competition}` : ''}
-          </div>
-
-          {pid && (
-            <div style={{ marginTop: 12 }}>
-              {!callup ? (
-                <Alert level="info">Le convocazioni non sono ancora uscite.</Alert>
-              ) : called ? (
-                <Alert level="ok"><strong>Sei convocato.</strong> Ci si vede al ritrovo.</Alert>
-              ) : (
-                <Alert level="warn">Per questa partita non sei in lista. Parlane con il mister in settimana.</Alert>
-              )}
-            </div>
-          )}
-
-          {(called || !pid) && (
-            <div className="stack" style={{ gap: 4, marginTop: 6, fontSize: 'var(--fs-small)' }}>
-              {nextMatch.meetingTime && <div>⏰ Ritrovo alle {fmtTime(nextMatch.meetingTime)}</div>}
-              {nextMatch.venue && <div>📍 {nextMatch.venue}</div>}
-              {(nextMatch.venueAddress || nextMatch.venue) && (
-                <div>
-                  <a href={mapsLink(nextMatch)} target="_blank" rel="noopener">🗺️ Apri il campo su Maps</a>
+          <div className="biglietto__corpo">
+            <h2>{dayIso(nextMatch.date) === dayIso(now) ? `Oggi, ${fmtDay(nextMatch.date)}` : capitalize(fmtDay(nextMatch.date))}{stato === 'no' ? `, ${fmtTime(nextMatch.date)}` : ''}</h2>
+            <div className="biglietto__gara">{away ? `${nextMatch.opponent} – ${club.clubName}` : `${club.clubName} – ${nextMatch.opponent}`}</div>
+            <div style={{ color: 'var(--muted)' }}>{[away ? 'In trasferta' : 'In casa', nextMatch.competition, stato === 'no' && venue].filter(Boolean).join(' · ')}</div>
+            {stato !== 'no' ? (
+              <>
+                <div className="biglietto__ore">
+                  <div><span>Ritrovo</span>{(called || !pid) && nextMatch.meetingTime ? <b>{fmtTime(nextMatch.meetingTime)}</b> : <b className="biglietto__poi">{stato === 'controllo' ? '…' : called ? 'da definire' : 'con la lista'}</b>}</div>
+                  <div><span>Inizio</span><b>{fmtTime(nextMatch.date)}</b></div>
                 </div>
-              )}
-            </div>
-          )}
-        </Card>
+                {venue && (
+                  <>
+                    <div className="biglietto__campo">
+                      <Icon name="pin" />
+                      <div><b>{venue}</b>{nextMatch.venueAddress && <span>{nextMatch.venueAddress}</span>}</div>
+                    </div>
+                    <Button as="a" block icon="map" href={mapsLink({ ...nextMatch, venue })} target="_blank" rel="noopener">Apri la mappa</Button>
+                  </>
+                )}
+              </>
+            ) : again && (
+              <p className="biglietto__nota">Ci vediamo {fmtDay(again.date)} alle {fmtTime(again.date)}{again.venue ? `, ${again.venue}` : ''}.</p>
+            )}
+            {late && !sure && <p className="biglietto__nota">Sei senza rete: potrebbe non essere l'ultima versione.</p>}
+          </div>
+        </section>
       ) : (
         <Card><Empty title="Nessuna partita in calendario">Appena esce il calendario la trovi qui.</Empty></Card>
       )}
 
-      {/* ---------- quando si torna in campo ---------- */}
-      <Card title="Prossimo allenamento">
-        {nextTraining ? (
-          <>
-            <div style={{ fontWeight: 600 }}>{capitalize(fmtLong(nextTraining.date))}</div>
-            <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>
-              {fmtTime(nextTraining.date)}{nextTraining.venue ? ` · ${nextTraining.venue}` : ''}
-            </div>
-            {nextTraining.focus && <div style={{ marginTop: 6, fontSize: 'var(--fs-small)' }}>🎯 {nextTraining.focus}</div>}
-            {nextTraining.notes && <div style={{ marginTop: 4, fontSize: 'var(--fs-small)' }}>{nextTraining.notes}</div>}
-          </>
-        ) : <Empty title="Nessuna seduta in programma" />}
-        <div className="btnrow" style={{ marginTop: 10 }}>
-          <Button size="sm" variant="secondary" onClick={() => navigate('/calendario')}>Tutto il calendario</Button>
+      {me?.injury?.active && (
+        <div style={{ marginTop: 12 }}>
+          <Alert level="info">
+            Risulti infortunato{me.injury.expectedReturn ? `, rientro previsto ${fmtShort(me.injury.expectedReturn)}` : ''}.
+            Senti lo staff prima di riprendere.
+          </Alert>
         </div>
-      </Card>
+      )}
+      {me && (suspendedIn(me).length > 0 || insight?.autoSuspendedIn?.length > 0) && <div style={{ marginTop: 12 }}><Alert level="warn">Risulti squalificato: i dettagli sono in «I miei numeri».</Alert></div>}
+      {insight?.diffidaIn?.length > 0 && (
+        <div style={{ marginTop: 12 }}><Alert level="warn">Sei in diffida in {insight.diffidaIn.map((k) => (k === 'coppa' ? 'Coppa Lombardia' : 'campionato')).join(' e ')}: alla prossima ammonizione salti una partita.</Alert></div>
+      )}
+
+      {/* ---------- quando si torna in campo ---------- */}
+      <h2 className="sez">{nextMatch ? 'Poi' : 'Prossimi allenamenti'}</h2>
+      <div className="lista">
+        {trainings.map((e) => (
+          <Riga key={e.id} icon="watch" title={`${capitalize(fmtDay(e.date))}, ${fmtTime(e.date)}`} sub={['Allenamento', e.venue, e.focus, e.notes].filter(Boolean).join(' · ')} />
+        ))}
+        {!trainings.length && <Riga icon="watch" title="Nessun allenamento in programma" />}
+      </div>
 
       {/* ---------- come sto andando ---------- */}
       {pid && me && (
         <>
-          <h2 style={{ marginTop: 20 }}>La tua stagione</h2>
-          <div className="grid grid--kpi">
-            <Kpi value={s.appearances || 0} label="Presenze" accent />
-            <Kpi value={s.minutes || 0} label="Minuti" />
-            <Kpi value={s.goals || 0} label="Gol" />
-            <Kpi value={`${insight.attended}/${insight.totalTrainings}`} label="Allenamenti" />
-          </div>
-          {lastSessions.length > 0 && (
-            <Card title="Ultimi allenamenti" action={<Badge tone="grey">{lastSessions.filter((r) => r.status === 'presente').length}/{lastSessions.length}</Badge>}>
-              <div className="ps-tiles ps-tiles--row" style={{ gridTemplateColumns: `repeat(${lastSessions.length}, minmax(0, 1fr))` }}>{lastSessions.map((r) => <SessionTile key={r.eventId} row={r} small />)}</div>
-              <p className="ps-note" style={{ marginTop: 8 }}>Dal più vecchio al più recente · ✓ presente · A assente · G giustificato · I infortunato</p>
-            </Card>
-          )}
-          <div className="btnrow" style={{ marginTop: 10 }}>
-            <Button size="sm" variant="secondary" onClick={() => navigate('/io?vista=allenamenti')}>🏃 Tutte le sedute</Button>
-            <Button size="sm" variant="secondary" onClick={() => navigate('/io?vista=partite')}>⚽ Partita per partita</Button>
-            <Button size="sm" variant="ghost" onClick={() => navigate('/io')}>Profilo e traguardi</Button>
-          </div>
+          <h2 className="sez">I miei numeri</h2>
+          <button type="button" className="numeri" onClick={() => navigate('/io')}>
+            <span><b>{s.appearances || 0}</b>presenze</span>
+            <span><b>{s.minutes || 0}</b>minuti</span>
+            <span><b>{insight.attended}/{insight.totalTrainings}</b>allenamenti</span>
+            <Icon name="dx" size={20} />
+          </button>
+        </>
+      )}
 
-          {me.injury?.active && (
-            <Alert level="info">
-              Risulti infortunato{me.injury.expectedReturn ? `, rientro previsto ${fmtShort(me.injury.expectedReturn)}` : ''}.
-              Senti lo staff prima di riprendere.
-            </Alert>
-          )}
-          {(suspendedIn(me).length > 0 || insight?.autoSuspendedIn?.length > 0) && <Alert level="warn">Risulti squalificato: i dettagli sono nel tuo profilo.</Alert>}
-          {insight?.diffidaIn?.length > 0 && (
-            <Alert level="warn">Sei in diffida in {insight.diffidaIn.map((k) => (k === 'coppa' ? 'Coppa Lombardia' : 'campionato')).join(' e ')}: alla prossima ammonizione salti una partita.</Alert>
-          )}
+      {openMoney.length > 0 && (
+        <>
+          <h2 className="sez">Da versare</h2>
+          <div className="lista">
+            {openMoney.map((r) => <Riga key={r.id} icon="wallet" title={r.reason} sub={r.dueDate ? `Entro ${fmtShort(r.dueDate)}` : ''} tag={euro(r.amount)} tone="orange" onClick={() => navigate('/cassa')} />)}
+          </div>
         </>
       )}
 
       {/* ---------- la squadra ---------- */}
-      <div className="grid grid--2" style={{ marginTop: 16 }}>
-        <Card title="Ultimo risultato">
-          {lastMatch ? (
-            <>
-              <div style={{ fontWeight: 600 }}>
-                {lastMatch.home === false ? lastMatch.opponent : club.clubName} {lastMatch.scoreHome} – {lastMatch.scoreAway} {lastMatch.home === false ? club.clubName : lastMatch.opponent}
-              </div>
-              <div style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{fmtShort(lastMatch.date)} · {lastMatch.competition}</div>
-              <div className="btnrow" style={{ marginTop: 10 }}>
-                <Button size="sm" variant="ghost" onClick={() => navigate('/campionato')}>Classifica</Button>
-              </div>
-            </>
-          ) : <Empty title="Nessun risultato ancora" />}
-        </Card>
-
-        <Card title="🎂 Compleanni">
-          {birthdays.length === 0 ? <p><small>Nessuno questa settimana.</small></p> : (
-            <div className="plist">
-              {birthdays.map(({ p, days }) => (
-                <div key={p.id} className="prow">
-                  <span className="prow__body">
-                    <span className="prow__name">{p.fullName}</span>
-                    <span className="prow__meta">
-                      <span>{days === 0 ? 'Oggi' : days === 1 ? 'Domani' : `Fra ${days} giorni`}</span>
-                    </span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {openMoney.length > 0 && (
-        <Card title="Da sistemare">
-          <div className="plist">
-            {openMoney.map((r) => (
-              <div key={r.id} className="prow">
-                <span className="prow__body">
-                  <span className="prow__name">{r.reason}</span>
-                  {r.dueDate && <span className="prow__meta"><span>entro {fmtShort(r.dueDate)}</span></span>}
-                </span>
-                <Badge tone="orange">{euro(r.amount)}</Badge>
-              </div>
+      {(lastMatch || birthdays.length > 0) && (
+        <>
+          <h2 className="sez">La squadra</h2>
+          <div className="lista">
+            {lastMatch && (
+              <Riga icon="flag" title={lastMatch.home === false ? `${lastMatch.opponent} ${lastMatch.scoreHome}-${lastMatch.scoreAway} ${club.clubName}` : `${club.clubName} ${lastMatch.scoreHome}-${lastMatch.scoreAway} ${lastMatch.opponent}`}
+                sub={`Ultima gara, ${fmtShort(lastMatch.date)}`} onClick={() => navigate('/campionato')} />
+            )}
+            {birthdays.map(({ p, days }) => (
+              <Riga key={p.id} icon="cake" title={`Compleanno di ${inNome(p.fullName)}`} sub={days === 0 ? 'Oggi' : days === 1 ? 'Domani' : `Fra ${days} giorni`} />
             ))}
           </div>
-          <div className="btnrow" style={{ marginTop: 10 }}>
-            <Button size="sm" variant="ghost" onClick={() => navigate('/cassa')}>Cassa e quote</Button>
-          </div>
-        </Card>
+        </>
       )}
+
+      <div style={{ marginTop: 16 }}><PushCard compact staff={false} titolo="Avvisami quando esce la lista" /></div>
     </>
   );
 }

@@ -59,11 +59,13 @@ export default function Dashboard() {
 
   // Convocazione della prossima partita e scheda dell'ultima.
   const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(role)], [nextMatch?.id, role]);
-  const { data: nextCallups, ready: callupReady } = useCollection('callups', callupQ, staff && !!nextMatch);
+  const { data: nextCallups, ready, fromCache } = useCollection('callups', callupQ, staff && !!nextMatch, { metadata: true });
   // Come nel resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(nextCallups, nextMatch?.id, { drafts: true }), [nextCallups, nextMatch?.id]);
-  const { data: lineup } = useDoc('lineups', nextMatch?.id, can(role, 'lineup.read') && !!nextMatch);
-  const { data: lastStats, loading: lastStatsLoading } = useDoc('matchStats', lastMatch?.id, staff && !!lastMatch);
+  // «Da preparare» si dice quando lo conferma il server, non perché il telefono non la conosce ancora.
+  const callupReady = ready && (!fromCache || !!callup || navigator.onLine === false);
+  const { data: lineup, ready: lineupReady } = useDoc('lineups', nextMatch?.id, can(role, 'lineup.read') && !!nextMatch);
+  const { data: lastStats, ready: lastStatsReady } = useDoc('matchStats', lastMatch?.id, staff && !!lastMatch);
   const canAttend = can(role, 'attendance.write');
 
   // Quote e multe da incassare: solo a chi le può incassare. Al direttore
@@ -133,7 +135,7 @@ export default function Dashboard() {
       out.push({ key: 'oggi', icon: 'check', text: 'Presenze di oggi', meta: `Allenamento delle ${fmtTime(todaySession.date)}`, to: `/presenze/${todaySession.id}` });
     }
     // Senza la scheda letta non si sa se è chiusa: meglio un attimo dopo che una voce sbagliata.
-    if (lastMatch && !coach && !lastStatsLoading) {
+    if (lastMatch && !coach && lastStatsReady) {
       const ago = now - toDate(lastMatch.date).getTime();
       const senza = lastMatch.scoreHome == null;
       if (can(role, 'matchstats.write') && (senza || (ago < 10 * DAY && !lastStats?.closed))) {
@@ -176,7 +178,7 @@ export default function Dashboard() {
     }
     return out;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastMatch, lastStats, lastStatsLoading, nextMatch, callup, callupReady, todaySession, noAttendance, openPayments, openFines, pending, role, canAttend, now]);
+  }, [lastMatch, lastStats, lastStatsReady, nextMatch, callup, callupReady, todaySession, noAttendance, openPayments, openFines, pending, role, canAttend, now]);
   // Il pulsante grande è uno: prima la partita giocata, poi quella da preparare.
   const main = todo.filter((t) => t.big).sort((a, b) => a.big - b.big)[0];
   const rows = todo.filter((t) => t !== main);
@@ -291,7 +293,7 @@ export default function Dashboard() {
                 tag={called ? `${(called.players || []).length} giocatori` : 'da preparare'} tone={called && PUBLISHED.includes(called.status) ? 'green' : 'orange'}
                 onClick={called ? () => navigate(`/convocazioni/${called.id}`) : can(role, 'callup.draft') ? () => navigate(`/convocazioni/nuova?event=${nextMatch.id}`) : null} />
             )}
-            {can(role, 'lineup.read') && (
+            {can(role, 'lineup.read') && lineupReady && (
               <Riga icon="users" title="Formazione" sub={lineup?.ready ? `Pronta, da ${lineup.ready.byName || 'il mister'}` : ''}
                 tag={inLineup === 11 ? '11 titolari' : inLineup ? `${inLineup} su 11` : 'da fare'} tone={inLineup === 11 ? 'green' : 'orange'}
                 onClick={can(role, 'lineup.write') || inLineup ? () => navigate(`/formazioni?event=${nextMatch.id}`) : null} />

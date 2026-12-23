@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card, Button, Alert, useToast } from './ui';
+import Icon from './Icon';
 import { pushStatus, enablePush, disablePush, sendTestPush, pushServerReady } from '../lib/push';
 
 const DISMISS_KEY = 'sm-push-banner-dismissed';
@@ -19,7 +20,7 @@ export const TRAINER_PUSH = 'Ricevi un avviso quando un allenamento viene aggiun
  * `text` sostituisce la descrizione di cosa arriva; `admin` aggiunge cosa
  * sistemare sul server, che agli altri non serve.
  */
-export default function PushCard({ compact = false, staff = true, text = '', admin = false }) {
+export default function PushCard({ compact = false, staff = true, text = '', titolo = 'Attiva le notifiche', admin = false }) {
   const toast = useToast();
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -46,14 +47,19 @@ export default function PushCard({ compact = false, staff = true, text = '', adm
   if (compact) {
     if (dismissed || status === 'on' || status === 'unsupported' || status === 'denied') return null;
     return (
-      <Alert level="info">
-        <div style={{ fontWeight: 600 }}>Attiva le notifiche sul telefono</div>
-        <div style={{ fontSize: 'var(--fs-small)' }}>{status === 'ios-home' ? HINT['ios-home'] : what}</div>
-        <div className="btnrow" style={{ marginTop: 8 }}>
-          {status === 'off' && <Button size="sm" disabled={busy} onClick={() => run(enablePush, 'Notifiche attivate')}>Attiva</Button>}
-          <Button size="sm" variant="ghost" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignorabile */ } }}>Non ora</Button>
+      <div className="lista">
+        <div className="prow" style={{ flexWrap: 'wrap', cursor: 'default' }}>
+          <Icon name="bell" />
+          <span className="prow__body" style={{ flexBasis: '60%' }}>
+            <span className="prow__name">{titolo}</span>
+            <span className="prow__meta"><span>{status === 'ios-home' ? HINT['ios-home'] : what}</span></span>
+          </span>
+          <div className="btnrow" style={{ marginLeft: 'auto' }}>
+            <Button size="sm" variant="ghost" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignorabile */ } }}>Non ora</Button>
+            {status === 'off' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(enablePush, 'Notifiche attivate')}>Attiva</Button>}
+          </div>
         </div>
-      </Alert>
+      </div>
     );
   }
 
