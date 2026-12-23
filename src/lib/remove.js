@@ -3,6 +3,7 @@ import { db } from './firebase';
 import { docRef as reservedRef } from './players';
 import { removeAttachment } from './attachments';
 import { reasonsRef } from './trainings';
+import { isNote } from './matchNote';
 
 /** Deletes documents in chunks — Firestore batches cap at 500 operations. */
 async function deleteRefs(refs, updates = []) {
@@ -93,7 +94,8 @@ export async function countEventDependencies(eventId) {
     idsWhere('callups', 'eventId', eventId),
     idsWhere('matchFiles', 'eventId', eventId)
   ]);
-  return { attendance: att.length, callups: callups.length, files: files.length };
+  // La nota tecnica della gara sta fra gli allegati, ma non è un file.
+  return { attendance: att.length, callups: callups.length, files: files.filter((r) => !isNote(r)).length };
 }
 
 /** Deletes every document written by one import, then the import record itself. */

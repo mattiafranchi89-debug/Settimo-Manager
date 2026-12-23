@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, addDocument, updateDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
@@ -11,6 +11,7 @@ import { ourResult } from '../lib/gameStates';
 import { errorText } from './Rosa';
 import { useFixtures, fixtureFor, fixtureStart, missingFixtures } from '../lib/fixtures';
 import { teamTitle } from '../lib/scouting';
+import { readResultNote, saveResult } from '../lib/matchNote';
 
 export default function Partite() {
   const { user } = useAuth();
@@ -164,7 +165,7 @@ export default function Partite() {
         official={editing.id ? fixtureFor({ ...editing, date: new Date(editing.date) }, fixtures) : null} />}
       {result && <ResultForm match={result} onClose={() => setResult(null)} onSave={async (r) => {
         try {
-          await updateDocument('events', result.id, { ...r, updatedAt: serverTimestamp() });
+          await saveResult(result, r, user);
           toast('Risultato registrato'); setResult(null);
           // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
           refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
@@ -245,7 +246,15 @@ function MatchForm({ club, initial, onSave, onClose, official }) {
 export function ResultForm({ match, onSave, onClose }) {
   const [home, setHome] = useState(match.scoreHome ?? '');
   const [away, setAway] = useState(match.scoreAway ?? '');
-  const [notes, setNotes] = useState(match.resultNotes || '');
+  // La nota arriva dopo l'apertura: finché non la si tocca segue quella salvata.
+  const [notes, setNotes] = useState('');
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    readResultNote(match).then((n) => { if (alive) setNotes((old) => old || n); });
+    return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match.id]);
   return (
     <Sheet title="Registra risultato" onClose={onClose}>
       <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{capitalize(fmtLong(match.date))} · {match.opponent}</p>
@@ -257,9 +266,11 @@ export function ResultForm({ match, onSave, onClose }) {
           <Input type="number" min="0" value={away} onChange={(e) => setAway(e.target.value)} />
         </Field>
       </div>
-      <Field label="Note tecniche"><Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+      <Field label="Note tecniche" hint="Le legge solo lo staff.">
+        <Textarea rows={3} value={notes} onChange={(e) => { setTouched(true); setNotes(e.target.value); }} />
+      </Field>
       <div className="btnrow">
-        <Button disabled={home === '' || away === ''} onClick={() => onSave({ scoreHome: Number(home), scoreAway: Number(away), resultNotes: notes })}>Salva</Button>
+        <Button disabled={home === '' || away === ''} onClick={() => onSave({ scoreHome: Number(home), scoreAway: Number(away), note: touched ? notes.trim() : undefined })}>Salva</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
       </div>
     </Sheet>

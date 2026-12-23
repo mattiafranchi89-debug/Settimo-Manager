@@ -334,8 +334,12 @@ function Disciplina({ players, club }) {
 
 function Note({ matchStats, matches }) {
   const byId = Object.fromEntries(matches.map((m) => [m.id, m]));
-  const rows = matchStats.filter((m) => m.postNote).map((m) => ({ m, match: byId[m.eventId] }))
+  const { data: notes, loading } = useCollection('matchFiles', useMemo(() => [where('slot', '==', 'nota')], []));
+  // Le gare salvate prima dello spostamento hanno ancora la nota sulla scheda.
+  const text = Object.fromEntries([...matchStats.filter((m) => m.postNote).map((m) => [m.eventId || m.id, m.postNote]), ...notes.filter((n) => n.text != null).map((n) => [n.eventId, n.text])]);
+  const rows = matchStats.map((m) => ({ m: { ...m, postNote: text[m.eventId || m.id] }, match: byId[m.eventId || m.id] })).filter(({ m }) => m.postNote)
     .sort((a, b) => (toDate(b.m.date)?.getTime() || 0) - (toDate(a.m.date)?.getTime() || 0));
+  if (loading) return <Loading />;
   if (!rows.length) return <Card><Empty title="Nessuna nota">Dopo ogni gara, tre righe nella scheda: qui le rileggi in fila.</Empty></Card>;
   return (
     <div className="stack">

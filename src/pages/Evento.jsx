@@ -12,6 +12,7 @@ import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
 import { dayKey } from '../lib/trainings';
 import { refreshActiveStats } from '../lib/stats';
+import { noteId, saveResult } from '../lib/matchNote';
 import { errorText } from './Rosa';
 
 
@@ -60,6 +61,7 @@ function Match({ ev }) {
   const callup = useMemo(() => callupFor(callups, ev.id, { drafts: true }), [callups, ev.id]);
   const { data: lineup } = useDoc('lineups', ev.id);
   const { data: stats } = useDoc('matchStats', ev.id);
+  const { data: note } = useDoc('matchFiles', noteId(ev.id));
 
   const date = toDate(ev.date);
   const past = date && date < new Date();
@@ -121,7 +123,7 @@ function Match({ ev }) {
         <Step icon="🏁" title="Risultato"
           status={hasScore ? `${ev.scoreHome}-${ev.scoreAway}` : past ? 'Da registrare' : 'Non ancora'}
           tone={hasScore ? (us > them ? 'green' : us === them ? 'grey' : 'red') : past ? 'orange' : 'grey'}
-          meta={ev.resultNotes || (past ? null : 'Si registra a fine gara')}
+          meta={note?.resultText || ev.resultNotes || (past ? null : 'Si registra a fine gara')}
           onClick={can(role, 'events.write') && past ? () => setEditingResult(true) : null} disabled={!past} />
         <Step icon="📝" title="Scheda gara"
           status={stats?.closed ? 'Chiusa' : stats ? 'Aperta' : past ? 'Da compilare' : 'Non ancora'}
@@ -138,7 +140,7 @@ function Match({ ev }) {
       {editingResult && (
         <ResultForm match={ev} onClose={() => setEditingResult(false)} onSave={async (r) => {
           try {
-            await updateDocument('events', ev.id, { ...r, updatedAt: serverTimestamp() });
+            await saveResult(ev, r, user);
             toast('Risultato registrato');
             // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
             refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));

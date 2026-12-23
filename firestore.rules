@@ -28,6 +28,8 @@ service cloud.firestore {
     // convocazioni, formazioni, schede gara, presenze, avversari, documenti).
     function isStaff()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach','team_manager']; }
     function isCoach()   { return active() && role() in ['admin','head_coach','assistant_coach','gk_coach']; }
+    // Formazioni e schede gara (lineup.write e matchstats.write in src/lib/permissions.js).
+    function isMatchCoach() { return active() && role() in ['admin','head_coach','assistant_coach']; }
     // Chi gestisce il calendario (events.write in src/lib/permissions.js).
     function isPlanner() { return active() && role() in ['admin','head_coach','assistant_coach','team_manager']; }
     function isMedical() { return active() && role() in ['admin','head_coach']; }
@@ -188,16 +190,31 @@ service cloud.firestore {
     }
 
     // ---------- match documents (referee report, team sheets) ----------
-    // Le distinte riportano i documenti d'identità dei tesserati: le vede chi
-    // apre la scheda gara (staff e direttore sportivo), non tutta la squadra.
+    // Le distinte riportano i documenti d'identità dei tesserati, e «…_nota» le
+    // note tecniche: le vede chi apre la scheda gara (staff e direttore sportivo),
+    // non tutta la squadra.
     match /matchFiles/{docId} {
       allow read: if isStaff() || (active() && role() == 'sporting_director');
       allow write: if isStaff();
     }
 
     // ---------- lineups & match data ----------
-    match /lineups/{eventId}      { allow read: if active() && !isTrainer(); allow write: if isCoach(); }
-    match /matchStats/{eventId}   { allow read: if active() && !isTrainer(); allow write: if isCoach(); }
+    // La formazione con numeri e note resta a staff e direttore sportivo: ai
+    // giocatori arriva dal mister. La scheda gara (minuti, gol, cartellini) serve
+    // anche a loro: niente nota tecnica (postNote), che sta in matchFiles.
+    match /lineups/{eventId} {
+      allow read: if isStaff() || (active() && role() == 'sporting_director');
+      allow write: if isMatchCoach();
+    }
+    match /matchStats/{eventId} {
+      function onlyPublic() {
+        let changed = request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys();
+        return !(changed.hasAny(['postNote']) && 'postNote' in request.resource.data);
+      }
+      allow read: if active() && !isTrainer();
+      allow create, update: if isMatchCoach() && onlyPublic();
+      allow delete: if isMatchCoach();
+    }
 
     // ---------- scheda avversari ----------
     // Preparazione della partita: la legge anche il direttore sportivo,
