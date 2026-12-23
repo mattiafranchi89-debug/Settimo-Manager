@@ -54,7 +54,7 @@ export default function Rosa() {
   const openDetail = async (p) => {
     openId.current = p.id;
     setDetail(p); setDetailDoc(undefined); setDetailCert(undefined); setDetailMed(undefined);
-    const [number, cert, med] = await Promise.all([readDocumentNumber(p.id), seeMedical ? readCertificateExpiry(p.id) : null, seeMedical ? readMedical(p) : null]);
+    const [number, cert, med] = await Promise.all([can(user?.role, 'players.contacts') ? readDocumentNumber(p.id) : null, seeMedical ? readCertificateExpiry(p.id) : null, seeMedical ? readMedical(p) : null]);
     if (openId.current !== p.id) return;
     setDetailDoc(number); setDetailCert(cert); setDetailMed(med);
   };

@@ -8,15 +8,21 @@ import { toDate } from './format';
  */
 export const docRef = (playerId) => doc(db, 'players', playerId, 'riservato', 'documento');
 
+/** Gli archivi riservati di un giocatore: documento, contatti, infortuni. */
+export const reservedRefs = (playerId) => [
+  docRef(playerId),
+  doc(db, 'players', playerId, 'riservato', 'contatti'),
+  doc(db, 'players', playerId, 'medical', 'infortuni')
+];
+
 /**
- * Elimina il giocatore insieme al suo numero di documento. Firestore non
- * cancella le sotto-raccolte con il documento: il numero restava nel database
- * senza che nessuno potesse più vederlo o toglierlo. Le due cancellazioni
- * vanno insieme, o nessuna delle due.
+ * Elimina il giocatore insieme ai suoi dati riservati. Firestore non cancella
+ * le sotto-raccolte con il documento: resterebbero nel database senza che
+ * nessuno possa più vederli o toglierli. Tutto insieme, o niente.
  */
 export async function deletePlayer(playerId) {
   const batch = writeBatch(db);
-  batch.delete(docRef(playerId));
+  reservedRefs(playerId).forEach((r) => batch.delete(r));
   batch.delete(doc(db, 'players', playerId));
   await batch.commit();
 }

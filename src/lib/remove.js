@@ -1,6 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
-import { docRef as reservedRef } from './players';
+import { reservedRefs } from './players';
 import { removeAttachment } from './attachments';
 import { reasonsRef } from './trainings';
 import { isNote } from './matchNote';
@@ -108,8 +108,8 @@ export async function deleteImportBatch(batchId, collectionName, opts = {}) {
     await deleteDoc(doc(db, 'imports', batchId));
     return total;
   }
-  // Con un giocatore se ne va anche il suo numero di documento (sotto-raccolta a parte).
-  const reserved = collectionName === 'players' ? refs.map((r) => ['delete', reservedRef(r.id)]) : [];
+  // Con un giocatore se ne vanno anche i suoi dati riservati (sotto-raccolte a parte).
+  const reserved = collectionName === 'players' ? refs.flatMap((r) => reservedRefs(r.id).map((ref) => ['delete', ref])) : [];
   const n = await deleteRefs(refs, reserved);
   await deleteDoc(doc(db, 'imports', batchId));
   return n;
