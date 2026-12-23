@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { doc, collection, addDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, addDoc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
@@ -23,7 +23,16 @@ import { errorText } from './Rosa';
 
 const STEPS = ['Partita', 'Convocati', 'Messaggio'];
 
-export default function ConvocazioneEditor() {
+/**
+ * Chi prepara le convocazioni le modifica; il direttore sportivo le legge. Due
+ * componenti: le ricerche dell'editor (bozze, assenze) a lui sono negate.
+ */
+export default function Convocazione() {
+  const { user } = useAuth();
+  return can(user?.role, 'callup.draft') ? <Editor /> : <Lettura />;
+}
+
+function Editor() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -34,8 +43,6 @@ export default function ConvocazioneEditor() {
   const canPublish = can(user?.role, 'callup.publish');
   const canOverride = can(user?.role, 'callup.override');
   const canSetLineup = can(user?.role, 'lineup.write');
-  // Chi non prepara convocazioni (direttore sportivo) la legge e basta.
-  const canEdit = can(user?.role, 'callup.draft');
 
   const { data: existing, loading: loadingCallup } = useDoc('callups', id, !!id);
   const eventsQ = useMemo(() => [where('type', '==', 'match'), limit(120)], []);
@@ -158,7 +165,7 @@ export default function ConvocazioneEditor() {
   // Avvisi già motivati dall'allenatore su questa convocazione: chi la manda poi
   // (il dirigente) non resta bloccato dagli stessi avvisi. Uno nuovo o diverso
   // (altro giocatore, altro problema) torna a bloccare.
-  const { data: versions } = useCollection(`callups/${id}/versions`, [], !!id && canEdit);
+  const { data: versions } = useCollection(`callups/${id}/versions`, [], !!id);
   const override = useMemo(() => lastOverride(versions, existing), [versions, existing]);
   const stillOpen = openBlocking(blocking, override);
   const acknowledged = new Set(blocking.filter((w) => !stillOpen.includes(w)).map((w) => w.msg));
@@ -327,7 +334,6 @@ export default function ConvocazioneEditor() {
   const updateLive = withChecks((reason) => persist(existing.status, reason, { sending: false }));
 
   if (loadingPlayers || (id && loadingCallup)) return <Loading />;
-  if (!canEdit) return <SolaLettura callup={existing} event={event} players={players} message={message} toast={toast} />;
 
   return (
     <>
@@ -577,10 +583,29 @@ export default function ConvocazioneEditor() {
 }
 
 /** La convocazione per chi non può modificarla: lista per reparto e messaggio da copiare. */
-function SolaLettura({ callup, event, players, message, toast }) {
+function Lettura() {
+  const { id } = useParams();
+  const toast = useToast();
+  // Lettura singola: una bozza (o una convocazione ritirata) gli è negata, e un
+  // ascolto negato manda in errore Firestore anche sulle pagine dopo.
+  const [callup, setCallup] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    getDoc(doc(db, 'callups', id))
+      .then((d) => { if (alive) setCallup(d.exists() ? { id: d.id, ...d.data() } : null); })
+      .catch(() => { if (alive) setCallup(null); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [id]);
+  // Tutta la rosa: in una convocazione vecchia può esserci chi ora è archiviato.
+  const { data: players, loading: loadingPlayers } = useCollection('players');
+  if (loading || loadingPlayers) return <Loading />;
   if (!callup) return <Card><Empty title="Convocazione non disponibile">Non è ancora stata inviata, oppure è stata eliminata.</Empty></Card>;
+
   const called = players.filter((p) => (callup.players || []).includes(p.id));
-  const gone = (callup.players || []).length - called.length;
+  const message = callup.message || '';
   return (
     <>
       <div className="pagehead">
@@ -607,8 +632,7 @@ function SolaLettura({ callup, event, players, message, toast }) {
           </div>
         );
       })}
-      {gone > 0 && <p><small>{gone === 1 ? 'Un convocato non è più in rosa.' : `${gone} convocati non sono più in rosa.`}</small></p>}
-      {event && message && (
+      {message && (
         <Card title="Messaggio inviato al gruppo">
           <div className="msgbox">{message}</div>
           <div className="btnrow" style={{ marginTop: 12 }}>

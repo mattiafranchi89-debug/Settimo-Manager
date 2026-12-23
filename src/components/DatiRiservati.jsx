@@ -28,8 +28,9 @@ export default function DatiRiservati() {
   const [asking, setAsking] = useState('');
   const [copy, setCopy] = useState(null);
 
+  // Non azzera l'errore: dopo uno spostamento o un ripristino andato male deve restare a schermo.
   const check = async () => {
-    try { setPlan(planMove(await readForMove())); setError(''); } catch (e) { setError(errorText(e)); }
+    try { setPlan(planMove(await readForMove())); } catch (e) { setError(errorText(e)); }
     setRules(await newRulesActive());
   };
   useEffect(() => { check(); }, []);
@@ -42,7 +43,7 @@ export default function DatiRiservati() {
     setCopied(true);
   };
   const move = async () => {
-    setBusy('Sposto…');
+    setBusy('Sposto…'); setError('');
     try {
       await applyMove(plan, (n, tot) => setBusy(`Sposto… ${n} di ${tot}`));
       setBusy('Controllo…');
@@ -55,7 +56,7 @@ export default function DatiRiservati() {
     await check();
   };
   const restore = async () => {
-    setBusy('Ripristino…');
+    setBusy('Ripristino…'); setError('');
     try {
       const r = await restoreCopy(copy);
       await audit(user, 'data.restore', 'riservati', r);
@@ -68,6 +69,7 @@ export default function DatiRiservati() {
   };
   const pickCopy = async (file) => {
     if (!file) return;
+    setError('');
     try {
       const data = JSON.parse(await file.text());
       if (data.kind !== 'settimo-dati-riservati') throw new Error();
