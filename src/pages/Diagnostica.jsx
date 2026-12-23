@@ -38,8 +38,8 @@ export default function Diagnostica() {
       setDoc(doc(db, 'players', '_diagnostica'), { fullName: '_TEST', position: 'CC', active: false, createdAt: serverTimestamp() }));
     await attempt('Scrittura su config/club (serve ruolo admin)', () =>
       setDoc(doc(db, 'config', 'club'), { diagnosticaAt: serverTimestamp() }, { merge: true }));
-    await attempt('Scrittura su auditLogs (basta essere attivo)', () =>
-      setDoc(doc(db, 'auditLogs', `_diagnostica_${Date.now()}`), { action: 'diagnostica', userId: uid, at: serverTimestamp() }));
+    await attempt('Scrittura su auditLogs (serve un ruolo dello staff)', () =>
+      setDoc(doc(db, 'auditLogs', `_diagnostica_${Date.now()}`), { action: 'diagnostica', userId: uid, userName: user?.name || user?.email, role: user?.role, at: serverTimestamp() }));
     try { await deleteDoc(doc(db, 'players', '_diagnostica')); } catch { /* ignorabile */ }
     setTests(out);
     setBusy(false);

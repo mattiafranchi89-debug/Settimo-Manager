@@ -79,9 +79,8 @@ service cloud.firestore {
     }
 
     // ---------- club configuration ----------
-    // config/branding holds only public identity (name, season, logo) so the
-    // confirmation page can be branded without exposing staff or defaults.
-    // Public identity only: club name, season, logo. Safe for everyone.
+    // Public identity only: club name, season, logo and the public settings the
+    // app copies here (publicSettings in src/lib/db.js). Safe for everyone.
     match /config/branding {
       allow get: if true;
       allow list, write: if isAdmin();
@@ -227,9 +226,13 @@ service cloud.firestore {
     // ---------- notifiche push ----------
     // Un documento per telefono iscritto. Lo scrive solo il proprietario; lo
     // legge lo staff perché il servizio di invio usa il token di chi salva.
+    // Il telefono cambia proprietario solo a parità di indirizzo push (due account
+    // sullo stesso telefono): non basta conoscere il codice del documento.
     match /pushSubs/{subId} {
       allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create, update: if active() && request.resource.data.uid == request.auth.uid;
+      allow create: if active() && request.resource.data.uid == request.auth.uid;
+      allow update: if active() && request.resource.data.uid == request.auth.uid
+                    && (resource.data.uid == request.auth.uid || resource.data.endpoint == request.resource.data.endpoint);
       allow delete: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
@@ -251,12 +254,13 @@ service cloud.firestore {
 
     // ---------- import batches (used to undo a bulk upload) ----------
     match /imports/{batchId} {
-      allow read: if active();
+      allow read: if isStaff();
       allow create, delete: if isStaff();
       allow update: if false;
     }
 
     // ---------- cassa multe (aggregato pubblico, senza causali) ----------
+    // Con la classifica disattivata l'app ci scrive solo i totali, senza nomi.
     match /config/cassa {
       allow read: if active();
       allow write: if isTreasurer();
@@ -267,12 +271,22 @@ service cloud.firestore {
     // pubblica lo staff, così il voto resta segreto. Un voto per gara e per
     // persona: il documento si chiama «gara_utente», altrimenti si potevano
     // aggiungere voti a piacere con documenti diversi.
+    // Si vota solo una gara con la scheda chiusa, giocata da pochi giorni (l'app ne
+    // concede tre), e solo chi era in distinta.
     match /votes/{docId} {
+      function votable() {
+        let sheet = get(/databases/$(database)/documents/matchStats/$(request.resource.data.eventId)).data;
+        return sheet.closed == true
+          && sheet.date > request.time - duration.value(4, 'd')
+          && (request.resource.data.playerId in sheet.get('starters', []) || request.resource.data.playerId in sheet.get('bench', []));
+      }
       allow read: if isStaff() || (signedIn() && resource.data.voterUid == request.auth.uid);
       allow create, update: if active()
+                            && request.resource.data.keys().hasOnly(['eventId','voterUid','playerId','at'])
                             && request.resource.data.voterUid == request.auth.uid
                             && docId == request.resource.data.eventId + '_' + request.auth.uid
-                            && request.resource.data.playerId != myPlayerId();
+                            && request.resource.data.playerId != myPlayerId()
+                            && votable();
       allow delete: if isStaff();
     }
 
@@ -280,7 +294,10 @@ service cloud.firestore {
     // Everyone records their own visits; only the leadership reads them.
     match /usage/{docId} {
       allow read: if isAdmin() || isHead();
-      allow create, update: if active() && request.resource.data.userId == request.auth.uid;
+      // Il documento si chiama «giorno_utente»: nessuno può riscrivere quello di un altro.
+      allow create, update: if active() && request.resource.data.userId == request.auth.uid
+                            && docId == request.resource.data.day + '_' + request.auth.uid
+                            && request.resource.data.role == role();
       allow delete: if isAdmin();
     }
 
@@ -290,7 +307,11 @@ service cloud.firestore {
     // registrare azioni attribuite ad altri (es. all'amministratore).
     match /auditLogs/{logId} {
       allow read: if isAdmin() || isHead();
-      allow create: if active() && request.resource.data.userId == request.auth.uid;
+      // Con il proprio nome e ruolo, e solo da chi lavora con l'app (staff e preparatore atletico).
+      allow create: if (isStaff() || isTrainer())
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.role == role()
+                    && request.resource.data.userName in [profile().get('name', ''), request.auth.token.email];
       allow update, delete: if false;
     }
 

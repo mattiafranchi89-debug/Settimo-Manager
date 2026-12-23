@@ -144,6 +144,8 @@ export default function Impostazioni() {
     await setDocument('config', 'club', { ...form, maxCallup: Number(form.maxCallup) || 20, cardThresholds: parseThresholds(form.cardThresholds) || LEAGUE_THRESHOLDS, cupCardsPerSuspension: Number(form.cupCardsPerSuspension) || 2, updatedAt: serverTimestamp() });
     // Copia pubblica per giocatori e sola lettura (cassa, voto MVP, girone).
     await setDocument('config', 'branding', publicSettings(form));
+    // Classifica della cassa disattivata: via subito anche i nomi già pubblicati (se la cassa esiste).
+    if (form.cassaClassifica === false) await updateDocument('config', 'cassa', { contributors: [] }).catch(() => {});
     await audit(user, 'club.update', 'config/club');
     toast('Configurazione salvata');
     } catch (e) { toast(errorText(e), 'error'); }
@@ -333,7 +335,7 @@ export default function Impostazioni() {
           </button>
           <button className={`prow ${form.mvpEnabled !== false ? 'prow--selected' : ''}`} onClick={() => setForm((f) => ({ ...f, mvpEnabled: !(f.mvpEnabled !== false) }))}>
             <span className="prow__check">{form.mvpEnabled !== false ? '✓' : ''}</span>
-            <span className="prow__body"><span className="prow__name">Voto del migliore in campo</span><span className="prow__meta"><span>Segreto; il risultato lo pubblica lo staff dalla scheda gara</span></span></span>
+            <span className="prow__body"><span className="prow__name">Voto del migliore in campo</span><span className="prow__meta"><span>I compagni non vedono chi ha votato chi; il risultato lo pubblica lo staff</span></span></span>
           </button>
         </div>
       </Card>

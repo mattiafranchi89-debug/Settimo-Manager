@@ -293,6 +293,7 @@ function DocForm({ players, onSave, onClose }) {
 /* ============================== QUOTE E MULTE ============================== */
 export function QuoteMulte() {
   const { user } = useAuth();
+  const { club, loading: loadingClub } = useClub();
   const navigate = useNavigate();
   const toast = useToast();
   const canManage = can(user?.role, 'finance.write');
@@ -313,7 +314,7 @@ export function QuoteMulte() {
   useEffect(() => {
     // Tutto caricato, multe comprese: con l'elenco ancora vuoto la Cassa della
     // squadra mostrava per un attimo zero euro raccolti.
-    if (!canManage || loading || loadingFines || loadingPlayers || loadingCassa || !players.length) return;
+    if (!canManage || loading || loadingFines || loadingPlayers || loadingCassa || loadingClub || !players.length) return;
     const byPlayer = {};
     fines.forEach((f) => {
       const p = players.find((x) => x.id === f.playerId);
@@ -325,7 +326,8 @@ export function QuoteMulte() {
       collected: fines.filter((f) => f.status === 'saldato').reduce((s, f) => s + (f.amount || 0), 0),
       open: fines.filter((f) => f.status !== 'saldato').reduce((s, f) => s + (f.amount || 0), 0),
       count: fines.length,
-      contributors: Object.values(byPlayer).filter((c) => c.amount > 0)
+      // Classifica disattivata in Impostazioni: i nomi non si pubblicano, non basta nasconderli.
+      contributors: club.cassaClassifica === false ? [] : Object.values(byPlayer).filter((c) => c.amount > 0)
     };
     // Si riscrive solo se cambia: ogni scrittura arriva a tutti i telefoni aperti sulla Cassa.
     // (Firestore restituisce i campi in un altro ordine: si confrontano i valori.)
@@ -333,7 +335,7 @@ export function QuoteMulte() {
     const same = cassa && ['collected', 'open', 'count'].every((k) => cassa[k] === summary[k])
       && people(cassa.contributors) === people(summary.contributors);
     if (!same) setDocument('config', 'cassa', { ...summary, updatedAt: serverTimestamp() }).catch(() => {});
-  }, [canManage, loading, loadingFines, loadingPlayers, loadingCassa, cassa, fines, players]);
+  }, [canManage, loading, loadingFines, loadingPlayers, loadingCassa, loadingClub, club.cassaClassifica, cassa, fines, players]);
 
   const add = async (kind, form, id) => {
     const saving = createDocument(kind, id, {

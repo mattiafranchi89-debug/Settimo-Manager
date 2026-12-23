@@ -239,7 +239,7 @@ function VotoMvp({ match, candidates, current, onVote }) {
   const [busy, setBusy] = useState(false);
   return (
     <Card title={`Il migliore contro ${match.opponent}`}>
-      <p><small>Voto segreto, non puoi votare te stesso. Il risultato lo pubblica lo staff. Puoi cambiare idea finché il voto è aperto.</small></p>
+      <p><small>I compagni non vedono chi hai votato, e non puoi votare te stesso. Il risultato lo pubblica lo staff. Puoi cambiare idea finché il voto è aperto.</small></p>
       <div className="plist">
         {candidates.map((p) => (
           <button key={p.id} className={`prow ${current?.playerId === p.id ? 'prow--selected' : ''}`} disabled={busy}
