@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
           const fromCache = snap.metadata.fromCache;
           const exists = snap.exists();
           const p = snap.data() || {};
-          setProfileInfo({ fromCache, exists, active: p.active, role: p.role });
+          setProfileInfo({ fromCache, exists, active: p.active, role: p.role, revoked: !!p.revokedAt });
 
           // Primo accesso: si registra il profilo in attesa solo quando è il
           // server a confermare che non esiste. Dalla sola cache locale non si

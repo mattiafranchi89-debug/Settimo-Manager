@@ -305,6 +305,11 @@ button.grouphead.grouphead--toggle {
 .prow__body { flex: 1; min-width: 0; }
 .prow__name { display: block; font-weight: 600; font-size: var(--fs-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prow__meta { font-size: var(--fs-small); color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.prow__meta b { color: var(--ink); }
+.prow__meta .tardi { color: var(--red-text); }
+/* La riga si apre toccando il testo; a destra resta il suo pulsante. */
+.prow__apri { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+span.prow__apri { cursor: default; }
 .prow__num {
   width: 32px; height: 32px; border-radius: 8px; background: var(--tile); color: var(--tile-ink);
   display: grid; place-items: center; font-family: var(--display); font-size: var(--fs-body); font-weight: 700; flex: 0 0 auto;
@@ -377,6 +382,11 @@ table.data tr:last-child td { border-bottom: none; }
 .login__logo { display: block; height: 76px; margin: 0 auto 12px; }
 .login__title { font-family: var(--display); text-align: center; text-transform: uppercase; font-size: var(--fs-title); margin-bottom: 2px; }
 .login__sub { text-align: center; color: var(--muted); font-size: var(--fs-small); margin-bottom: 20px; }
+/* Passi numerati e dettagli da aprire (primo accesso, attesa). */
+.passi { list-style: none; margin: 16px 0; padding: 0; counter-reset: passo; }
+.passi li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-soft); counter-increment: passo; }
+.passi li::before { content: counter(passo); font-family: var(--display); font-size: var(--fs-title); font-weight: 700; line-height: 1; min-width: 20px; }
+summary { padding: 12px 0; cursor: pointer; color: var(--muted); font-size: var(--fs-small); }
 
 /* ---------- pitch (formazione) ---------- */
 .pitch {

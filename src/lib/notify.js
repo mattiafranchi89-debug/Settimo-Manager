@@ -21,6 +21,14 @@ const when = (v) => {
     : '';
 };
 
+/** «Inizio 14:30, ritrovo 13:15»: chi riceve l'avviso lo sa senza aprire l'app. */
+const matchTimes = (d) => {
+  const kick = toDate(d.matchDate);
+  const meet = String(d.logistics?.meetingTime || '').slice(11, 16);
+  return [kick && `Inizio ${kick.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}`, meet && `${kick ? 'ritrovo' : 'Ritrovo'} ${meet}`].filter(Boolean).join(', ');
+};
+const matchDay = (v) => toDate(v)?.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }) || '';
+
 /**
  * Dal salvataggio al messaggio. `null` = nessuna notifica (dati tecnici,
  * contatori, voti segreti). `many(n)` descrive n salvataggi ravvicinati.
@@ -54,7 +62,8 @@ export function describeWrite(op, path, id, data = {}) {
       return { tag: 'players-upd', title: 'Rosa aggiornata', body: `Scheda di ${d.fullName || fromSlug(id)}`, url: '/rosa', many: (n) => `${n} schede giocatore aggiornate` };
     case 'callups':
       if (d.status === 'pubblicata' || d.status === 'condivisa') {
-        return { tag: `callup-${id}`, title: 'Convocazione pubblicata', body: `${d.opponent ? `vs ${d.opponent} · ` : ''}${(d.players || []).length} convocati`, url: `/convocazioni/${id}`, audience: 'all', urgent: true };
+        return { tag: `callup-${id}`, title: matchDay(d.matchDate) ? `Convocati ${matchDay(d.matchDate)}` : 'Convocazione pubblicata',
+          body: [matchTimes(d), d.opponent && `vs ${d.opponent}`, `${(d.players || []).length} convocati`].filter(Boolean).join(' · '), url: `/convocazioni/${id}`, audience: 'all', urgent: true };
       }
       if (d.status === 'da_revisionare') {
         return { tag: `callup-${id}`, title: 'Convocazione pronta da inviare', body: `${d.opponent ? `vs ${d.opponent} · ` : ''}${(d.players || []).length} convocati: tocca per mandarla al gruppo`, url: `/convocazioni/${id}`, urgent: true };

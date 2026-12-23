@@ -53,7 +53,8 @@ export function Field({ label, hint, error, children }) {
   );
 }
 
-export const Input = (props) => <input className="input" {...props} />;
+/** I campi numerici aprono il tastierino: su iPhone `type="number"` da solo apre la tastiera intera. */
+export const Input = (props) => <input className="input" inputMode={props.type === 'number' ? 'numeric' : undefined} {...props} />;
 Input.campo = 'Input';
 export const Textarea = (props) => <textarea className="textarea" {...props} />;
 Textarea.campo = 'Textarea';

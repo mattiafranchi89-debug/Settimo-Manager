@@ -63,7 +63,7 @@ export default function Analisi() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>Andamento squadra</h1><p>Stagione {season} · {official.length === 1 ? '1 gara ufficiale' : `${official.length} gare ufficiali`} con risultato</p></div>
+        <div><h1>Andamento</h1><p>Stagione {season} · {official.length === 1 ? '1 gara ufficiale' : `${official.length} gare ufficiali`} con risultato</p></div>
         {staff && <Button icon="doc" as={Link} to="/report" size="sm" variant="secondary">Report per la squadra</Button>}
       </div>
       <div className="chiprow">

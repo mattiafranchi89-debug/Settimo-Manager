@@ -111,7 +111,7 @@ export default function Report() {
   return (
     <div className="report">
       <div className="pagehead noprint">
-        <div><h1>Report squadra</h1><p>Da proiettare in spogliatoio, stampare o salvare in PDF per il gruppo</p></div>
+        <div><h1>Report</h1><p>Da proiettare in spogliatoio, stampare o salvare in PDF per il gruppo</p></div>
         <Button as={Link} to="/analisi" size="sm" variant="ghost">← Analisi</Button>
       </div>
       <div className="chiprow noprint">

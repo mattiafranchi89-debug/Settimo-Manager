@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './styles.css';
 import { AuthProvider, useAuth } from './lib/auth';
-import { ToastProvider, Loading, Alert, Card } from './components/ui';
+import { ToastProvider, Loading, Alert, Button } from './components/ui';
 import { can, isPlayerView, isClassicUx, isTrainerView, pathAllowed, playerRedirect } from './lib/permissions';
 import { configMissing } from './lib/firebase';
 import { registerServiceWorker } from './lib/push';
@@ -66,40 +66,54 @@ const Statistiche = lazyPage(() => import('./pages/registri').then((m) => ({ def
 const Documenti = lazyPage(() => import('./pages/registri').then((m) => ({ default: m.Documenti })));
 const QuoteMulte = lazyPage(() => import('./pages/registri').then((m) => ({ default: m.QuoteMulte })));
 
+/**
+ * Chi non può ancora entrare: cosa succede e cosa deve fare, in parole semplici.
+ * L'account è ascoltato in diretta, quindi la pagina si apre da sola. I dati
+ * tecnici restano a portata di mano, per chi deve capire cosa non va.
+ */
+function Attesa({ user, error, info, logout }) {
+  const offline = info?.fromCache;
+  return (
+    <div className="login">
+      <div className="login__card">
+        <img className="login__logo" src="/logo.png" alt="" />
+        <h1 className="login__title" style={{ textTransform: 'none' }}>{error || offline ? 'Non riesco a controllare' : info?.revoked ? 'Accesso chiuso' : 'Ci siamo quasi'}</h1>
+        {error ? (
+          <p>Non riesco a leggere il tuo account. Può essere la connessione o un problema del momento: riprova fra poco. Se continua, manda a un responsabile i dettagli qui sotto.</p>
+        ) : offline ? (
+          <p>Sei senza rete, quindi non so se il tuo account è già attivo. Appena torna il campo questa pagina si aggiorna da sola.</p>
+        ) : info?.revoked ? (
+          <p>Un responsabile della squadra ha disattivato questo account. Se pensi sia un errore, scrivigli.</p>
+        ) : (
+          <>
+            <p>La registrazione è fatta. Ora un responsabile della squadra deve abilitarti.</p>
+            <p>Non devi fare altro: questa pagina si apre da sola appena succede.</p>
+          </>
+        )}
+        <Button variant="ghost" block onClick={logout}>Esci e cambia account</Button>
+        <details style={{ marginTop: 16 }}>
+          <summary>Dettagli per chi ti aiuta</summary>
+          <div style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', wordBreak: 'break-all' }}>
+            <div>Email: {user.email}</div>
+            <div>UID: {user.uid}</div>
+            {error && <div>Errore: {error.code || error.message}</div>}
+            <div>Profilo letto da: {offline ? 'memoria del telefono' : 'server'}</div>
+            <div>Documento trovato: {info?.exists ? 'sì' : 'no'}</div>
+            <div>active: {JSON.stringify(info?.active ?? null)} · role: {JSON.stringify(info?.role ?? null)}</div>
+          </div>
+        </details>
+      </div>
+    </div>
+  );
+}
+
 function Protected({ perm, children }) {
   const { user, loading, profileError, profileInfo, logout } = useAuth();
   const location = useLocation();
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   if (!user.active) {
-    const offline = profileInfo?.fromCache;
-    return (
-      <Card title="Account in attesa di attivazione">
-        {profileError ? (
-          <p>
-            Non riesco a leggere il tuo profilo ({profileError.code || profileError.message}): non è detto che
-            l'account non sia attivo, potrebbe essere un problema di Firestore (regole non pubblicate, quota
-            esaurita, rete assente). Riprova tra poco; se persiste, controlla la Console Firebase.
-          </p>
-        ) : offline ? (
-          <p>
-            Il server non risponde: sto usando i dati salvati sul telefono, che non contengono il tuo profilo.
-            Non è detto che l'account non sia attivo. Controlla la connessione, oppure in Console Firebase
-            l'utilizzo di Firestore (quota del piano gratuito).
-          </p>
-        ) : (
-          <p>Il tuo account non è ancora attivo. Chiedi a un amministratore di assegnarti un ruolo.</p>
-        )}
-        <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 10, wordBreak: 'break-all' }}>
-          <div>Email: {user.email}</div>
-          <div>UID: {user.uid}</div>
-          <div>Profilo letto da: {offline ? 'memoria del telefono' : 'server'}</div>
-          <div>Documento trovato: {profileInfo?.exists ? 'sì' : 'no'}</div>
-          <div>active: {JSON.stringify(profileInfo?.active ?? null)} · role: {JSON.stringify(profileInfo?.role ?? null)}</div>
-        </div>
-        <button className="chip" style={{ marginTop: 12 }} onClick={logout}>Esci e cambia account</button>
-      </Card>
-    );
+    return <Attesa user={user} error={profileError} info={profileInfo} logout={logout} />;
   }
   // Il preparatore atletico vede solo le sue pagine: ogni altra torna alla Home.
   if (!pathAllowed(user.role, location.pathname)) return <Navigate to="/" replace />;

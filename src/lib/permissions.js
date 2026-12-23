@@ -200,7 +200,7 @@ export const moreFor = (role, user) => navFor(role, user).slice(IN_BASSO);
  */
 export const SECTIONS = {
   '/calendario': [
-    { to: '/calendario', label: 'Agenda', all: true },
+    { to: '/calendario', label: 'Calendario', all: true },
     { to: '/partite', label: 'Partite', perm: 'players.read' },
     { to: '/allenamenti', label: 'Allenamenti', perm: 'players.read' },
     { to: '/convocazioni', label: 'Convocazioni', perm: 'players.read' }

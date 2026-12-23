@@ -6,6 +6,7 @@ import { useCollection, useClub, useDoc, visibleCallups, where, orderBy } from '
 import { playerInsight } from '../lib/insights';
 import { Card, Kpi, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers, seasonStart } from '../lib/format';
+import { inNome } from '../lib/nomi';
 import { earned, nextMilestone } from '../lib/milestones';
 import { copyText, callupFor } from '../lib/callup';
 import { Button, Kpi as K } from '../components/ui';
@@ -92,7 +93,7 @@ export default function MiaPagina() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>{me.fullName}</h1><p>{positionLabel(me.position)}{me.secondaryPosition ? ` · ${positionLabel(me.secondaryPosition)}` : ''}</p></div>
+        <div><h1>I miei numeri</h1><p>{inNome(me.fullName)} · {positionLabel(me.position)}{me.secondaryPosition ? ` · ${positionLabel(me.secondaryPosition)}` : ''}</p></div>
         {me.injury?.active ? <Badge tone="blue">Infortunato</Badge> : i.diffidato ? <Badge tone="orange">In diffida</Badge> : null}
       </div>
 

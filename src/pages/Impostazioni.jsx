@@ -336,8 +336,8 @@ export default function Impostazioni() {
         <p><small>WhatsApp non consente di precompilare un messaggio in un gruppo: per la convocazione il testo viene copiato negli appunti e il gruppo aperto. Per la distinta, che va a un numero singolo, il messaggio arriva già scritto.</small></p>
       </Card>
 
-      <Card title="Cassa multe e voto">
-        <Field label="A cosa serve la cassa multe" hint="Compare nella pagina Cassa visibile a tutta la squadra.">
+      <Card title="Cassa e voto">
+        <Field label="A cosa serve la cassa" hint="Compare in Cassa, visibile a tutta la squadra.">
           <Input value={form.cassaScopo || ''} onChange={set('cassaScopo')} placeholder="Cena di fine stagione" />
         </Field>
         <div className="stack">
