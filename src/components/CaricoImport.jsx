@@ -72,7 +72,7 @@ export default function CaricoImport({ session, names, present, absent, onApply,
           <div className="btnrow" style={{ marginTop: 8 }}>
             <Button size="sm" disabled={busy || !text.trim()} onClick={() => read(null)}>Leggi l'elenco</Button>
             <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-              📄 Scegli file (.xlsx, .csv)
+              <Icon name="doc" size={18} />Scegli file (.xlsx, .csv)
               <input type="file" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) read(f); }} />
             </label>

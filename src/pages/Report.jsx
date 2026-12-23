@@ -112,7 +112,7 @@ export default function Report() {
     <div className="report">
       <div className="pagehead noprint">
         <div><h1>Report</h1><p>Da proiettare in spogliatoio, stampare o salvare in PDF per il gruppo</p></div>
-        <Button as={Link} to="/analisi" size="sm" variant="ghost">← Analisi</Button>
+        <Button as={Link} to="/analisi" size="sm" variant="ghost" icon="sx">Andamento</Button>
       </div>
       <div className="chiprow noprint">
         {Object.entries(PERIODS).map(([k, v]) => (
@@ -123,7 +123,7 @@ export default function Report() {
         <Button icon="print" onClick={() => window.print()}>Stampa o salva PDF</Button>
         <Button icon="send" variant="secondary" onClick={share}>Condividi riepilogo</Button>
         {medical && (
-          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 'var(--fs-small)' }}>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44, fontSize: 'var(--fs-small)' }}>
             <input type="checkbox" checked={showType} onChange={(e) => setShowType(e.target.checked)} />
             Mostra il tipo di infortunio
           </label>

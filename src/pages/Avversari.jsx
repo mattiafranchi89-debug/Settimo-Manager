@@ -179,8 +179,8 @@ export default function Avversari() {
           <OpponentCard scout={scout} name={name} match={match} auto={autoHere} />
 
           {canWrite && (
-            <Button block variant="secondary" onClick={() => setPastingTc(true)} style={{ marginBottom: 12 }}>
-              📋 Incolla da Tuttocampo
+            <Button block variant="secondary" icon="clip" onClick={() => setPastingTc(true)} style={{ marginBottom: 12 }}>
+              Incolla da Tuttocampo
             </Button>
           )}
 
@@ -210,7 +210,7 @@ export default function Avversari() {
           <TcStatsCard scout={scout} />
 
           <button className="grouphead grouphead--toggle" aria-expanded={details} onClick={() => setDetails((v) => !v)} style={{ marginTop: 8 }}>
-            <span>{details ? '▾' : '▸'} Dettagli e modifica</span> <small>rosa, note, dati</small>
+            <Icon name={details ? 'giu' : 'dx'} size={20} /><span>Dettagli e modifica</span> <small>rosa, note, dati</small>
           </button>
 
           {details && (
@@ -298,7 +298,7 @@ function OpponentCard({ scout, name, match, auto }) {
         <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}><Icon name="refresh" size={18} inline /> Classifica e risultati dai comunicati {st.asOf}</small>
       ) : auto && (
         <small style={{ display: 'block', marginTop: 10, color: 'var(--muted)' }}>
-          🔄 Dati dai comunicati CRL, aggiornati il {fmtDay(auto.availableFrom)}
+          Dati dai comunicati CRL, aggiornati il {fmtDay(auto.availableFrom)}
         </small>
       )}
     </Card>
@@ -413,7 +413,7 @@ export function PasteTuttocampo({ scout, name, refDate, roundDates = [], onSave,
       <div className="btnrow" style={{ marginBottom: 10 }}>
         <Button size="sm" variant="secondary" as="a" href={url} target="_blank" rel="noopener noreferrer">Apri Tuttocampo ↗</Button>
         <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-          📷 Scegli schermate
+          <Icon name="image" size={18} />Scegli schermate
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addShots(e.target.files || []); e.target.value = ''; }} />
         </label>
         {navigator.clipboard?.readText && <Button icon="clip" size="sm" variant="secondary" onClick={fromClipboard}>Incolla dagli appunti</Button>}
@@ -679,7 +679,7 @@ function ImageReader({ section, title, team, refDate = new Date(), preview, onAp
       <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>{SECTION_HINTS[section]} Prendo solo i dati di <b>{team}</b>.</p>
       <div className="btnrow" style={{ marginBottom: 10 }}>
         <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>
-          📷 Scegli immagini
+          <Icon name="image" size={18} />Scegli immagini
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addShots(e.target.files || []); e.target.value = ''; }} />
         </label>
         {navigator.clipboard?.read && <Button icon="clip" size="sm" variant="secondary" onClick={fromClipboard}>Incolla</Button>}

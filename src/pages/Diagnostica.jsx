@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firest
 import { db, auth } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { Card, Button, Alert, Badge, Loading } from '../components/ui';
+import Icon from '../components/Icon';
 import DatiRiservati from '../components/DatiRiservati';
 
 const OK = (v) => <Badge tone="green">{v}</Badge>;
@@ -103,7 +104,7 @@ export default function Diagnostica() {
           <div className="stack" style={{ marginTop: 12 }}>
             {tests.map((t) => (
               <div key={t.label} className={`alert alert--${t.ok ? 'ok' : 'error'}`}>
-                <span aria-hidden="true">{t.ok ? '✅' : '⛔'}</span>
+                <Icon name={t.ok ? 'ok' : 'error'} size={20} />
                 <div><strong>{t.label}</strong><br />{t.msg}</div>
               </div>
             ))}

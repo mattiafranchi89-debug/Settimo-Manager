@@ -125,7 +125,7 @@ export default function Carico() {
         <Card>
           <Empty title="Ancora nessun dato">
             Il carico si compila per ogni seduta con le presenze registrate: da qui, da Allenamenti o dalla pagina della seduta.
-            Uno storico già raccolto in Excel si carica con «⬆ Importa».
+            Uno storico già raccolto in Excel si carica con «Importa».
           </Empty>
         </Card>
       ) : (

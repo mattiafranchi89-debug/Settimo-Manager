@@ -77,7 +77,7 @@ export function StaffDiscipline({ people = [] }) {
             {p.log.slice(0, 3).map((l, i) => (
               <div key={i} style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 4 }}>
                 {fmtDay(l.day || '')} · <Cartellino tone={l.icon === '🟥' ? 'red' : 'yellow'} /> {l.text} · {COMPS[l.comp]?.short || l.comp}
-                {l.doc && <> · {l.url ? <a href={l.url} target="_blank" rel="noreferrer">{l.doc.replace('Comunicato Ufficiale', 'CU')}</a> : l.doc}</>}
+                {l.doc && <> · {l.url ? <a className="tocco" href={l.url} target="_blank" rel="noreferrer">{l.doc.replace('Comunicato Ufficiale', 'CU')}</a> : l.doc}</>}
               </div>
             ))}
           </div>

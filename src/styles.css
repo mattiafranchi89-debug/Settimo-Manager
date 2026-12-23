@@ -800,3 +800,5 @@ ul.griglia { list-style: none; margin: 0; padding: 0; }
 table.data--stretta { min-width: 0; }
 .data--stretta th, .data--stretta td { padding-inline: 4px; text-align: center; }
 .data--stretta th:first-child, .data--stretta td:first-child { text-align: left; }
+/* Collegamento dentro una frase: si tocca comodo senza allargare la riga. */
+.tocco { display: inline-block; padding: 14px 6px; margin: -14px -6px; }

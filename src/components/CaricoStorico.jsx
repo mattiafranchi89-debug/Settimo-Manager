@@ -87,7 +87,7 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
         Nelle sedute già compilate si aggiornano solo i giocatori del file.
       </p>
       <label className="btn btn--secondary" style={{ cursor: 'pointer' }}>
-        📄 {file ? 'Scegli un altro file' : 'Scegli il file'}
+        <Icon name="doc" size={20} />{file ? 'Scegli un altro file' : 'Scegli il file'}
         <input type="file" hidden
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) read(f); }} />
       </label>

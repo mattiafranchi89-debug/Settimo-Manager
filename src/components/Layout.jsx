@@ -146,7 +146,8 @@ export default function Layout({ theme, toggleTheme }) {
 
       <div className="shell">
         <nav className="sidebar" aria-label="Navigazione principale">
-          {canCallup && (
+          {/* Il mister prepara la lista dalla partita: qui il pulsante serve a chi la manda. */}
+          {canCallup && ['admin', 'team_manager'].includes(user?.role) && (
             <div className="sidebar__cta">
               <Button block icon="plus" onClick={() => navigate('/convocazioni/nuova')}>Nuova convocazione</Button>
             </div>
