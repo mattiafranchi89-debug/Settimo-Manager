@@ -8,7 +8,7 @@
  *
  * La rosa si legge da scripts/rosa.local.json, ignorato da git: nomi e date di
  * nascita non stanno nel repository. Formato:
- *   [{ "fullName": "ROSSI MARIO", "position": "CC", "birthDate": "2004-12-24" }]
+ *   [{ "fullName": "ROSSI MARIO", "position": "CC", "birthDate": "2004-05-15" }]
  * Senza il file si carica solo la configurazione (la rosa si importa dall'app).
  *
  * Re-running is safe: documents are keyed by a slug of the player name.

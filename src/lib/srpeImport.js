@@ -28,7 +28,7 @@ function splitCsv(line, d) {
 
 /**
  * Un elenco scritto a mano: il nome è ciò che precede il primo numero, poi RPE,
- * minuti e nota. «Baroni Mattia 7 78», «Boido Fabio: 5,5», «Rossi, 6, 80, uscito
+ * minuti e nota. «Bianchi Marco 7 78», «Verdi Paolo: 5,5», «Rossi, 6, 80, uscito
  * prima». L'RPE ha al massimo mezzo punto, quindi «7,78» è 7 e 78 minuti.
  */
 function smartSplit(line) {
@@ -166,7 +166,7 @@ export function entriesFromRows(rows = [], { date = null } = {}) {
 /**
  * Il giocatore della seduta che corrisponde a un nome scritto a mano:
  * nome e cognome in qualsiasi ordine, anche solo il cognome se è l'unico,
- * l'iniziale del nome («Canestrini G.»). `candidates`: [{ id, name }].
+ * l'iniziale del nome («Bellini G.»). `candidates`: [{ id, name }].
  * → { id } oppure { ambiguous: [id] } oppure {}.
  */
 export function matchName(name, candidates = []) {
@@ -181,7 +181,7 @@ export function matchName(name, candidates = []) {
   const partial = scored.filter(({ have }) => covers(have));
   if (partial.length === 1) return { id: partial[0].c.id };
   if (partial.length > 1) return { ambiguous: partial.map(({ c }) => c.id) };
-  // Un secondo nome in più nell'elenco («Baroni Mattia Luigi»): basta che ci sia tutto il nome della rosa.
+  // Un secondo nome in più nell'elenco («Bianchi Marco Luigi»): basta che ci sia tutto il nome della rosa.
   const wider = scored.filter(({ have }) => have.length >= 2 && have.every((t) => want.includes(t)));
   return wider.length === 1 ? { id: wider[0].c.id } : wider.length > 1 ? { ambiguous: wider.map(({ c }) => c.id) } : {};
 }

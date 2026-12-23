@@ -67,7 +67,7 @@ export default function CaricoImport({ session, names, present, absent, onApply,
             dal foglio del preparatore si prendono le righe del {fmtShort(session.date)}.
           </p>
           <Textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} aria-label="Elenco da importare"
-            placeholder={'Baroni Mattia 7\nBoido Fabio 5,5\nCanestrini G. 6 60 uscito prima'} />
+            placeholder={'Bianchi Marco 7\nVerdi Paolo 5,5\nBellini G. 6 60 uscito prima'} />
           <div className="btnrow" style={{ marginTop: 8 }}>
             <Button size="sm" disabled={busy || !text.trim()} onClick={() => read(null)}>Leggi l'elenco</Button>
             <label className="btn btn--secondary btn--sm" style={{ cursor: 'pointer' }}>

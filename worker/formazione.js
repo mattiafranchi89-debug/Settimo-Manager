@@ -1,5 +1,5 @@
-// Formazione mandata dal mister su WhatsApp («1 croce, 2 Dossena, … 10
-// maccarone cap»): lo screenshot va a Claude con l'elenco della rosa e torna
+// Formazione mandata dal mister su WhatsApp («1 neri, 2 Bianchi, … 10
+// verdi cap»): lo screenshot va a Claude con l'elenco della rosa e torna
 // riga per riga, già abbinata ai giocatori. Non salva nulla: l'app mostra
 // l'abbinamento e chi lo carica conferma o corregge.
 
@@ -32,7 +32,7 @@ const schemaFor = (ids) => ({
 });
 
 const prompt = (roster) => `Questo è uno screenshot di WhatsApp: l'allenatore di una squadra di calcio dilettantistica manda la formazione per la distinta di gara.
-Di solito è una riga per giocatore: numero di maglia e cognome, scritto in fretta (minuscole, iniziali del nome, errori di battitura, spazi sbagliati: «la monaca» per LAMONACA, «d Anna» per D'ANNA, «canestrini g.» e «canestrini s.» per due fratelli). «cap» o «c» indica il capitano, «v cap», «vc» o «vice» il vice capitano.
+Di solito è una riga per giocatore: numero di maglia e cognome, scritto in fretta (minuscole, iniziali del nome, errori di battitura, spazi sbagliati: «la rosa» per LAROSA, «d Angelo» per D'ANGELO, «bellini g.» e «bellini s.» per due fratelli). «cap» o «c» indica il capitano, «v cap», «vc» o «vice» il vice capitano.
 Titolari: le prime undici righe, oppure quelle prima di un'indicazione come «panchina» o «a disposizione»; le altre sono in panchina.
 
 Rosa della squadra (id — cognome e nome — ruolo):

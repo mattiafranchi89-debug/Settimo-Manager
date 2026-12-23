@@ -13,7 +13,7 @@ import { fmtShort, sortPlayers, shortName, toDate } from '../lib/format';
 import { MODULES } from '../lib/modules';
 import { readFormazioneShot, rowsFromShot, planLineup } from '../lib/formazioneShot';
 import { GROUPS, groupOf } from '../lib/format';
-/** Chi ha già quel numero, in poco spazio: «CANESTR G.» (i gemelli Canestrini restano distinti). */
+/** Chi ha già quel numero, in poco spazio: «BELLINI G.» (i gemelli Bellini restano distinti). */
 const numberTag = (fullName = '') => {
   const [surname = '', first = ''] = fullName.split(' ');
   return `${surname.slice(0, 7)}${first ? ` ${first[0]}.` : ''}`;

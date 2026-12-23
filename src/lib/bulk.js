@@ -112,7 +112,7 @@ export const SCHEMAS = {
     required: ['nome_cognome', 'ruolo', 'data_nascita'],
     example: [{
       nome_cognome: 'ROSSI MARIO', ruolo: 'CC', ruolo_secondario: 'TRQ',
-      data_nascita: '24/12/2004', numero_documento: 'CA12345AB'
+      data_nascita: '15/05/2004', numero_documento: 'CA12345AB'
     }],
     build(row) {
       const errors = [];
