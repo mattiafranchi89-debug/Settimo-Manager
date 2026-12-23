@@ -40,7 +40,7 @@ export function describeWrite(op, path, id, data = {}) {
       const training = d.type === 'training';
       if (op === 'remove') return { tag: 'events-del', title: 'Evento eliminato', body: 'Una partita o un allenamento è stato eliminato', url: '/calendario', audience: 'all' };
       if (d.scoreHome != null && d.scoreAway != null && !d.opponent) {
-        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/', audience: 'all' };
+        return { tag: `result-${id}`, title: 'Risultato registrato', body: `Finale ${d.scoreHome}-${d.scoreAway}`, url: '/', audience: 'all', corregge: true };
       }
       // Annullata o ripristinata: si dice, invece di un generico «aggiornato».
       if (op === 'update' && typeof d.cancelled === 'boolean' && !d.opponent) {
@@ -114,9 +114,11 @@ export function notifyWrite(op, path, id, data) {
     pending.set(msg.tag, entry);
     setTimeout(() => {
       pending.delete(msg.tag);
-      const last = lastSent.get(msg.tag) || 0;
-      if (Date.now() - last < QUIET_MS && !entry.msg.urgent) return;
-      lastSent.set(msg.tag, Date.now());
+      const last = lastSent.get(msg.tag);
+      // Un risultato corretto subito dopo riparte: sul telefono prende il posto di quello sbagliato.
+      const nuovo = entry.msg.corregge && last?.body !== entry.msg.body;
+      if (last && Date.now() - last.at < QUIET_MS && !entry.msg.urgent && !nuovo) return;
+      lastSent.set(msg.tag, { at: Date.now(), body: entry.msg.body });
       send(entry.msg, entry.count).catch(() => {});
     }, DEBOUNCE_MS);
   } catch { /* le notifiche non devono mai rompere un salvataggio */ }

@@ -46,23 +46,32 @@ export function useAutosave({ key, savedKey, save, enabled = true, delay = 1200 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending]);
 
+  // Uscendo dalla pagina subito dopo un tocco l'attesa si interrompeva e l'ultima modifica andava persa.
+  const pendingRef = useRef(false);
+  pendingRef.current = pending;
+  useEffect(() => () => {
+    if (!pendingRef.current) return;
+    clearTimeout(timer.current);
+    latest.current().catch((e) => console.warn('ultima modifica non salvata', e));
+  }, []);
+
   return { ...status, pending, retry: run };
 }
 
 /** Piccola etichetta di stato: «Salvato alle 21:40», «Salvataggio…», errore con «Riprova». */
 export function AutosaveBadge({ status }) {
-  const style = { fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap' };
+  const style = { fontSize: 'var(--fs-small)', fontWeight: 600, whiteSpace: 'nowrap' };
   if (status.state === 'error') {
     return (
-      <button onClick={status.retry} style={{ ...style, color: 'var(--red)', background: 'none', border: 0, cursor: 'pointer' }}>
-        ⚠️ Non salvato · Riprova
+      <button onClick={status.retry} style={{ ...style, color: 'var(--err)', background: 'none', border: 0, minHeight: 44, cursor: 'pointer', textDecoration: 'underline' }}>
+        Non salvato: riprova
       </button>
     );
   }
   if (status.state === 'saving' || status.pending) return <span style={{ ...style, color: 'var(--muted)' }}>Salvataggio…</span>;
   if (status.at) {
     const t = status.at.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    return <span style={{ ...style, color: 'var(--green)' }}>✓ Salvato alle {t}</span>;
+    return <span style={{ ...style, color: 'var(--green)' }}>Salvato alle {t}</span>;
   }
-  return <span style={{ ...style, color: 'var(--muted)' }}>Salvataggio automatico</span>;
+  return <span style={{ ...style, color: 'var(--muted)' }}>Si salva da solo</span>;
 }
