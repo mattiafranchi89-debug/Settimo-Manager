@@ -1,5 +1,101 @@
 # Menzioni di SETTIMO MILANESE nei documenti CRL in cache
 
+## COMUNICATO UFFICIALE N° 64 CRL (2026-12-23)
+Pagina: https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 1332
+```
+Si trascrivono qui di seguito i risultati ufficiali delle gare disputate
+
+                 GIRONE A - 15 Giornata - A                                              GIRONE B - 15 Giornata - A
+AUSONIA ACADEMY                 - SETTIMO MILANESE            1-2       BRIANTEA CALCIO A.S.D.          - ZETA MILANO F.C. ASD        0-3
+BUCCINASCO                      - GARIBALDINA 1932            4-4       CASTELLO CITTA DI CANTU         - ATLETICO SCHIAFFINO         1-2
+CENTRO SCHUSTER A.S.D.          - SANGIULIANO CVS A R.L.      4-2       (1) GIUSSANO CALCIO A.S.D.      - LEO TEAM                    1-2
+FROG MILANO                     - LEONE XIII SPORT            2-0       ITALA A.S.D.                    - MONTESOLARO G.S. A.S.D.     0-0
+```
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 1570
+```
+
+SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)
+
+SPINOZZI LORENZO          (LA TORRE CALCIO A.S.D.)                PUGLIESE LUCA         (SETTIMO MILANESE)
+
+
+AMMONIZIONE CON DIFFIDA (IV INFR)
+```
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 1882
+```
+Si trascrivono qui di seguito i risultati ufficiali delle gare disputate
+
+                  GIRONE F - 12 Giornata - A
+SETTIMO MILANESE               - BUCCINASCO                     0-2
+
+
+
+```
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 1917
+```
+                  GIRONE D - 15 Giornata - A                                             GIRONE F - 15 Giornata - A
+BREMBATE SOPRA C.1947 ASD       - CALCIO MOZZO A.S.D.         3-1       (1) BUCCINASCO                  - FOOTBALL CLUB SEDRIANO     1-4
+CALCIO LEFFE                    - RANICA CALCIO               1-3       FATIMATRACCIA                   - VIGHI 1967                 6-3
+LOCATE BERGAMASCO A.S.D.        - BERGAMO FC 1971 ASD         3-3       ORATORIANA VITTUONE ASD         - SETTIMO MILANESE           3-3
+MALPENSATA CAMPAGNOLA           - PALADINA CALCIO ASD         2-6       (1) ORIONE                      - SUPERGA G.S. A.S.D.        3-1
+OLIMPIA A.S.D.                  - LALLIO CALCIO               1-2       POL.D. U.S. CASSOLESE           - ACCADEMIA MILANESE         1-0
+SORISOLESE A.S.D.               - PRESEZZO CALCIO 1954        1-2       QUINTO ROMANO A.S.D.            - CESANO BOSCONE IDROSTAR    2-3
+```
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 2021
+```
+
+SQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)
+
+BATTAGLIA NICOLO           (ORATORIO DON BOSCO USD)              DARCANGELO FABIO           (SETTIMO MILANESE)
+
+
+AMMONIZIONE CON DIFFIDA (IV INFR)
+
+DEL DUCA GIANLUCA      (BUCCINASCO)                              BIANCHI BOSISIO TIAGO      (SETTIMO MILANESE)
+SPINOCCIA YARI LEANDRO (SIZIANO LANTERNA)
+
+
+```
+
+### Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf – riga 2138
+```
+RACANELLI ALESSANDRO      (BUSNAGO)
+
+Squalifica di n. 3 giornate per comportamento irriguardoso nei confronti dell'arbitro.
+DARCANGELO FABIO          (SETTIMO MILANESE)
+
+Squalifica di n. 3 giornate per comportamento irriguardoso nei confronti dell'Arbitro.
+
+```
+
+### 01_Classifiche_C11_CU64.pdf – riga 286
+```
+                         Squadra                 PT   G    V    N   P    GF GS DR PE
+A.S.D. AUSONIA ACADEMY                           31   15   9    4    2   36   18    18   0
+PARTIZAN BONOLA ASD                              31   15   9    4    2   41   29    12   0
+U.S. SETTIMO MILANESE                            30   15   9    3    3   34   18    16   0
+A.C.D. FROG MILANO                               29   15   8    5    2   28   14    14   0
+POL. BUCCINASCO                                  27   15   7    6    2   32   22    10   0
+G.S. VILLA S.S.D.R.L.                            25   15   6    7    2   26   21     5   0
+```
+
+### 01_Classifiche_C11_CU64.pdf – riga 651
+```
+ASD ACCADEMIA MILANESE                       15   14    4   3    7   15   28   -13   0
+POL. BUCCINASCO                              15   14    4   3    7   31   34    -3   0
+U.S. QUINTO ROMANO A.S.D.                    14   14    4   2    8   23   41   -18   0
+U.S. SETTIMO MILANESE                         9   14    2   3    9   19   45   -26   0
+SUPERGA G.S. A.S.D.                           1   14    0   1   13   16   70   -54   0
+
+
+```
+
 ## Programma gare dal 22 Dicembre 2026 al 03 Gennaio 2027 CRL (2026-12-22)
 Pagina: https://www.crlombardia.it/news/34014/programma-gare-dal-22-dicembre-2026-al-03-gennaio-2027
 Nessuna menzione del Settimo Milanese.

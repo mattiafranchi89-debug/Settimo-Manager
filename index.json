@@ -2193,16 +2193,156 @@
         }
       ],
       "fetchedAt": "2026-12-22T17:56:12+00:00"
+    },
+    "34019": {
+      "id": "34019",
+      "kind": "comunicato",
+      "title": "COMUNICATO UFFICIALE N° 64 CRL",
+      "number": 64,
+      "date": "2026-12-23",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64",
+      "files": [
+        {
+          "name": "Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c2803f2_Comunicato Ufficiale Nr. 64 del 23.12.2026.pdf",
+          "pages_chars": 319881,
+          "settimo_mentions": 6,
+          "txt": "docs/34019/Comunicato_Ufficiale_Nr._64_del_23.12.2026.txt",
+          "mentions": [
+            {
+              "line": 1332,
+              "text": "Si trascrivono qui di seguito i risultati ufficiali delle gare disputate\n\n                 GIRONE A - 15 Giornata - A                                              GIRONE B - 15 Giornata - A\nAUSONIA ACADEMY                 - SETTIMO MILANESE            1-2       BRIANTEA CALCIO A.S.D.          - ZETA MILANO F.C. ASD        0-3\nBUCCINASCO                      - GARIBALDINA 1932            4-4       CASTELLO CITTA DI CANTU         - ATLETICO SCHIAFFINO         1-2\nCENTRO SCHUSTER A.S.D.          - SANGIULIANO CVS A R.L.      4-2       (1) GIUSSANO CALCIO A.S.D.      - LEO TEAM                    1-2\nFROG MILANO                     - LEONE XIII SPORT            2-0       ITALA A.S.D.                    - MONTESOLARO G.S. A.S.D.     0-0"
+            },
+            {
+              "line": 1570,
+              "text": "\nSQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)\n\nSPINOZZI LORENZO          (LA TORRE CALCIO A.S.D.)                PUGLIESE LUCA         (SETTIMO MILANESE)\n\n\nAMMONIZIONE CON DIFFIDA (IV INFR)"
+            },
+            {
+              "line": 1882,
+              "text": "Si trascrivono qui di seguito i risultati ufficiali delle gare disputate\n\n                  GIRONE F - 12 Giornata - A\nSETTIMO MILANESE               - BUCCINASCO                     0-2\n\n\n"
+            },
+            {
+              "line": 1917,
+              "text": "                  GIRONE D - 15 Giornata - A                                             GIRONE F - 15 Giornata - A\nBREMBATE SOPRA C.1947 ASD       - CALCIO MOZZO A.S.D.         3-1       (1) BUCCINASCO                  - FOOTBALL CLUB SEDRIANO     1-4\nCALCIO LEFFE                    - RANICA CALCIO               1-3       FATIMATRACCIA                   - VIGHI 1967                 6-3\nLOCATE BERGAMASCO A.S.D.        - BERGAMO FC 1971 ASD         3-3       ORATORIANA VITTUONE ASD         - SETTIMO MILANESE           3-3\nMALPENSATA CAMPAGNOLA           - PALADINA CALCIO ASD         2-6       (1) ORIONE                      - SUPERGA G.S. A.S.D.        3-1\nOLIMPIA A.S.D.                  - LALLIO CALCIO               1-2       POL.D. U.S. CASSOLESE           - ACCADEMIA MILANESE         1-0\nSORISOLESE A.S.D.               - PRESEZZO CALCIO 1954        1-2       QUINTO ROMANO A.S.D.            - CESANO BOSCONE IDROSTAR    2-3"
+            },
+            {
+              "line": 2021,
+              "text": "\nSQUALIFICA PER UNA GARA EFFETTIVA PER RECIDIVITA' IN AMMONIZIONE (V INFR)\n\nBATTAGLIA NICOLO           (ORATORIO DON BOSCO USD)              DARCANGELO FABIO           (SETTIMO MILANESE)\n\n\nAMMONIZIONE CON DIFFIDA (IV INFR)\n\nDEL DUCA GIANLUCA      (BUCCINASCO)                              BIANCHI BOSISIO TIAGO      (SETTIMO MILANESE)\nSPINOCCIA YARI LEANDRO (SIZIANO LANTERNA)\n\n"
+            },
+            {
+              "line": 2138,
+              "text": "RACANELLI ALESSANDRO      (BUSNAGO)\n\nSqualifica di n. 3 giornate per comportamento irriguardoso nei confronti dell'arbitro.\nDARCANGELO FABIO          (SETTIMO MILANESE)\n\nSqualifica di n. 3 giornate per comportamento irriguardoso nei confronti dell'Arbitro.\n"
+            }
+          ]
+        },
+        {
+          "name": "01_Classifiche_C11_CU64.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c2d14f7_01_Classifiche_C11_CU64.pdf",
+          "pages_chars": 145980,
+          "settimo_mentions": 2,
+          "txt": "docs/34019/01_Classifiche_C11_CU64.txt",
+          "mentions": [
+            {
+              "line": 286,
+              "text": "                         Squadra                 PT   G    V    N   P    GF GS DR PE\nA.S.D. AUSONIA ACADEMY                           31   15   9    4    2   36   18    18   0\nPARTIZAN BONOLA ASD                              31   15   9    4    2   41   29    12   0\nU.S. SETTIMO MILANESE                            30   15   9    3    3   34   18    16   0\nA.C.D. FROG MILANO                               29   15   8    5    2   28   14    14   0\nPOL. BUCCINASCO                                  27   15   7    6    2   32   22    10   0\nG.S. VILLA S.S.D.R.L.                            25   15   6    7    2   26   21     5   0"
+            },
+            {
+              "line": 651,
+              "text": "ASD ACCADEMIA MILANESE                       15   14    4   3    7   15   28   -13   0\nPOL. BUCCINASCO                              15   14    4   3    7   31   34    -3   0\nU.S. QUINTO ROMANO A.S.D.                    14   14    4   2    8   23   41   -18   0\nU.S. SETTIMO MILANESE                         9   14    2   3    9   19   45   -26   0\nSUPERGA G.S. A.S.D.                           1   14    0   1   13   16   70   -54   0\n\n"
+            }
+          ]
+        },
+        {
+          "name": "02_Classifiche_C5_CU_64.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c32c59c_02_Classifiche_C5_CU_64.pdf",
+          "pages_chars": 12992,
+          "settimo_mentions": 0,
+          "txt": "docs/34019/02_Classifiche_C5_CU_64.txt"
+        },
+        {
+          "name": "03_Graduatoria_Unica_U18_Elite.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c3393c4_03_Graduatoria_Unica_U18_Elite.pdf",
+          "pages_chars": 14156,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "04_Convocazione Rappresentativa U17 del 3 gennaio Torneo.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c33c3a4_04_Convocazione Rappresentativa U17 del 3 gennaio Torneo.pdf",
+          "pages_chars": 2804,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "05_Convocazione Rappresentativa U17 del 6 gennaio Torneo.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c341ddb_05_Convocazione Rappresentativa U17 del 6 gennaio Torneo.pdf",
+          "pages_chars": 2744,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "06_Convocazione Rappresentativa U15 del 3 gennaio Torneo.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c34464c_06_Convocazione Rappresentativa U15 del 3 gennaio Torneo.pdf",
+          "pages_chars": 3062,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "07_Convocazione Rappresentativa U15 del 6 gennaio Torneo.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c344e37_07_Convocazione Rappresentativa U15 del 6 gennaio Torneo.pdf",
+          "pages_chars": 3022,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "08_Programma Gare Coppe Femm.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c3493f9_08_Programma Gare Coppe Femm.pdf",
+          "pages_chars": 5741,
+          "settimo_mentions": 0,
+          "txt": "docs/34019/08_Programma_Gare_Coppe_Femm.txt"
+        },
+        {
+          "name": "Maglie personalizzate CU 64.zip",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c34bb91_Maglie personalizzate CU 64.zip",
+          "skipped": "non è un PDF"
+        },
+        {
+          "name": "SGS_01_Circolare N°17 Stagione 2026-2027.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c34de82_SGS_01_Circolare  N°17 Stagione 2026-2027.pdf",
+          "pages_chars": 2228,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "SGS_02_Incontri informativi.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c34e423_SGS_02_Incontri informativi.pdf",
+          "pages_chars": 50097,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "SGS_03_28.12.2026_Convocazioni SFT Montichiari.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c357bf6_SGS_03_28.12.2026_Convocazioni SFT Montichiari.pdf",
+          "pages_chars": 5430,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "SGS_04_04.01.2027_Convocazioni SFT Trezzano.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c3612db_SGS_04_04.01.2027_Convocazioni SFT Trezzano.pdf",
+          "pages_chars": 5189,
+          "settimo_mentions": 0
+        },
+        {
+          "name": "SGS_05_Gironi Prima Fase Regionale Under 13 Silver.pdf",
+          "url": "https://www.crlombardia.it/storage/uploads/files/34019/6b2be8c362141_SGS_05_Gironi Prima Fase Regionale Under 13 Silver.pdf",
+          "pages_chars": 9922,
+          "settimo_mentions": 0
+        }
+      ],
+      "fetchedAt": "2026-12-23T17:51:33+00:00"
     }
   },
   "source": "https://www.crlombardia.it/",
-  "lastRun": "2026-12-23T11:49:20+00:00",
+  "lastRun": "2026-12-23T17:51:33+00:00",
   "homepage": [
+    "34019",
     "34009",
     "34000",
     "33977",
     "33967",
-    "33959",
     "34014",
     "34004",
     "33965"
