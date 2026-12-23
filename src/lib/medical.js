@@ -34,10 +34,14 @@ export async function readMedical(player) {
   }
 }
 
-/** I dettagli di più giocatori, letti una volta: { id: { current, history } }. */
+/**
+ * I dettagli di più giocatori: { id: { current, history } }. Ogni infortunio
+ * salvato aggiorna anche la scheda, che è in ascolto: quando cambia si rilegge,
+ * altrimenti una pagina lasciata aperta terrebbe i dettagli di prima.
+ */
 export function useMedical(players, enabled) {
   const [map, setMap] = useState({});
-  const key = enabled ? players.map((p) => p.id).join('|') : '';
+  const key = enabled ? players.map((p) => `${p.id}:${toDate(p.updatedAt)?.getTime() || 0}`).join('|') : '';
   useEffect(() => {
     if (!key) { setMap({}); return undefined; }
     let alive = true;
@@ -51,7 +55,7 @@ export function useMedical(players, enabled) {
 
 /** I giocatori con i dettagli al loro posto di prima, per i calcoli dello staff autorizzato. */
 export const withMedical = (players, map) => players.map((p) => (map[p.id]
-  ? { ...p, injury: { ...p.injury, ...(map[p.id].current || {}) }, injuryHistory: map[p.id].history }
+  ? { ...p, injury: { ...p.injury, ...((p.injury?.active && map[p.id].current) || {}) }, injuryHistory: map[p.id].history }
   : p));
 
 /** Le due scritture insieme: dettagli nell'archivio riservato, scheda ripulita. */
