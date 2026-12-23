@@ -668,3 +668,63 @@ table.data tr:last-child td { border-bottom: none; }
 /* ---------- formazione: il numero di maglia, che si tocca per cambiarlo ---------- */
 .maglia { width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--r); background: var(--tile); color: var(--tile-ink); font-family: var(--display); font-size: var(--fs-head); font-weight: 700; cursor: pointer; }
 .prow--in .maglia { background: var(--green-fill); color: #fff; }
+
+/* ---------- griglia di nomi: presenze, convocazione, scheda gara ---------- */
+.reparto { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 8px; font-family: var(--display); font-size: var(--fs-head); font-weight: 700; line-height: 1.2; }
+.reparto small { font-family: var(--sans); font-weight: 400; }
+.griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 700px) { .griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.nome {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; min-width: 0; padding: 4px 10px;
+  border: 1.5px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 500; line-height: 1.2; text-align: left; cursor: pointer;
+}
+.nome__testo { min-width: 0; overflow-wrap: anywhere; }
+.nome__testo small { display: block; color: inherit; font-weight: 600; line-height: 1.2; }
+.nome .icon { color: var(--green); }
+.nome--in { background: var(--green-bg); border-color: var(--green-fill); }
+.nome--out { background: var(--red-soft); border-color: var(--err); }
+.nome--out small { color: var(--err); }
+.nome--giu { background: var(--blue-bg); border-color: var(--blue); }
+.nome--giu small { color: var(--blue); }
+.nome--inf { background: var(--purple-bg); border-color: var(--purple); }
+.nome--inf small { color: var(--purple); }
+.nome--off { border-style: dashed; color: var(--muted); }
+.nome--fermo { background: var(--grey-bg); border-color: transparent; color: var(--muted); }
+.nome .nome__nota--warn { color: var(--orange); }
+.nome:disabled { cursor: not-allowed; }
+
+/* Scelta fra due o tre voci sotto il pollice (motivo dell'assenza). */
+.motivi { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.motivi > b { grid-column: 1 / -1; font-weight: 600; }
+.motivo { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+.motivo--assente[aria-pressed='true'] { background: var(--red-soft); color: var(--err); border: 2px solid var(--err); }
+.motivo--giustificato[aria-pressed='true'] { background: var(--blue-bg); color: var(--blue); border: 2px solid var(--blue); }
+.motivo--infortunato[aria-pressed='true'] { background: var(--purple-bg); color: var(--purple); border: 2px solid var(--purple); }
+
+/* ---------- elenchi con righe unite e cosa c'è adesso (Home) ---------- */
+.sez { margin: 24px 0 8px; font-size: var(--fs-head); }
+.sez:first-child, .solo-lettori + .sez { margin-top: 0; }
+.lista { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+.lista > .prow { border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; padding: 10px 16px; min-height: 60px; }
+.lista > .prow:last-child { border-bottom: 0; }
+.lista .prow__name { white-space: normal; }
+.lista .icon { color: var(--muted); }
+.lista + .lista { margin-top: 12px; }
+.adesso { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.adesso__quando { font-family: var(--display); font-size: var(--fs-title); font-weight: 700; line-height: 1; text-align: center; }
+.adesso__cosa { display: block; font-size: var(--fs-head); font-weight: 600; line-height: 1.25; }
+.adesso > .btn, .adesso > .adesso__esito { grid-column: 1 / -1; margin-top: 12px; }
+.adesso__esito { display: flex; align-items: center; gap: 8px; color: var(--green); }
+.adesso + .lista { margin-top: 12px; }
+
+/* Titolo per chi usa un lettore di schermo: la pagina si riconosce già dalla barra. */
+.solo-lettori { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- tastierino dei voti (carico RPE) ---------- */
+.tastiera { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tastiera button { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink); font-family: var(--display); font-size: var(--fs-head); font-weight: 700; cursor: pointer; }
+.tastiera button[aria-pressed='true'] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tastiera button:disabled { opacity: .4; cursor: not-allowed; }
+.nome[aria-current='true'] { border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--line); }

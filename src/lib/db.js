@@ -26,11 +26,17 @@ function constraintKey(constraints) {
   }
 }
 
-/** Live collection subscription. `constraints` must be memoised by the caller. */
+/**
+ * Live collection subscription. `constraints` must be memoised by the caller.
+ * `ready`: i dati sono già quelli di questa ricerca. `loading` torna falso anche
+ * quando la ricerca non è partita: a chi era convocato compariva per un attimo
+ * «Le convocazioni non sono ancora uscite».
+ */
 export function useCollection(path, constraints = [], enabled = true) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [readyKey, setReadyKey] = useState(null);
   const key = path + '::' + constraintKey(constraints);
 
   useEffect(() => {
@@ -43,14 +49,15 @@ export function useCollection(path, constraints = [], enabled = true) {
         setData(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
         setLoading(false);
         setError(null);
+        setReadyKey(key);
       },
-      (err) => { setError(err); setLoading(false); }
+      (err) => { setError(err); setLoading(false); setReadyKey(key); }
     );
     return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, key, enabled]);
 
-  return { data, loading, error };
+  return { data, loading, error, ready: enabled && readyKey === key };
 }
 
 export function useDoc(path, id, enabled = true) {

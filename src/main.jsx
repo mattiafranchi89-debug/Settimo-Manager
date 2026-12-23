@@ -56,6 +56,7 @@ const Carico = lazyPage(() => import('./pages/Carico'));
 const Avversari = lazyPage(() => import('./pages/Avversari'));
 const Comunicati = lazyPage(() => import('./pages/Comunicati'));
 const Evento = lazyPage(() => import('./pages/Evento'));
+const Presenze = lazyPage(() => import('./pages/Presenze'));
 const MiaPagina = lazyPage(() => import('./pages/MiaPagina'));
 const Cassa = lazyPage(() => import('./pages/Cassa'));
 const HomeGiocatore = lazyPage(() => import('./pages/HomeGiocatore'));
@@ -157,6 +158,7 @@ function App() {
         <Route index element={<Home />} />
         <Route path="rosa" element={<Protected perm="players.read"><Rosa /></Protected>} />
         <Route path="allenamenti" element={<Protected perm={['players.read', 'load.write']}><Allenamenti /></Protected>} />
+        <Route path="presenze/:id" element={<Protected perm="attendance.write"><Presenze /></Protected>} />
         <Route path="partite" element={<Protected perm="players.read"><Partite /></Protected>} />
         <Route path="partite/:id" element={<Protected perm="players.read"><SchedaGara /></Protected>} />
         <Route path="convocazioni" element={<Protected perm="players.read"><Convocazioni /></Protected>} />

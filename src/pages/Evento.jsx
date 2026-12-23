@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverTimestamp, where } from '../lib/db';
 import { Card, Button, Badge, Empty, Loading, useToast, Alert, Input } from '../components/ui';
-import { capitalize, fmtLong, fmtTime, countdown, toDate, toInputValue, CALLUP_STATUS } from '../lib/format';
+import Icon from '../components/Icon';
+import { Riga } from '../components/Foglio';
+import EliminaSeduta from '../components/EliminaSeduta';
+import { useTestata } from '../lib/testata';
+import { capitalize, fmtDay, fmtTime, toDate, toInputValue, CALLUP_STATUS } from '../lib/format';
 import { can } from '../lib/permissions';
-import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
-import { ResultForm } from './Partite';
-import { Attendance } from './Allenamenti';
+import { LIVE_STATUSES as PUBLISHED, callupFor, buildTrainingMessage, copyText } from '../lib/callup';
+import { ResultForm, MatchForm, EliminaPartita, matchPayload, toForm } from './Partite';
+import { useFixtures, fixtureFor } from '../lib/fixtures';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
 import { dayKey } from '../lib/trainings';
@@ -30,30 +34,20 @@ export default function Evento() {
   return ev.type === 'training' ? <Training ev={ev} /> : <Match ev={ev} />;
 }
 
-/** Riga d'azione: icona, stato e un tocco per andare dove serve. */
-function Step({ icon, title, status, tone = 'grey', meta, onClick, disabled }) {
-  const clickable = onClick && !disabled;
-  return (
-    <button className="prow" onClick={clickable ? onClick : undefined} disabled={!clickable}
-      style={{ width: '100%', textAlign: 'left', cursor: clickable ? 'pointer' : 'default', opacity: disabled ? 0.55 : 1 }}>
-      <span className="prow__num" aria-hidden="true">{icon}</span>
-      <span className="prow__body">
-        <span className="prow__name">{title}</span>
-        {meta && <span className="prow__meta"><span>{meta}</span></span>}
-      </span>
-      {status && <Badge tone={tone}>{status}</Badge>}
-      {clickable && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 'var(--fs-head)', marginLeft: 4 }}>›</span>}
-    </button>
-  );
-}
-
 function Match({ ev }) {
   const { user } = useAuth();
   const { club } = useClub();
   const navigate = useNavigate();
   const toast = useToast();
   const role = user?.role;
-  const [editingResult, setEditingResult] = useState(false);
+  // «Risultato» fra le cose da fare porta qui con il modulo già aperto.
+  const [params, setParams] = useSearchParams();
+  const [editingResult, setEditingResult] = useState(params.get('risultato') === '1' && can(role, 'events.write'));
+  const closeResult = () => { setEditingResult(false); if (params.get('risultato')) setParams({}, { replace: true }); };
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const fixtures = useFixtures()?.fixtures || [];
+  useTestata('Partita', `${capitalize(fmtDay(ev.date))}, ${fmtTime(ev.date)}`, { indietro: '/calendario' });
 
   const callupQ = useMemo(() => [where('eventId', '==', ev.id), ...visibleCallups(role)], [ev.id, role]);
   const { data: callups } = useCollection('callups', callupQ);
@@ -72,79 +66,87 @@ function Match({ ev }) {
 
   const callupStep = () => {
     if (callup) {
-      return { status: CALLUP_STATUS[callup.status] || callup.status, tone: published ? 'green' : 'orange',
-        meta: `${(callup.players || []).length} giocatori`, onClick: () => navigate(`/convocazioni/${callup.id}`) };
+      return { tag: CALLUP_STATUS[callup.status] || callup.status, tone: published ? 'green' : 'orange',
+        sub: `${(callup.players || []).length} giocatori`, onClick: () => navigate(`/convocazioni/${callup.id}`) };
     }
-    return { status: 'Da fare', tone: 'orange', meta: 'Scegli i convocati e invia il messaggio',
+    return { tag: 'Da fare', tone: 'orange', sub: 'Scegli i convocati e invia il messaggio',
       onClick: can(role, 'callup.draft') ? () => navigate(`/convocazioni/nuova?event=${ev.id}`) : null };
   };
   const c = callupStep();
 
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1 style={{ fontSize: 'var(--fs-head)' }}>{ev.home === false ? `${ev.opponent} — ${club.clubName}` : `${club.clubName} — ${ev.opponent}`}</h1>
-          <p>{capitalize(fmtLong(ev.date))} · {fmtTime(ev.date)} · {ev.competition}</p>
-        </div>
-        {hasScore
-          // Nell'ordine del titolo (casa — trasferta), come in Partite e Calendario.
-          ? <Badge tone={us > them ? 'green' : us === them ? 'grey' : 'red'}>{ev.scoreHome}-{ev.scoreAway}</Badge>
-          : !past && <Badge tone="red">{countdown(ev.date)}</Badge>}
-      </div>
-
       <Card>
-        <div style={{ fontSize: 'var(--fs-small)' }}>📍 {ev.venue || club.homeStadium}{ev.venueAddress ? ` · ${ev.venueAddress}` : ''}</div>
-        {ev.meetingTime && <div style={{ fontSize: 'var(--fs-small)', marginTop: 2 }}>⏰ Ritrovo {fmtTime(ev.meetingTime)}</div>}
-        <div className="btnrow" style={{ marginTop: 10 }}>
+        <div className="spread" style={{ alignItems: 'flex-start' }}>
+          <h2 style={{ margin: 0 }}>{ev.home === false ? `${ev.opponent} — ${club.clubName}` : `${club.clubName} — ${ev.opponent}`}</h2>
+          {/* Nell'ordine del titolo (casa — trasferta), come in Partite e Calendario. */}
+          {hasScore && <Badge tone={us > them ? 'green' : us === them ? 'grey' : 'red'}>{ev.scoreHome}-{ev.scoreAway}</Badge>}
+        </div>
+        <div style={{ color: 'var(--muted)', marginBottom: 8 }}>{ev.competition}</div>
+        {ev.meetingTime && <div><Icon name="clock" size={20} inline /> Ritrovo {fmtTime(ev.meetingTime)}</div>}
+        <div><Icon name="pin" size={20} inline /> {ev.venue || club.homeStadium}{ev.venueAddress ? `, ${ev.venueAddress}` : ''}</div>
+        <div className="btnrow" style={{ marginTop: 12 }}>
           {(ev.venueAddress || ev.venue) && (
-            <Button size="sm" variant="secondary" as="a" target="_blank" rel="noopener noreferrer"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venueAddress || ev.venue)}`}>🗺 Mappa</Button>
+            <Button icon="map" size="sm" variant="secondary" as="a" target="_blank" rel="noopener noreferrer"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venueAddress || ev.venue)}`}>Mappa</Button>
           )}
-          {can(role, 'events.write') && <Button size="sm" variant="ghost" onClick={() => navigate('/partite')}>Modifica</Button>}
+          {can(role, 'events.write') && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>Modifica</Button>}
         </div>
       </Card>
 
-      <div className="grouphead">Prima della partita</div>
-      <div className="plist">
+      <h2 className="sez">Prima della partita</h2>
+      <div className="lista">
         {can(role, 'scouting.read') && (
-          <Step icon="🔍" title="Avversario" meta="Classifica, forma, rosa, squalificati, note"
+          <Riga icon="search" title="Avversario" sub="Classifica, forma, rosa, squalificati, note"
             onClick={() => navigate(`/avversari?nome=${encodeURIComponent(ev.opponent)}`)} />
         )}
-        <Step icon="📋" title="Convocazione" {...c} />
-        <Step icon="⚽" title="Formazione"
-          status={lineup ? (lineup.module || 'Salvata') : 'Da fare'} tone={lineup ? 'green' : 'grey'}
-          meta={lineup ? 'Titolari e panchina' : 'Disponibile dopo la convocazione'}
+        <Riga icon="clip" title="Convocazione" {...c} />
+        <Riga icon="ball" title="Formazione"
+          tag={lineup ? (lineup.module || 'Salvata') : 'Da fare'} tone={lineup ? 'green' : 'grey'}
+          sub={lineup ? 'Titolari e panchina' : 'Dopo la convocazione'}
           onClick={can(role, 'lineup.write') || (lineup && can(role, 'lineup.read')) ? () => navigate(`/formazioni?event=${ev.id}`) : null} />
       </div>
 
-      <div className="grouphead">Dopo la partita</div>
-      <div className="plist">
-        <Step icon="🏁" title="Risultato"
-          status={hasScore ? `${ev.scoreHome}-${ev.scoreAway}` : past ? 'Da registrare' : 'Non ancora'}
-          tone={hasScore ? (us > them ? 'green' : us === them ? 'grey' : 'red') : past ? 'orange' : 'grey'}
-          meta={note?.resultText || ev.resultNotes || (past ? null : 'Si registra a fine gara')}
-          onClick={can(role, 'events.write') && past ? () => setEditingResult(true) : null} disabled={!past} />
-        <Step icon="📝" title="Scheda gara"
-          status={stats?.closed ? 'Chiusa' : stats ? 'Aperta' : past ? 'Da compilare' : 'Non ancora'}
-          tone={stats?.closed ? 'green' : past ? 'orange' : 'grey'}
-          meta="Gol, assist, cartellini, cambi e minuti"
-          onClick={past ? () => navigate(`/partite/${ev.id}`) : null} disabled={!past} />
-        {club.mvpEnabled !== false && (
-          <Step icon="⭐" title="Migliore in campo"
-            status={stats?.mvp ? 'Pubblicato' : past ? 'Votazione' : 'Non ancora'} tone={stats?.mvp ? 'green' : 'grey'}
-            onClick={past ? () => navigate(`/partite/${ev.id}`) : null} disabled={!past} />
-        )}
-      </div>
+      <h2 className="sez">Dopo la partita</h2>
+      {past ? (
+        <div className="lista">
+          <Riga icon="flag" title="Risultato"
+            tag={hasScore ? `${ev.scoreHome}-${ev.scoreAway}` : 'Da registrare'}
+            tone={hasScore ? (us > them ? 'green' : us === them ? 'grey' : 'red') : 'orange'}
+            sub={note?.resultText || ev.resultNotes || null}
+            onClick={can(role, 'events.write') ? () => setEditingResult(true) : null} />
+          <Riga icon="edit" title="Scheda gara"
+            tag={stats?.closed ? 'Chiusa' : stats ? 'Aperta' : 'Da compilare'}
+            tone={stats?.closed ? 'green' : 'orange'}
+            sub="Gol, cartellini, cambi e minuti"
+            onClick={() => navigate(`/partite/${ev.id}`)} />
+          {club.mvpEnabled !== false && (
+            <Riga icon="star" title="Migliore in campo"
+              tag={stats?.mvp ? 'Pubblicato' : 'Votazione'} tone={stats?.mvp ? 'green' : 'grey'}
+              onClick={() => navigate(`/partite/${ev.id}`)} />
+          )}
+        </div>
+      ) : <p style={{ color: 'var(--muted)' }}>Risultato, scheda gara e migliore in campo si aprono dopo il fischio d'inizio.</p>}
+
+      {editing && (
+        <MatchForm club={club} initial={toForm(ev)} onClose={() => setEditing(false)}
+          official={fixtureFor(ev, fixtures)}
+          onDelete={can(role, 'events.delete') ? () => { setEditing(false); setRemoving(true); } : null}
+          onSave={async (form) => {
+            try { await updateDocument('events', ev.id, matchPayload(form, club)); toast('Partita aggiornata'); setEditing(false); }
+            catch (e) { toast(errorText(e), 'error'); }
+          }} />
+      )}
+      {removing && <EliminaPartita match={ev} user={user} club={club} onClose={() => setRemoving(false)} onDone={() => navigate('/calendario', { replace: true })} />}
 
       {editingResult && (
-        <ResultForm match={ev} onClose={() => setEditingResult(false)} onSave={async (r) => {
+        <ResultForm match={ev} onClose={closeResult} onSave={async (r) => {
           try {
             await saveResult(ev, r, user);
             toast('Risultato registrato');
             // Una gara giocata sconta una giornata di squalifica: i numeri salvati si riallineano.
             refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
-            setEditingResult(false);
+            closeResult();
           } catch (e) { toast(errorText(e), 'error'); }
         }} />
       )}
@@ -158,8 +160,9 @@ function Training({ ev }) {
   const navigate = useNavigate();
   const toast = useToast();
   const role = user?.role;
-  const [attending, setAttending] = useState(false);
   const [loadOpen, setLoadOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  useTestata('Allenamento', `${capitalize(fmtDay(ev.date))}, ${fmtTime(ev.date)}`, { indietro: '/allenamenti' });
   const [moving, setMoving] = useState(false);
   const [newDate, setNewDate] = useState(toInputValue(ev.date));
   const canEdit = can(role, 'events.write');
@@ -174,11 +177,16 @@ function Training({ ev }) {
     if (ev.attendanceSummary?.total) refreshActiveStats(club.season).catch((e) => console.warn('statistiche non aggiornate', e));
   };
   const canAttend = can(role, 'attendance.write');
+  /** Copia l'avviso e apre il gruppo: WhatsApp non precompila i messaggi di gruppo. */
+  const announce = async () => {
+    await copyText(buildTrainingMessage({ club, session: ev }));
+    if (club.groupLink) window.open(club.groupLink, '_blank', 'noopener');
+    toast(club.groupLink ? 'Avviso copiato: incolla nel gruppo' : 'Avviso copiato');
+  };
 
   // Presenti e assenti dal riepilogo della seduta: le righe, con i motivi, le legge solo lo staff.
   const recorded = ev.attendanceSummary?.total || 0;
   const present = ev.attendanceSummary?.present || 0;
-  const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []), canAttend);
   // Carico (sRPE): dopo le presenze, per chi lo compila (la vista del mister non cambia).
   const seesLoad = can(role, 'load.write');
   const { data: load } = useDoc('trainingLoad', ev.id, seesLoad);
@@ -190,26 +198,19 @@ function Training({ ev }) {
 
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1 style={{ fontSize: 'var(--fs-head)' }}>{ev.focus || 'Allenamento'}</h1>
-          <p>{capitalize(fmtLong(ev.date))} · {fmtTime(ev.date)}</p>
-        </div>
-        {date > new Date() && <Badge tone="grey">{countdown(ev.date)}</Badge>}
-      </div>
-
       <Card>
-        <div style={{ fontSize: 'var(--fs-small)' }}>📍 {ev.venue || '—'}</div>
-        {ev.notes && <div style={{ fontSize: 'var(--fs-small)', marginTop: 6, whiteSpace: 'pre-wrap' }}>{ev.notes}</div>}
-        {ev.cancelled && <Alert level="warn">Seduta annullata.</Alert>}
+        {ev.focus && <h2 style={{ margin: '0 0 4px' }}>{ev.focus}</h2>}
+        <div><Icon name="pin" size={20} inline /> {ev.venue || 'Campo da indicare'}</div>
+        {ev.notes && <div style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{ev.notes}</div>}
+        {ev.cancelled && <div style={{ marginTop: 8 }}><Alert level="warn">Seduta annullata.</Alert></div>}
         {canEdit && (
-          <div className="btnrow" style={{ marginTop: 10 }}>
-            {!ev.cancelled && <Button size="sm" variant="secondary" onClick={() => setMoving((v) => !v)}>Sposta</Button>}
-            <Button size="sm" variant={ev.cancelled ? 'secondary' : 'ghost'}
-              onClick={toggleCancelled}>
+          <div className="btnrow" style={{ marginTop: 12 }}>
+            <Button icon="chat" size="sm" variant="secondary" onClick={announce}>Avvisa il gruppo</Button>
+            {!ev.cancelled && <Button size="sm" variant="ghost" onClick={() => setMoving((v) => !v)}>Sposta</Button>}
+            <Button size="sm" variant={ev.cancelled ? 'secondary' : 'ghost'} onClick={toggleCancelled}>
               {ev.cancelled ? 'Ripristina' : 'Annulla seduta'}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => navigate('/allenamenti')}>Avvisa il gruppo</Button>
+            {can(role, 'events.delete') && <Button size="sm" variant="ghost" onClick={() => setRemoving(true)}>Elimina</Button>}
           </div>
         )}
         {moving && (
@@ -224,22 +225,22 @@ function Training({ ev }) {
         )}
       </Card>
 
-      {!ev.cancelled && <div className="plist" style={{ marginTop: 12 }}>
-        <Step icon="✅" title="Presenze"
-          status={recorded ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
+      {!ev.cancelled && <div className="lista" style={{ marginTop: 12 }}>
+        <Riga icon="check" title="Presenze"
+          tag={recorded ? `${present} presenti` : started ? 'Da registrare' : 'Non ancora'}
           tone={recorded ? 'green' : started ? 'orange' : 'grey'}
-          meta={recorded ? `${recorded - present} assenti` : 'Tutti presenti salvo chi segni assente'}
-          onClick={canAttend ? () => setAttending(true) : null} />
+          sub={recorded ? `${recorded - present} assenti` : 'Tutti presenti salvo chi segni assente'}
+          onClick={canAttend ? () => navigate(`/presenze/${ev.id}`) : null} />
         {seesLoad && (
-          <Step icon="📈" title="Carico (RPE)"
-            status={!ready ? 'Dopo le presenze' : `${votes}/${presentNow} voti`}
+          <Riga icon="trend" title="Carico (RPE)"
+            tag={!ready ? 'Dopo le presenze' : `${votes}/${presentNow} voti`}
             tone={!ready ? 'grey' : votes >= presentNow ? 'green' : votes ? 'orange' : 'red'}
-            meta={!ready ? 'Si compila sui presenti segnati dal mister' : 'RPE da 0 a 10 e minuti di ogni presente'}
-            onClick={() => setLoadOpen(true)} disabled={!ready} />
+            sub={!ready ? 'Si compila sui presenti segnati dal mister' : 'RPE da 0 a 10 e minuti di ogni presente'}
+            onClick={ready ? () => setLoadOpen(true) : null} />
         )}
       </div>}
 
-      {attending && <Attendance session={ev} players={players} user={user} onClose={() => setAttending(false)} />}
+      {removing && <EliminaSeduta seduta={ev} onClose={() => setRemoving(false)} onDone={() => navigate('/allenamenti', { replace: true })} />}
       {loadOpen && <CaricoSheet session={ev} user={user} onClose={() => setLoadOpen(false)} />}
     </>
   );

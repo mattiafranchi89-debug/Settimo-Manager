@@ -2,23 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { writeBatch, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, addDocument, setDocument, updateDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
+import { useCollection, useClub, addDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
-import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
-import { fmtShort, fmtTime, fmtLong, capitalize, sortPlayers, toInputValue, toDate, seasonStart } from '../lib/format';
-import { can, isClassicUx } from '../lib/permissions';
-import { deleteEventCascade } from '../lib/remove';
-import { refreshStats } from '../lib/stats';
+import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Textarea, Alert } from '../components/ui';
+import { fmtShort, fmtTime, capitalize, toInputValue, toDate, seasonStart } from '../lib/format';
+import { can } from '../lib/permissions';
 import { errorText } from './Rosa';
-import { buildTrainingMessage, copyText } from '../lib/callup';
-import { attendanceSummary, publicSummary, reasonsRef, reasonsDoc, dayKey, ensureAttendanceSummaries } from '../lib/trainings';
+import { dayKey, ensureAttendanceSummaries } from '../lib/trainings';
 import { collection, setDoc, serverTimestamp as ts } from 'firebase/firestore';
 import CaricoSheet from '../components/CaricoSheet';
 import { loadable } from '../lib/srpe';
 
-const MOTIVI = { assente: 'Assente', giustificato: 'Giustificato', infortunato: 'Infortunato' };
+const GIORNO = 86400000;
 
+/**
+ * Le sedute, prima quelle che servono adesso: oggi, poi quelle passate ancora da
+ * segnare, poi le prossime. Le altre già svolte stanno chiuse in fondo. Per
+ * spostare, annullare, avvisare o eliminare si apre la seduta.
+ */
 export default function Allenamenti() {
   const { user } = useAuth();
   const { club } = useClub();
@@ -34,8 +37,6 @@ export default function Allenamenti() {
   const q = useMemo(() => [where('date', '>=', seasonStart(club.season)), orderBy('date', 'desc'), limit(500)], [club.season]);
   const { data: events, loading, error } = useCollection('events', q);
   const sessions = useMemo(() => events.filter((e) => e.type === 'training'), [events]);
-  // La rosa serve solo a chi registra le presenze (il preparatore no).
-  const { data: players } = useCollection('players', useMemo(() => [where('active', '==', true)], []), canAttend);
   // Le sedute registrate prima del riepilogo lo ricevono una volta sola.
   useEffect(() => {
     if (!canAttend || loading) return;
@@ -50,20 +51,9 @@ export default function Allenamenti() {
   const votesOf = useMemo(() => new Map(loads.map((l) => [l.eventId || l.id, l])), [loads]);
 
   const [creating, setCreating] = useState(false);
-  const [attendFor, setAttendFor] = useState(null);
   const [loadFor, setLoadFor] = useState(null);
-  const [removing, setRemoving] = useState(null);
   const [generating, setGenerating] = useState(false);
-  const [openPast, setOpenPast] = useState(true);
-  const [openUpcoming, setOpenUpcoming] = useState(true);
-
-  /** Copia l'avviso e apre il gruppo: WhatsApp non precompila i messaggi di gruppo. */
-  const announce = async (s) => {
-    await copyText(buildTrainingMessage({ club, session: s }));
-    toast(club.groupLink ? 'Avviso copiato: incolla nel gruppo' : 'Avviso copiato');
-    if (club.groupLink) window.open(club.groupLink, '_blank', 'noopener');
-  };
-  const canDelete = can(user?.role, 'events.delete');
+  const [openPast, setOpenPast] = useState(false);
 
   const create = async (form) => {
     try {
@@ -96,28 +86,39 @@ export default function Allenamenti() {
       };
       const ref = await addDocument('events', data);
       await audit(user, 'training.create', 'extra', {});
-      setAttendFor({ id: ref.id, ...data });
+      navigate(`/presenze/${ref.id}`);
     } catch (e) { toast(errorText(e), 'error'); }
   };
 
   if (loading) return <Loading />;
 
-  // Una seduta annullata non riceve presenze: prima si ripristina (dalla seduta).
-  const attendOn = (s) => (canAttend && !s.cancelled ? () => setAttendFor(s) : null);
-  const twinOf = (s) => sessions.find((x) => x.id !== s.id && !x.cancelled && toDate(x.date) && toDate(s.date) && dayKey(toDate(x.date)) === dayKey(toDate(s.date)));
-  const upcoming = sessions.filter((s) => (s.date?.toDate?.() || new Date(s.date)) >= new Date()).reverse();
-  const past = sessions.filter((s) => (s.date?.toDate?.() || new Date(s.date)) < new Date());
+  const at = (s) => toDate(s.date)?.getTime() || 0;
+  const now = Date.now();
+  const today = dayKey(new Date());
+  const isToday = (s) => toDate(s.date) && dayKey(toDate(s.date)) === today;
+  // Da segnare: le presenze per chi le registra, i voti RPE per il preparatore.
+  const missing = (s) => !s.cancelled && now - at(s) < 14 * GIORNO && (canAttend ? !(s.attendanceSummary?.total > 0)
+    : canLoad && loadable(s) && votesIn(s, votesOf.get(s.id)) < s.attendanceSummary.present);
+  const oggi = sessions.filter(isToday).reverse();
+  const upcoming = sessions.filter((s) => !isToday(s) && at(s) >= now).reverse();
+  const before = sessions.filter((s) => !isToday(s) && at(s) < now);
+  const todo = before.filter(missing);
+  const past = before.filter((s) => !missing(s));
+
+  const Row = ({ s }) => (
+    <SessionRow s={s} past={at(s) < now} counts={canAttend || canWrite}
+      onOpen={can(user?.role, 'players.read') ? () => navigate(`/evento/${s.id}`) : null}
+      // Una seduta annullata non riceve presenze: prima si ripristina (dalla seduta).
+      onAttend={canAttend && !s.cancelled && (at(s) < now || isToday(s)) ? () => navigate(`/presenze/${s.id}`) : null}
+      onLoad={canLoad && loadable(s) ? () => setLoadFor(s) : null} load={votesOf.get(s.id)}
+      waiting={canLoad && !canAttend && !loadable(s) && !s.cancelled && at(s) < now} />
+  );
 
   return (
     <>
       <div className="pagehead">
-        <div><h1>Allenamenti</h1><p>{upcoming.filter((s) => !s.cancelled).length} sedute in programma</p></div>
-        <div className="btnrow">
-          {canWrite && <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=allenamenti')}>⬆ Importa</Button>}
-          {canWrite && <Button size="sm" variant="secondary" onClick={() => setGenerating(true)}>🗓 Genera</Button>}
-          {canWrite && <Button size="sm" onClick={() => setCreating(true)}>＋ Seduta</Button>}
-          {canWrite && canAttend && !isClassicUx(user?.role) && <Button size="sm" variant="secondary" onClick={extraToday}>⚡ Extra di oggi</Button>}
-        </div>
+        <div><h1>Allenamenti</h1></div>
+        {canWrite && <Button icon="plus" size="sm" variant="secondary" onClick={() => setCreating(true)}>Seduta</Button>}
       </div>
 
       {error && <Alert level="error">Lettura degli allenamenti non riuscita: {error.code || error.message}</Alert>}
@@ -129,106 +130,73 @@ export default function Allenamenti() {
         </Empty></Card>
       )}
 
+      {oggi.length > 0 && <h2 className="sez">Oggi</h2>}
+      <div className="plist">{oggi.map((s) => <Row key={s.id} s={s} />)}</div>
+
+      {todo.length > 0 && <h2 className="sez">{canAttend ? 'Presenze da segnare' : 'Voti da raccogliere'}</h2>}
+      <div className="plist">{todo.map((s) => <Row key={s.id} s={s} />)}</div>
+
+      {upcoming.length > 0 && <h2 className="sez">Prossime</h2>}
+      <div className="plist">{upcoming.map((s) => <Row key={s.id} s={s} />)}</div>
+
       {past.length > 0 && (
-        <button className="grouphead grouphead--toggle" aria-expanded={openPast} onClick={() => setOpenPast((v) => !v)}>
-          <span>{openPast ? '▾' : '▸'} Svolti</span> <small>{past.length}</small>
+        <button className="grouphead grouphead--toggle" style={{ marginTop: 24 }} aria-expanded={openPast} onClick={() => setOpenPast((v) => !v)}>
+          <Icon name={openPast ? 'giu' : 'dx'} size={20} /><span>Già svolte</span> <small>{past.length}</small>
         </button>
       )}
-      {openPast && (
-        <div className="plist">
-          {past.map((s) => <SessionRow key={s.id} s={s} onAttend={attendOn(s)} onDelete={canDelete ? () => setRemoving(s) : null} past
-            onLoad={canLoad && loadable(s) ? () => setLoadFor(s) : null} load={votesOf.get(s.id)} counts={canAttend || canWrite} waiting={canLoad && !canAttend && !loadable(s)} />)}
+      {openPast && <div className="plist">{past.map((s) => <Row key={s.id} s={s} />)}</div>}
+
+      {canWrite && (
+        <div className="btnrow" style={{ marginTop: 16 }}>
+          {canAttend && <Button icon="plus" size="sm" variant="ghost" onClick={extraToday}>Seduta extra di oggi</Button>}
+          <Button icon="cal" size="sm" variant="ghost" onClick={() => setGenerating(true)}>Genera più sedute</Button>
+          <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=allenamenti')}>Importa da file</Button>
         </div>
       )}
-
-      {upcoming.length > 0 && (
-        <button className="grouphead grouphead--toggle" aria-expanded={openUpcoming} onClick={() => setOpenUpcoming((v) => !v)}>
-          <span>{openUpcoming ? '▾' : '▸'} In programma</span> <small>{upcoming.length}</small>
-        </button>
-      )}
-      {openUpcoming && (
-        <div className="plist">
-          {upcoming.map((s) => <SessionRow key={s.id} s={s} onAttend={attendOn(s)} onDelete={canDelete ? () => setRemoving(s) : null} onAnnounce={canWrite ? () => announce(s) : null} counts={canAttend || canWrite} />)}
-        </div>
-      )}
-
-      {removing && (autoFuture(removing) && !twinOf(removing) ? (
-        // Una seduta futura del calendario automatico, eliminata, verrebbe
-        // ricreata il giorno dopo (si rigenera dopo l'ultima in calendario):
-        // si annulla, così resta il segno e non torna. Un doppione (stesso giorno di
-        // un'altra seduta) invece si elimina davvero: il giorno resta occupato.
-        <ConfirmDialog
-          title="Annullare la seduta?"
-          destructive
-          confirmLabel="Annulla seduta"
-          message={`Allenamento del ${fmtShort(removing.date)}, creato dal calendario automatico: se lo elimino viene ricreato. Lo segno come annullato: resta in calendario barrato e i giocatori ricevono l'avviso. Si può ripristinare dalla seduta.`}
-          onConfirm={async () => {
-            try {
-              await updateDocument('events', removing.id, { cancelled: true, date: removing.date, updatedAt: serverTimestamp() });
-              await audit(user, 'training.cancel', removing.id, {});
-              toast('Seduta annullata');
-            } catch (e) { toast(errorText(e), 'error'); }
-          }}
-          onClose={() => setRemoving(null)}
-        />
-      ) : (
-        <ConfirmDialog
-          title="Eliminare la seduta?"
-          destructive
-          confirmLabel="Elimina"
-          message={`Allenamento del ${fmtShort(removing.date)}. Verranno rimosse anche le presenze registrate. L'operazione non è reversibile.`}
-          onConfirm={async () => {
-            try {
-              await deleteEventCascade(removing.id, { role: user?.role, season: club.season });
-              await audit(user, 'training.delete', removing.id, {});
-              toast('Seduta eliminata');
-            } catch (e) { toast(e.code ? errorText(e) : e.message, 'error'); }
-          }}
-          onClose={() => setRemoving(null)}
-        />
-      ))}
 
       {generating && (
         <GeneraSedute club={club} sessions={sessions} matches={matches} user={user} onClose={() => setGenerating(false)} />
       )}
 
       {creating && <SessionForm club={club} onSave={create} onClose={() => setCreating(false)} />}
-      {attendFor && <Attendance session={attendFor} players={players} user={user} onClose={() => setAttendFor(null)} />}
       {loadFor && <CaricoSheet session={sessions.find((x) => x.id === loadFor.id) || loadFor} user={user} onClose={() => setLoadFor(null)} />}
     </>
   );
 }
 
+/** Voti RPE dei presenti di oggi (chi è stato poi segnato assente non conta). */
+const votesIn = (s, load) => Object.entries(load?.players || {}).filter(([pid, e]) => e.rpe != null && s.attendanceSummary?.players?.includes(pid) && !s.attendanceSummary.absent?.[pid]).length;
+
 // `counts`: presenti e assenti della seduta (non per il preparatore, che vede solo il carico);
 // `waiting`: seduta passata ancora senza presenze del mister.
-const SessionRow = ({ s, onAttend, onDelete, onAnnounce, onLoad, load, past, counts = true, waiting = false }) => {
+const SessionRow = ({ s, onOpen, onAttend, onLoad, load, past, counts = true, waiting = false }) => {
   const sum = s.attendanceSummary;
   const recorded = (sum?.total || 0) > 0;
   const absent = recorded ? sum.total - sum.present : 0;
-  // Voti RPE dei presenti di oggi (chi è stato poi segnato assente non conta).
-  const votes = onLoad ? Object.entries(load?.players || {}).filter(([pid, e]) => e.rpe != null && sum.players.includes(pid) && !sum.absent?.[pid]).length : 0;
+  const votes = onLoad ? votesIn(s, load) : 0;
+  const open = onOpen || onLoad;
+  const Main = open ? 'button' : 'div';
   return (
-    <div className="prow">
-      <span className="prow__num">{s.cancelled ? '✕' : recorded ? '✓' : past ? '!' : '🏃'}</span>
-      <span className="prow__body" onClick={onAttend || onLoad || undefined} style={onAttend || onLoad ? { cursor: 'pointer' } : undefined}>
-        <span className="prow__name">{capitalize(fmtShort(s.date))} · {fmtTime(s.date)}</span>
-        <span className="prow__meta">
-          <span>{s.venue}</span>
-          {s.focus && <span>🎯 {s.focus}</span>}
-          {recorded && counts && !s.cancelled && <span>{sum.present} presenti · {absent} assenti</span>}
+    <div className={`prow ${s.cancelled || (past && recorded) ? 'prow--past' : ''}`}>
+      <Main className="prow__main" style={{ flex: 1, cursor: open ? 'pointer' : 'default' }} {...(open ? { type: 'button', onClick: open } : {})}>
+        <span className="prow__num"><Icon name={s.cancelled ? 'x' : recorded ? 'check' : 'watch'} size={20} /></span>
+        <span className="prow__body">
+          <span className="prow__name" style={s.cancelled ? { textDecoration: 'line-through' } : undefined}>{capitalize(fmtShort(s.date))} · {fmtTime(s.date)}</span>
+          <span className="prow__meta">
+            {recorded && counts && !s.cancelled ? <span>{sum.present} presenti · {absent} {absent === 1 ? 'assente' : 'assenti'}</span> : <span>{s.venue}</span>}
+            {s.focus && <span>{s.focus}</span>}
+          </span>
         </span>
-      </span>
-      {onAnnounce && !past && <button className="iconbtn" aria-label="Avvisa il gruppo" title="Avvisa il gruppo" onClick={onAnnounce}>💬</button>}
+      </Main>
       {s.cancelled ? <Badge tone="red">Annullata</Badge>
-        : onAttend ? <Badge tone={recorded ? 'green' : past ? 'orange' : 'red'}>{recorded ? 'Modifica' : past ? 'Da fare' : 'Presenze'}</Badge>
-          : waiting && <span title="In attesa delle presenze del mister"><Badge tone="grey">In attesa</Badge></span>}
+        : onAttend ? <Button size="sm" variant="secondary" onClick={onAttend}>{recorded ? 'Correggi' : 'Segna'}</Button>
+          : waiting ? <Badge tone="grey">In attesa delle presenze</Badge>
+            : !onLoad && open && <Icon name="dx" size={20} />}
       {onLoad && (
-        <button className={`badge badge--${votes >= sum.present ? 'green' : votes ? 'orange' : 'red'}`}
-          style={{ border: 0, cursor: 'pointer', minHeight: 32 }} aria-label={`Carico RPE: ${votes} voti su ${sum.present}`} onClick={onLoad}>
+        <Button size="sm" variant="secondary" aria-label={`Carico RPE: ${votes} voti su ${sum.present}`} onClick={onLoad}>
           RPE {votes}/{sum.present}
-        </button>
+        </Button>
       )}
-      {onDelete && <button className="iconbtn" aria-label="Elimina seduta" onClick={onDelete}>🗑</button>}
     </div>
   );
 };
@@ -257,155 +225,6 @@ function SessionForm({ club, onSave, onClose }) {
     </Sheet>
   );
 }
-
-/** Seduta futura creata dal calendario automatico (non ancora annullata). */
-export const autoFuture = (s, now = new Date()) => !!s?.auto && !s.cancelled && toDate(s.date) > now;
-
-export function Attendance({ session, players: squad, user, onClose }) {
-  const toast = useToast();
-  const { club } = useClub();
-  const q = useMemo(() => [where('eventId', '==', session.id)], [session.id]);
-  const { data: rows, loading: rowsLoading, error: rowsError } = useCollection('attendance', q);
-
-  // Chi è entrato in rosa dopo la seduta non va aggiunto, che la seduta sia già
-  // registrata o la si registri in ritardo: risulterebbe presente a un
-  // allenamento a cui non c'era. Per le sedute future non cambia nulla.
-  const players = useMemo(() => {
-    const recorded = new Set(rows.map((r) => r.playerId));
-    const end = toDate(session.date) ? new Date(toDate(session.date)) : null;
-    if (end) end.setHours(23, 59, 59, 999);
-    const kept = squad.filter((p) => recorded.has(p.id) || !end || !toDate(p.createdAt) || toDate(p.createdAt) <= end);
-    // Se «arrivati dopo» sarebbe mezza rosa, la data di creazione non è quella
-    // d'arrivo (un'importazione l'ha riscritta): meglio non escludere nessuno.
-    return kept.length < squad.length / 2 ? squad : kept;
-  }, [squad, rows, session.date]);
-
-  // Everyone is present unless listed here. Only absences get selected.
-  const [absent, setAbsent] = useState(null);
-  const [touched, setTouched] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  /**
-   * Si parte dalle assenze già registrate, ma solo quando la lettura è finita:
-   * leggere una collezione ancora vuota farebbe ripartire ogni seduta da zero
-   * e il salvataggio successivo segnerebbe presenti tutti quanti.
-   * Finché non si tocca nulla si segue ogni aggiornamento: la prima lettura può
-   * venire dalla memoria del telefono, più vecchia di quanto salvato da altri.
-   */
-  useEffect(() => {
-    if (touched || rowsLoading) return;
-    const map = {};
-    rows.filter((r) => r.status !== 'presente').forEach((r) => { map[r.playerId] = r.status; });
-    setAbsent(map);
-  }, [rows, rowsLoading, touched]);
-
-  if (rowsError) {
-    return (
-      <Sheet title="Presenze" onClose={onClose}>
-        <Alert level="error">
-          Non riesco a leggere le presenze già registrate ({errorText(rowsError)}). Non salvo nulla per non
-          sovrascrivere quelle esistenti: riprova fra poco.
-        </Alert>
-        <Button variant="ghost" onClick={onClose}>Chiudi</Button>
-      </Sheet>
-    );
-  }
-  if (absent === null) return <Sheet title="Presenze" onClose={onClose}><Loading /></Sheet>;
-
-  const toggle = (pid) => { setTouched(true); setAbsent((a) => {
-    const next = { ...a };
-    if (next[pid]) delete next[pid]; else next[pid] = 'assente';
-    return next;
-  }); };
-  const setReason = (pid, reason) => { setTouched(true); setAbsent((a) => ({ ...a, [pid]: reason })); };
-
-  const absentCount = Object.keys(absent).length;
-  const presentCount = players.length - absentCount;
-
-  const save = async () => {
-    setBusy(true);
-    try {
-      const batch = writeBatch(db);
-      const rows = players.map((p) => ({ playerId: p.id, status: absent[p.id] || 'presente' }));
-      rows.forEach((r) => {
-        batch.set(doc(db, 'attendance', `${session.id}_${r.playerId}`), {
-          eventId: session.id, ...r,
-          updatedBy: user.uid, updatedAt: serverTimestamp()
-        }, { merge: true });
-      });
-      // Lo stesso, in breve: con i motivi per lo staff, senza sulla seduta (la leggono tutti).
-      const summary = attendanceSummary(rows);
-      batch.set(reasonsRef(session.id), reasonsDoc(session, summary));
-      batch.update(doc(db, 'events', session.id), { attendanceSummary: publicSummary(summary) });
-      await batch.commit();
-      toast(`Presenze salvate: ${presentCount} presenti, ${absentCount} assenti`);
-      notifyEvent('attendance', session.id, { summary: `${presentCount} presenti, ${absentCount} assenti` });
-      // Registro e statistiche vengono dopo la conferma: se falliscono, il
-      // salvataggio resta valido e non deve apparire come un errore.
-      audit(user, 'attendance.save', session.id, { presenti: presentCount, assenti: absentCount })
-        .catch((e) => console.warn('registro non aggiornato', e));
-      refreshStats(players, club?.season).catch((e) => console.warn('statistiche non aggiornate', e));
-      setBusy(false);
-      onClose();
-      return;
-    } catch (e) {
-      toast(errorText(e), 'error');
-    }
-    setBusy(false);
-  };
-
-  return (
-    <Sheet title={`Presenze · ${fmtShort(session.date)}`} onClose={onClose}>
-      <p style={{ color: 'var(--muted)', fontSize: 'var(--fs-small)' }}>{capitalize(fmtLong(session.date))} · {session.venue}</p>
-      <Alert level="info">Tocca solo chi <strong>manca</strong>. Tutti gli altri risultano presenti.</Alert>
-
-      <div className="chiprow">
-        <span className="badge badge--green">Presenti: {presentCount}</span>
-        <span className="badge badge--red">Assenti: {absentCount}</span>
-        {absentCount > 0 && (
-          <button className="chip" onClick={() => { setTouched(true); setAbsent({}); }}>Azzera assenze</button>
-        )}
-      </div>
-
-      <div className="plist">
-        {sortPlayers(players).map((p) => {
-          const st = absent[p.id];
-          return (
-            <div key={p.id} className={`prow ${st ? 'prow--selected' : ''}`}>
-              <button className="prow__check" aria-label={st ? 'Segna presente' : 'Segna assente'}
-                onClick={() => toggle(p.id)}
-                style={{ background: st ? 'var(--red)' : 'var(--green)', borderColor: st ? 'var(--red)' : 'var(--green)', cursor: 'pointer' }}>
-                {st ? '✕' : '✓'}
-              </button>
-              <span className="prow__body" onClick={() => toggle(p.id)} style={{ cursor: 'pointer' }}>
-                <span className="prow__name">{p.fullName}</span>
-                <span className="prow__meta"><span>{st ? MOTIVI[st] : 'Presente'}</span></span>
-              </span>
-              {st && (
-                <div className="btnrow" style={{ gap: 4 }}>
-                  {Object.entries(MOTIVI).map(([k, label]) => (
-                    <button key={k} className={`chip ${st === k ? 'chip--on' : ''}`} title={label}
-                      onClick={() => setReason(p.id, k)}>{label[0]}</button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 8 }}>
-        Per chi manca: A = assente · G = giustificato · I = infortunato
-      </p>
-
-      <div className="btnrow" style={{ marginTop: 12 }}>
-        <Button onClick={save} disabled={busy}>{busy ? 'Salvo…' : `Salva (${presentCount} presenti)`}</Button>
-        <Button variant="ghost" onClick={onClose}>Annulla</Button>
-      </div>
-    </Sheet>
-  );
-}
-
 
 /* --------------------- generazione delle sedute ricorrenti --------------------- */
 

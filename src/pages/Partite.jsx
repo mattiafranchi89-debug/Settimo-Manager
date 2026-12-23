@@ -3,7 +3,7 @@ import Icon from '../components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, addDocument, updateDocument, serverTimestamp, where, orderBy, limit, audit } from '../lib/db';
-import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
+import { Card, Button, Field, Input, Select, Sheet, Empty, Loading, useToast, Textarea, Alert, ConfirmDialog } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate } from '../lib/format';
 import { can, isClassicUx } from '../lib/permissions';
 import { deleteEventCascade, countEventDependencies } from '../lib/remove';
