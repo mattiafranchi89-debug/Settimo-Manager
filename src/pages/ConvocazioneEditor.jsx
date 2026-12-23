@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { doc, collection, addDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, addDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
@@ -12,7 +12,7 @@ import {
 import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
-import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
@@ -157,7 +157,9 @@ export default function ConvocazioneEditor() {
   // Avvisi già motivati dall'allenatore su questa convocazione: chi la manda poi
   // (il dirigente) non resta bloccato dagli stessi avvisi. Uno nuovo o diverso
   // (altro giocatore, altro problema) torna a bloccare.
-  const stillOpen = openBlocking(blocking, existing);
+  const { data: versions } = useCollection(`callups/${id}/versions`, [], !!id && canEdit);
+  const override = useMemo(() => lastOverride(versions, existing), [versions, existing]);
+  const stillOpen = openBlocking(blocking, override);
   const acknowledged = new Set(blocking.filter((w) => !stillOpen.includes(w)).map((w) => w.msg));
   const stats = summarise(selectedPlayers);
 
@@ -222,7 +224,8 @@ export default function ConvocazioneEditor() {
       ...(status === 'condivisa' && sending ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
       // Passaggio di mano: il mister la prepara, il dirigente la manda al gruppo.
       ...(status === 'da_revisionare' ? { readyAt: serverTimestamp(), readyBy: user.uid, readyByName: user.name } : {}),
-      ...(overrideReason ? { overrideReason, overrideWarnings: blocking.map((w) => w.msg) } : {})
+      // La motivazione sta solo nello storico (versions): questo documento lo leggono i giocatori.
+      ...(existing ? { overrideReason: deleteField(), overrideWarnings: deleteField() } : {})
     };
 
     const ref = existing ? doc(db, 'callups', existing.id) : doc(collection(db, 'callups'));
@@ -232,7 +235,8 @@ export default function ConvocazioneEditor() {
       await setDoc(ref, payload, { merge: true });
       await addDoc(collection(db, 'callups', ref.id, 'versions'), {
         version: payload.version, status, players: selected, logistics,
-        by: user.name, at: serverTimestamp(), reason: overrideReason || null
+        by: user.name, at: serverTimestamp(), reason: overrideReason || null,
+        ...(overrideReason ? { warnings: blocking.map((w) => w.msg) } : {})
       });
     } catch (e) {
       setBusy(false);
@@ -300,7 +304,7 @@ export default function ConvocazioneEditor() {
       return;
     }
     // Avvisi già motivati: la motivazione dell'allenatore resta e si riporta.
-    action(blocking.length ? existing?.overrideReason : undefined);
+    action(blocking.length ? override?.reason : undefined);
   };
 
   const shareAndPublish = withChecks(shareToGroup);
@@ -557,7 +561,7 @@ export default function ConvocazioneEditor() {
           {blocking.length > 0 && (
             <Card title="Avvisi bloccanti">
               {blocking.map((w, i) => <Alert key={i} level={acknowledged.has(w.msg) ? 'warn' : 'error'}>{w.msg}{acknowledged.has(w.msg) ? ' (già motivato dall\'allenatore)' : ''}</Alert>)}
-              {stillOpen.length === 0 && existing?.overrideReason && <p><small>Motivazione dell'allenatore: «{existing.overrideReason}». Si può inviare.</small></p>}
+              {stillOpen.length === 0 && override && <p><small>Motivazione dell'allenatore: «{override.reason}». Si può inviare.</small></p>}
               {stillOpen.length > 0 && !canOverride && <p><small>Solo l'allenatore può procedere motivando la scelta.</small></p>}
             </Card>
           )}

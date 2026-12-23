@@ -60,7 +60,7 @@ export async function exportUserActivity(person) {
       opponent: c.opponent, matchDate: iso(c.matchDate), status: c.status, version: c.version || 1,
       players: (c.players || []).length, createdByThem: c.createdBy === uid, lastEditByThem: c.updatedBy === uid,
       createdAt: iso(c.createdAt), updatedAt: iso(c.updatedAt), publishedAt: iso(c.publishedAt), sharedAt: iso(c.sharedAt),
-      hasOverride: !!c.overrideReason
+      hasOverride: list(audit).some((a) => a.target === c.id && !!a.details?.override)
     })),
     attendanceSessions: Object.values(bySession),
     lineups: list(lineups).map((l) => ({ eventId: l.id, module: l.module || null, updatedAt: iso(l.updatedAt) })),

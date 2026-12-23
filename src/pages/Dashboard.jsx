@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, updateDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
+import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
 import { Alert } from '../components/ui';
 import { Card, Button, Badge, Empty, Loading } from '../components/ui';
 import { fmtShort, fmtTime, countdown, toDate, capitalize, fmtLong, euro } from '../lib/format';
@@ -46,7 +46,7 @@ export default function Dashboard() {
     && now - toDate(e.date).getTime() < 14 * DAY && !(e.attendanceSummary?.total > 0)), [pastEvents, now]);
 
   // Convocazione della prossima partita e scheda dell'ultima.
-  const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-')], [nextMatch?.id]);
+  const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(role)], [nextMatch?.id, role]);
   const { data: nextCallups } = useCollection('callups', callupQ, staff && !!nextMatch);
   // Come nel resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(nextCallups, nextMatch?.id, { drafts: true }), [nextCallups, nextMatch?.id]);

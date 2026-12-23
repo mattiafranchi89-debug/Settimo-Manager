@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, updateDocument, serverTimestamp, where } from '../lib/db';
+import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverTimestamp, where } from '../lib/db';
 import { Card, Button, Badge, Empty, Loading, useToast, Alert, Input } from '../components/ui';
 import { capitalize, fmtLong, fmtTime, countdown, toDate, toInputValue, CALLUP_STATUS } from '../lib/format';
 import { can } from '../lib/permissions';
@@ -54,7 +54,7 @@ function Match({ ev }) {
   const role = user?.role;
   const [editingResult, setEditingResult] = useState(false);
 
-  const callupQ = useMemo(() => [where('eventId', '==', ev.id)], [ev.id]);
+  const callupQ = useMemo(() => [where('eventId', '==', ev.id), ...visibleCallups(role)], [ev.id, role]);
   const { data: callups } = useCollection('callups', callupQ);
   // La stessa regola del resto dell'app: l'ultima modificata, mai una annullata.
   const callup = useMemo(() => callupFor(callups, ev.id, { drafts: true }), [callups, ev.id]);

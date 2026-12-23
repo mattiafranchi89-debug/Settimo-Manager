@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, useClub, replaceFields, updateDocument, serverTimestamp, where, audit } from '../lib/db';
+import { useCollection, useDoc, useClub, visibleCallups, replaceFields, updateDocument, serverTimestamp, where, audit } from '../lib/db';
 import { computeMatchTotals, refreshStats, EVENT_TYPES } from '../lib/stats';
 import { Card, Button, Field, Input, Select, Badge, Sheet, Alert, Loading, useToast, ConfirmDialog, Kpi, Textarea } from '../components/ui';
 import { SLOTS, uploadAttachment, saveAttachmentLink, removeAttachment, validateFile, uploadErrorText } from '../lib/attachments';
@@ -35,7 +35,7 @@ export default function SchedaGara() {
   // gare che ha giocato (prima il suo nome diventava «—» e spariva dal minutaggio).
   const { data: everyone } = useCollection('players');
   const players = useMemo(() => everyone.filter((p) => p.active !== false), [everyone]);
-  const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id)], [id]));
+  const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id), ...visibleCallups(user?.role)], [id, user?.role]));
   const { data: votes } = useCollection('votes', useMemo(() => [where('eventId', '==', id)], [id]), canWrite);
 
   // Un voto per persona: se ci sono più documenti dello stesso votante (scritti

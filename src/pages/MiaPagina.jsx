@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, where, orderBy, limit } from '../lib/db';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy } from '../lib/db';
 import { playerInsight } from '../lib/insights';
 import { Card, Kpi, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtDate, toDate, capitalize, positionLabel, sortPlayers, seasonStart } from '../lib/format';
@@ -19,7 +19,7 @@ export default function MiaPagina() {
   const { user } = useAuth();
   const { club } = useClub();
   const { data: me, loading } = useDoc('players', user?.playerId, !!user?.playerId);
-  const { data: callups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(60)], []), !!user?.playerId);
+  const { data: callups } = useCollection('callups', useMemo(() => visibleCallups(user?.role), [user?.role]), !!user?.playerId);
   // Gli eventi della stagione (partite e sedute), letti come fa il ricalcolo
   // delle statistiche: così il dettaglio torna con i totali della scheda.
   const since = useMemo(() => seasonStart(club.season), [club.season]);

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, useClub, useDoc, where, orderBy, limit } from '../lib/db';
+import { useCollection, useClub, useDoc, visibleCallups, where, orderBy, limit } from '../lib/db';
 import { Card, Kpi, Button, Badge, Empty, Loading, Alert } from '../components/ui';
 import { fmtShort, fmtTime, fmtLong, capitalize, toDate, countdown, euro } from '../lib/format';
 import { mapsLink, callupFor } from '../lib/callup';
@@ -30,7 +30,6 @@ export default function HomeGiocatore() {
 
   const { data: me } = useDoc('players', pid, !!pid);
   const { data: squad } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
-  const { data: callups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(6)], []));
 
   // Le proprie multe: la query è filtrata perché le regole non consentono
   // di leggere quelle degli altri.
@@ -41,6 +40,9 @@ export default function HomeGiocatore() {
   const nextMatch = upcoming.find((e) => e.type === 'match');
   const nextTraining = upcoming.find((e) => e.type === 'training' && !e.cancelled);
   const lastMatch = past.find((e) => e.type === 'match' && e.scoreHome != null);
+  // Solo quella della prossima gara, e solo se inviata: le bozze restano allo staff.
+  const callupQ = useMemo(() => [where('eventId', '==', nextMatch?.id || '-'), ...visibleCallups(user?.role)], [nextMatch?.id, user?.role]);
+  const { data: callups } = useCollection('callups', callupQ, !!nextMatch);
 
   // Convocazione pubblicata per la prossima gara: una bozza non conta.
   const callup = useMemo(() => callupFor(callups, nextMatch?.id), [callups, nextMatch]);

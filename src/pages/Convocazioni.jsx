@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { useCollection, orderBy, limit } from '../lib/db';
+import { useCollection, visibleCallups, orderBy, limit } from '../lib/db';
 import { Card, Button, Badge, Empty, Loading, ConfirmDialog, useToast } from '../components/ui';
 import { deleteOne } from '../lib/remove';
 import { audit } from '../lib/db';
 import { errorText } from './Rosa';
-import { CALLUP_STATUS, fmtShort, fmtTime } from '../lib/format';
+import { CALLUP_STATUS, fmtShort, fmtTime, toDate } from '../lib/format';
 import { can } from '../lib/permissions';
 
 const TONE = {
@@ -17,9 +17,11 @@ const TONE = {
 export default function Convocazioni() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const q = useMemo(() => [orderBy('matchDate', 'desc'), limit(40)], []);
-  const { data: callups, loading } = useCollection('callups', q);
   const canDraft = can(user?.role, 'callup.draft');
+  // Chi non le prepara vede solo quelle inviate: filtro per stato e ordine in memoria, senza indici da creare.
+  const q = useMemo(() => (canDraft ? [orderBy('matchDate', 'desc'), limit(40)] : visibleCallups(user?.role)), [canDraft, user?.role]);
+  const { data, loading } = useCollection('callups', q);
+  const callups = useMemo(() => [...data].sort((a, b) => (toDate(b.matchDate)?.getTime() || 0) - (toDate(a.matchDate)?.getTime() || 0)), [data]);
   const canDelete = can(user?.role, 'callup.delete');
   const [removing, setRemoving] = useState(null);
   const toast = useToast();

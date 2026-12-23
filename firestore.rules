@@ -139,19 +139,21 @@ service cloud.firestore {
     }
 
     // ---------- call-ups ----------
+    // Bozze e convocazioni in preparazione solo allo staff. Gli altri leggono quelle
+    // inviate (stessi stati di LIVE_STATUSES in src/lib/callup.js) e devono cercarle
+    // con lo stesso filtro (visibleCallups in src/lib/db.js).
     match /callups/{callupId} {
-      allow read: if active() && !isTrainer();
-      allow create, update: if isCoach() || (isStaff() && role() == 'team_manager');
+      allow read: if isStaff()
+                  || (active() && !isTrainer()
+                      && resource.data.status in ['pubblicata','condivisa','parzialmente_confermata','completamente_confermata','chiusa']);
+      allow create, update: if isCoach() || isTeamManager();
       allow delete: if isAdmin() || isHead();
 
+      // Storico in sola aggiunta, con la motivazione dell'allenatore: solo staff.
       match /versions/{versionId} {
         allow read: if isStaff();
         allow create: if isStaff();
-        allow update, delete: if false; // version history is append-only
-      }
-      match /confirmations/{playerId} {
-        allow read: if active() && !isTrainer();
-        allow write: if isStaff() || isSelfPlayer(playerId);
+        allow update, delete: if false;
       }
     }
 
