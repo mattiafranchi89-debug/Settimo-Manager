@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { doc, collection, addDoc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -6,22 +6,31 @@ import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
 import {
-  Card, Button, Field, Input, Select, Badge, Empty,
+  Card, Button, Field, Input, Select, Sheet, Empty,
   Alert, Loading, useToast, ConfirmDialog
 } from '../components/ui';
+import Icon from '../components/Icon';
+import { Griglia, Nome, Riga } from '../components/Foglio';
 import {
-  GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
+  GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtDay, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
-import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { nomiCorti, inNome } from '../lib/nomi';
+import { useTestata } from '../lib/testata';
+import { leggiBozza, tieniBozza, togliBozza } from '../lib/bozza';
+import { deleteOne } from '../lib/remove';
+import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries, readReasons } from '../lib/trainings';
-import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
+import { buildInsights, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
 import { useStaffDiscipline, staffAlerts, dayIso } from '../lib/staffDiscipline';
 import { staffAlertText } from '../components/Discipline';
 import { can, isClassicUx } from '../lib/permissions';
 import { errorText } from './Rosa';
 
-const STEPS = ['Partita', 'Convocati', 'Messaggio'];
+/** Da chi si parte per fare la lista. */
+const PARTENZE = [['tutti', 'Tutti'], ['ultima', 'Ultima gara'], ['zero', 'Da zero']];
+/** Sotto questo numero non si scende in campo. */
+const MINIMO = 11;
 
 /**
  * Chi prepara le convocazioni le modifica; il direttore sportivo le legge. Due
@@ -32,6 +41,11 @@ export default function Convocazione() {
   return can(user?.role, 'callup.draft') ? <Editor /> : <Lettura />;
 }
 
+/**
+ * La lista in una pagina: dentro ci sono già tutti i disponibili, si toglie chi
+ * resta fuori e si manda. Infortunati e squalificati partono fuori, con il
+ * motivo scritto; convocarli si può, con la motivazione dell'allenatore.
+ */
 function Editor() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -40,13 +54,12 @@ function Editor() {
   const { club } = useClub();
   const toast = useToast();
 
-  const canPublish = can(user?.role, 'callup.publish');
   const canOverride = can(user?.role, 'callup.override');
   const canSetLineup = can(user?.role, 'lineup.write');
 
-  const { data: existing, loading: loadingCallup } = useDoc('callups', id, !!id);
+  const { data: existing, loading: loadingCallup, ready: callupReady } = useDoc('callups', id, !!id);
   const eventsQ = useMemo(() => [where('type', '==', 'match'), limit(120)], []);
-  const { data: allEvents } = useCollection('events', eventsQ);
+  const { data: allEvents, loading: loadingEvents } = useCollection('events', eventsQ);
   /**
    * Prima le gare da giocare, dalla più vicina; poi quelle passate, dalla più
    * recente. Si convoca per la prossima partita, non per quella di ieri.
@@ -59,20 +72,36 @@ function Editor() {
     return [...future, ...past];
   }, [allEvents]);
   const { data: players, loading: loadingPlayers } = useCollection('players', useMemo(() => [where('active', '==', true)], []));
+  const nomi = useMemo(() => nomiCorti(players), [players]);
   const insights = useMemo(
     () => buildInsights({ players, club }),
     [players, club]
   );
 
-  const [step, setStep] = useState(0);
+  // Le ultime convocazioni: quale gara ne è ancora senza, e chi c'era l'ultima volta.
+  const { data: recent, loading: loadingRecent } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(6)], []));
   const [eventId, setEventId] = useState(params.get('event') || '');
-  const [selected, setSelected] = useState([]);
+  // null: la lista segue il punto di partenza scelto, finché non si tocca un nome.
+  const [list, setList] = useState(null);
+  const [start, setStart] = useState(id ? '' : 'tutti');
   const [logistics, setLogistics] = useState(null);
   const [options, setOptions] = useState({ short: false, withPositions: true, withLogistics: true });
   const [confirmDialog, setConfirmDialog] = useState(null);
+  const [sheet, setSheet] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resumed, setResumed] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  // Aperta senza una partita («Nuova»): la prossima che non ha ancora una convocazione.
+  useEffect(() => {
+    if (id || eventId || loadingEvents || loadingRecent) return;
+    const future = events.filter((e) => !e.cancelled && (toDate(e.date)?.getTime() || 0) >= Date.now());
+    const next = future.find((e) => !recent.some((c) => c.eventId === e.id && c.status !== 'annullata')) || future[0];
+    if (next) setEventId(next.id);
+  }, [id, eventId, loadingEvents, loadingRecent, events, recent]);
 
   const event = useMemo(() => events.find((e) => e.id === eventId), [events, eventId]);
+  useTestata('Convocazione', event ? `${event.opponent}, ${event.home === false ? 'in trasferta' : 'in casa'}` : existing?.opponent || '', { indietro: '/convocazioni', lavoro: true });
   // Una nuova convocazione per una gara che ne ha già una: varrebbe l'ultima
   // salvata, e una bozza nasconderebbe quella inviata. Si propone di aprire la prima.
   const sameQ = useMemo(() => [where('eventId', '==', eventId || '-')], [eventId]);
@@ -110,11 +139,55 @@ function Editor() {
   // Staff fermo o in diffida per questa gara (stessa competizione; «fino al» vale per ogni gara).
   const staffPeople = useStaffDiscipline({ club });
   const staffWatch = useMemo(() => staffAlerts(staffPeople, bucket, event ? dayIso(event.date) : null), [staffPeople, bucket, event]);
-  const absenceText = (list) => list.map(({ p, dates }) => `${p.fullName} (${dates.map((d) => fmtShort(d)).join(', ')})`).join('; ');
+  const absenceText = (list) => list.map(({ p, dates }) => `${inNome(p.fullName)} (${dates.map((d) => fmtShort(d)).join(', ')})`).join('; ');
 
-  // hydrate from an existing call-up
-  // Una volta per versione: dopo un proprio salvataggio lo stato è già quello
-  // e non si torna al passo dei convocati; si ricarica solo se l'ha cambiata un altro.
+  /* ---------- la lista ---------- */
+  // Chi non può giocare questa gara, e perché.
+  const stopped = useMemo(() => Object.fromEntries(players
+    .map((p) => [p.id, p.injury?.active ? 'infortunato' : isSuspendedFor(p, bucket, insights[p.id]) ? 'squalificato' : ''])
+    .filter(([, why]) => why)), [players, bucket, insights]);
+  const previous = useMemo(() => {
+    const before = toDate(event?.date)?.getTime() || Infinity;
+    return recent.find((c) => c.id !== id && c.eventId !== eventId && c.status !== 'annullata' && (toDate(c.matchDate)?.getTime() || 0) < before);
+  }, [recent, id, eventId, event]);
+  // Solo chi è ancora in rosa e può giocare: gli altri restano fuori con il motivo scritto.
+  const startList = useCallback((k) => (k === 'zero' ? [] : players
+    .filter((p) => !stopped[p.id] && (k !== 'ultima' || (previous?.players || []).includes(p.id))).map((p) => p.id)), [players, stopped, previous]);
+  const selected = useMemo(() => list || (id ? [] : startList(start)), [list, id, start, startList]);
+  const inList = new Set(selected);
+
+  // Le modifiche non ancora salvate restano sul telefono: si esce a rileggere il messaggio del mister e si ritrovano.
+  const memoria = `convocazione:${id || `nuova:${eventId}`}`;
+  const keep = (players_, logistics_) => tieniBozza(memoria, { version: existing?.version || 0, players: players_, logistics: logistics_ });
+  const change = (next) => { setList(next); keep(next, logistics); };
+  const setPlace = (patch) => { const next = { ...logistics, ...patch }; setLogistics(next); keep(list, next); };
+  const logisticsOf = useRef(null); // la gara a cui si riferiscono campo e ritrovo
+  useEffect(() => {
+    if (id || !eventId) return;
+    const kept = leggiBozza(memoria);
+    setList(kept?.players || null);
+    if (kept?.logistics) { logisticsOf.current = eventId; setLogistics(kept.logistics); }
+    setResumed(!!kept);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, eventId]);
+
+  const toggle = (p) => {
+    const on = inList.has(p.id);
+    change(on ? selected.filter((x) => x !== p.id) : [...selected, p.id]);
+    if (!on && stopped[p.id]) toast(`${nomi[p.id]} è ${stopped[p.id]}: ${canOverride ? 'per convocarlo ti chiederò il motivo' : "serve la motivazione dell'allenatore"}`, 'error');
+  };
+  const restart = (k) => {
+    if (k === 'ultima' && !previous) { toast('Nessuna convocazione precedente', 'error'); return; }
+    const before = list;
+    const from = start;
+    setStart(k);
+    change(startList(k));
+    // La lista già toccata non si perde per un tocco sbagliato.
+    if (before) toast(k === 'ultima' ? `Lista della gara con ${previous.opponent}` : 'Lista ricominciata', 'ok', { annulla: () => { setStart(from); change(before); } });
+  };
+
+  // Una volta per versione: dopo un proprio salvataggio lo stato è già quello;
+  // si ricarica solo se la convocazione l'ha cambiata un altro.
   const hydratedVersion = useRef(null);
   useEffect(() => {
     if (!existing) return;
@@ -123,25 +196,30 @@ function Editor() {
     const ownSave = hydratedVersion.current?.startsWith(`${existing.id}:`) && existing.updatedBy === user?.uid;
     hydratedVersion.current = v;
     if (ownSave) return;
+    const kept = leggiBozza(`convocazione:${existing.id}`);
+    const resume = !!kept && kept.version === (existing.version || 0);
     setEventId(existing.eventId);
-    setSelected(existing.players || []);
-    setLogistics(existing.logistics || null);
+    const place = (resume && kept.logistics) || existing.logistics || null;
+    setList((resume && kept.players) || existing.players || []);
+    setResumed(resume);
+    setStart('');
+    logisticsOf.current = place ? existing.eventId : null;
+    setLogistics(place);
     if (existing.options) setOptions(existing.options);
-    // Chi riceve una convocazione pronta va dritto al messaggio da inviare.
-    setStep(existing.status === 'da_revisionare' && existing.readyBy !== user?.uid ? 2 : 1);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existing]);
 
-  // default logistics from the fixture
+  // Campo e ritrovo partono da quelli della partita; cambiando partita ripartono.
   useEffect(() => {
-    if (!event || logistics) return;
+    if (!event || logisticsOf.current === event.id) return;
+    logisticsOf.current = event.id;
     setLogistics({
       // Il campo di casa solo per le gare in casa: in trasferta si lascia vuoto da compilare.
       venue: event.venue || (event.home !== false ? club.homeStadium : ''),
       venueAddress: event.venueAddress || '',
       meetingTime: toInputValue(plausibleMeeting(event.date, event.meetingTime))
     });
-  }, [event, club, logistics]);
+  }, [event, club]);
 
   // Ritrovo salvato nella bozza ma non plausibile per l'inizio attuale (mezzanotte,
   // o dopo il fischio perché l'orario della partita è cambiato): quello della
@@ -154,7 +232,6 @@ function Editor() {
       setLogistics((l) => ({ ...l, meetingTime: toInputValue(better) }));
     }
   }, [event?.date, event?.meetingTime, logistics?.meetingTime]);
-
 
   const selectedPlayers = useMemo(() => players.filter((p) => selected.includes(p.id)), [players, selected]);
   const warnings = useMemo(
@@ -169,7 +246,6 @@ function Editor() {
   const override = useMemo(() => lastOverride(versions, existing), [versions, existing]);
   const stillOpen = openBlocking(blocking, override);
   const acknowledged = new Set(blocking.filter((w) => !stillOpen.includes(w)).map((w) => w.msg));
-  const stats = summarise(selectedPlayers);
 
   const match = useMemo(() => ({
     opponent: event?.opponent,
@@ -189,23 +265,16 @@ function Editor() {
   // text would resurface outdated wording when an old call-up is reopened.
   const message = generated;
 
-  const toggle = (pid) => setSelected((s) => (s.includes(pid) ? s.filter((x) => x !== pid) : [...s, pid]));
-
-  const selectAll = () => setSelected(players.filter((p) => !p.injury?.active).map((p) => p.id));
-  const excludeInjured = () => setSelected((s) => s.filter((pid) => !players.find((p) => p.id === pid)?.injury?.active));
-
-  const { data: previousCallups } = useCollection('callups', useMemo(() => [orderBy('matchDate', 'desc'), limit(2)], []));
-  const copyPrevious = () => {
-    const prev = previousCallups.find((c) => c.id !== id);
-    if (!prev) return toast('Nessuna convocazione precedente', 'error');
-    // Solo chi è ancora in rosa: un archiviato non compare in lista ma restava fra i convocati salvati.
-    const list = (prev.players || []).filter((pid) => players.some((p) => p.id === pid));
-    setSelected(list);
-    toast(`Copiati ${list.length} convocati dalla gara con ${prev.opponent}`);
-  };
-
   // Già arrivata ai giocatori: finché non cambia stato la vedono in app.
   const live = !!existing && LIVE_STATUSES.includes(existing.status);
+
+  // Un salvataggio alla volta: il doppio tocco apriva due volte WhatsApp e poteva creare due convocazioni.
+  const saving = useRef(false);
+  const once = async (action, reason) => {
+    if (saving.current) return;
+    saving.current = true;
+    try { await action(reason); } finally { saving.current = false; }
+  };
 
   /** `sending` falso: si aggiorna in app una convocazione già inviata, senza rimandare il messaggio. */
   const persist = async (status, overrideReason, { sending = true } = {}) => {
@@ -262,8 +331,12 @@ function Editor() {
       });
     }
     notifyEvent('callups', ref.id, payload, existing ? 'update' : 'add');
+    togliBozza(memoria);
+    setResumed(false);
     setBusy(false);
-    toast(!sending ? 'Aggiornata in app: ricordati di avvisare il gruppo' : status === 'bozza' ? 'Bozza salvata' : 'Convocazione registrata');
+    // Gli invii dicono da sé com'è andata: due avvisi insieme coprivano il pulsante.
+    if (!sending) toast('Aggiornata in app: ricordati di avvisare il gruppo');
+    else if (status === 'bozza') toast('Bozza salvata');
     if (!existing) navigate(`/convocazioni/${ref.id}`, { replace: true });
     return ref.id;
   };
@@ -295,15 +368,14 @@ function Editor() {
     }
   };
 
-  /** Un solo gesto: condividere è anche pubblicare, avvisi compresi. */
   /** Ogni invio passa dagli stessi controlli, qualunque sia la destinazione. */
   const withChecks = (action) => () => {
     if (stillOpen.length && canOverride) {
       setConfirmDialog({
         title: 'Procedere con avvisi aperti?',
-        message: `Ci sono ${stillOpen.length} avvisi bloccanti. Puoi procedere solo motivando la scelta: la motivazione resta nel log e la responsabilità della lista è dell'allenatore.`,
+        message: `${stillOpen.map((w) => w.msg).join(' ')} Puoi procedere solo motivando la scelta: la motivazione resta nel registro e la responsabilità della lista è dell'allenatore.`,
         requireReason: true,
-        onConfirm: (r) => action(r)
+        onConfirm: (r) => once(action, r)
       });
       return;
     }
@@ -312,7 +384,7 @@ function Editor() {
       return;
     }
     // Avvisi già motivati: la motivazione dell'allenatore resta e si riporta.
-    action(blocking.length ? override?.reason : undefined);
+    once(action, blocking.length ? override?.reason : undefined);
   };
 
   const shareAndPublish = withChecks(shareToGroup);
@@ -333,18 +405,57 @@ function Editor() {
   // «Salva bozza» la riportava a bozza e a loro spariva («non sono ancora uscite»).
   const updateLive = withChecks((reason) => persist(existing.status, reason, { sending: false }));
 
-  if (loadingPlayers || (id && loadingCallup)) return <Loading />;
+
+  if (loadingPlayers || loadingEvents || (id && (loadingCallup || !callupReady))) return <Loading />;
+  if (id && !existing) {
+    return (
+      <Card>
+        <Empty title="Convocazione non trovata" action={<Button variant="secondary" onClick={() => navigate('/convocazioni', { replace: true })}>Vai alle convocazioni</Button>}>
+          Potrebbe essere stata eliminata.
+        </Empty>
+      </Card>
+    );
+  }
+  if (id && !list) return <Loading />;
+
+  const n = selected.length;
+  const max = club.maxCallup || 20;
+  const comp = bucket && COMPS[bucket] ? ` in ${COMPS[bucket].label}` : '';
+  const out = sortPlayers(players.filter((p) => !inList.has(p.id)));
+
+  // Dove si può mandare: la prima voce è il pulsante in basso, le altre stanno con il messaggio.
+  const group = { key: 'gruppo', label: club.groupLink ? 'Copia e apri il gruppo' : 'Copia il messaggio', icon: 'send', run: shareAndPublish,
+    why: club.groupLink ? 'Il messaggio è copiato e il gruppo si apre: tieni premuto nel campo di testo e incolla.' : 'Incollalo nel gruppo. Con il link del gruppo in Impostazioni si apre con un tocco.' };
+  const direct = directPhone && { key: 'diretto', label: `Invia a ${directName}`, icon: 'chat', run: sendAndPublish, why: `Apre la chat con ${directName}, con il messaggio già scritto.` };
+  const ready = isHandoff && !live && { key: 'pronta', label: `Pronta per ${senderName}`, icon: 'check', run: markReady, why: `Avvisa ${senderName}, che la manda al gruppo.` };
+  const sends = (ready ? [ready, group, direct] : club.groupLink && can(user?.role, 'callup.share') ? [group, direct] : [direct, group]).filter(Boolean);
+  const main = sends[0];
+
+  const since = (v) => (atTime(v) ? ` alle ${atTime(v)}` : '');
+  const status = !existing ? null
+    : waitingForMe ? ['info', `Preparata da ${existing.readyByName || 'un responsabile'}${since(existing.readyAt)}: controllala e mandala al gruppo.`]
+      : existing.status === 'da_revisionare' ? ['info', `Pronta${since(existing.readyAt)}: in attesa che ${senderName} la mandi al gruppo.`]
+        : existing.status === 'bozza' ? ['info', 'Bozza: i giocatori non la vedono ancora.']
+          : live ? ['ok', existing.status === 'condivisa' && existing.sharedByName ? `Inviata al gruppo da ${existing.sharedByName}${since(existing.sharedAt)}.` : `${CALLUP_STATUS[existing.status]}: i giocatori la vedono.`]
+            : ['warn', `${CALLUP_STATUS[existing.status] || existing.status}: i giocatori non la vedono.`];
+
+  // «Troppi» e «troppo pochi» li dice già il numero in basso; i reparti scoperti si guardano a lista fatta.
+  const checks = warnings.filter((w) => !['max', 'min'].includes(w.code) && (n >= MINIMO || ['injured', 'suspended'].includes(w.code)));
+  const watch = [
+    staffWatch.squalificati.length > 0 && ['error', `Staff squalificato per questa gara: ${staffAlertText(staffWatch.squalificati)}. Non può andare in panchina né in distinta.`],
+    staffWatch.diffidati.length > 0 && ['warn', `Staff in diffida${comp}: alla prossima ammonizione salta una gara. ${staffWatch.diffidati.map(({ person }) => `${person.name} (${person.roleLabel.toLowerCase()})`).join(', ')}.`],
+    absentees.length > 0 && ['warn', `Assenti senza giustificazione agli allenamenti${week ? ` dal ${fmtShort(week.from)}` : ''}: ${absenceText(absentees)}.`],
+    alerts.dimenticati.length > 0 && ['info', `Si allenano con continuità ma non giocano da tempo: ${alerts.dimenticati.map((p) => inNome(p.fullName)).join(', ')}.`]
+  ].filter(Boolean);
+
+  // Una lista già inviata e poi cambiata: i giocatori vedono ancora quella di prima.
+  const changed = live && (n !== (existing.players || []).length || selected.some((x) => !existing.players.includes(x)));
+
+  const send = (s) => { setSheet(''); s.run(); };
+  const absentCalled = absentees.filter(({ p }) => inList.has(p.id));
 
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>{existing ? `vs ${existing.opponent}` : 'Nuova convocazione'}</h1>
-          <p>{event ? `${capitalize(fmtLong(event.date))} · ${fmtTime(event.date)}` : 'Seleziona la partita'}</p>
-        </div>
-        {existing && <Badge tone={{ bozza: 'grey', da_revisionare: 'orange', annullata: 'red', chiusa: 'grey' }[existing.status] || 'green'}>{CALLUP_STATUS[existing.status] || existing.status}</Badge>}
-      </div>
-
       {already && !busy && (
         <Alert level="warn">
           Per questa gara c'è già una convocazione ({(CALLUP_STATUS[already.status] || already.status).toLowerCase()}, {(already.players || []).length} giocatori). Se ne salvi una nuova, vale quella.
@@ -353,226 +464,147 @@ function Editor() {
           </div>
         </Alert>
       )}
+      {status && <Alert level={status[0]}>{status[1]}</Alert>}
+      {resumed && <Alert level="info">Riprendo la lista che non avevi salvato.</Alert>}
+      {!events.length && <Alert level="info">Nessuna partita in calendario. Aggiungila da Partite.</Alert>}
 
-      <div className="chiprow">
-        {STEPS.map((s, i) => (
-          <button key={s} className={`chip ${step === i ? 'chip--on' : ''}`}
-            onClick={() => setStep(i)} disabled={i > 0 && !eventId}>
-            {i + 1}. {s}
-          </button>
+      <div className="lista">
+        <div className="prow" style={{ cursor: 'default' }}>
+          <Icon name="clock" />
+          <span className="prow__body">
+            <span className="prow__name">{event ? `${capitalize(fmtShort(event.date))}, ore ${fmtTime(event.date)}` : 'Scegli la partita'}</span>
+            {event && logistics && (
+              <span className="prow__meta">
+                <span>Ritrovo {logistics.meetingTime ? logistics.meetingTime.slice(11, 16) : 'da decidere'}{logistics.venue ? ` · ${logistics.venue}` : ''}</span>
+                {!logistics.venue && <span className="tardi">Campo da scrivere</span>}
+              </span>
+            )}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => setSheet('partita')}>{event ? 'Cambia' : 'Scegli'}</Button>
+        </div>
+      </div>
+
+      <div className="subtabs" role="group" aria-label="Da chi si parte" style={{ margin: '12px 0 0' }}>
+        {PARTENZE.map(([k, label]) => (
+          <button key={k} type="button" className={`subtab ${start === k ? 'subtab--on' : ''}`} aria-pressed={start === k} onClick={() => restart(k)}>{label}</button>
         ))}
       </div>
 
-      {waitingForMe && (
-        <Card title="📋 Pronta da inviare">
-          <p style={{ marginTop: 0, fontSize: 'var(--fs-small)' }}>
-            {existing.readyByName || 'Il mister'} l'ha preparata{existing.readyAt ? ` alle ${atTime(existing.readyAt)}` : ''}: {(existing.players || []).length} convocati.
-            Controlla il messaggio qui sotto e invialo al gruppo.
-          </p>
-          <div className="btnrow">
-            <Button onClick={shareAndPublish} disabled={busy}>{club.groupLink ? 'Invia al gruppo' : 'Copia il messaggio'}</Button>
-            <Button variant="ghost" onClick={() => setStep(1)}>Rivedi i convocati</Button>
-          </div>
-        </Card>
-      )}
-      {existing?.status === 'da_revisionare' && !waitingForMe && (
-        <Alert level="info">Pronta{existing.readyAt ? ` dalle ${atTime(existing.readyAt)}` : ''}: in attesa che {senderName} la invii al gruppo.</Alert>
-      )}
-      {existing?.status === 'condivisa' && existing.sharedByName && (
-        <Alert level="ok">Inviata al gruppo da {existing.sharedByName}{existing.sharedAt ? ` alle ${atTime(existing.sharedAt)}` : ''}.</Alert>
+      {GROUPS.map((g) => {
+        const all = sortPlayers(players.filter((p) => groupOf(p.position) === g.key));
+        if (!all.length) return null;
+        return (
+          <section key={g.key}>
+            <h2 className="reparto">{g.label} <small>{all.filter((p) => inList.has(p.id)).length} su {all.length}</small></h2>
+            <Griglia label={g.label}>
+              {all.map((p) => {
+                const on = inList.has(p.id);
+                const why = stopped[p.id];
+                const missed = unexcused[p.id]?.length || 0;
+                const booked = bucket ? insights[p.id]?.diffidaIn?.includes(bucket) : insights[p.id]?.diffidato;
+                const note = why || [booked && 'diffidato', missed > 0 && `${missed} ${missed === 1 ? 'assenza' : 'assenze'}`].filter(Boolean).join(', ');
+                return (
+                  <Nome key={p.id} stato={on ? (why ? 'out' : 'in') : why ? 'fermo' : 'off'} nota={note} notaTono={why ? '' : 'warn'} segno={on ? 'check' : null}
+                    aria-pressed={on} onClick={() => toggle(p)}>{nomi[p.id]}</Nome>
+                );
+              })}
+            </Griglia>
+          </section>
+        );
+      })}
+
+      <p style={{ marginTop: 16 }}>{out.length ? <><b>Restano fuori {out.length}:</b> {out.map((p) => nomi[p.id]).join(', ')}</> : 'Non resta fuori nessuno.'}</p>
+
+      {changed && <Alert level="warn">Hai cambiato la lista. «Aggiorna in app» la mostra subito ai giocatori; il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</Alert>}
+      {checks.map((w) => (
+        <Alert key={w.msg} level={w.level === 'error' ? (acknowledged.has(w.msg) ? 'warn' : 'error') : w.level}>
+          {w.msg}{acknowledged.has(w.msg) ? " (già motivato dall'allenatore)" : ''}
+        </Alert>
+      ))}
+      {blocking.length > 0 && !stillOpen.length && override && <Alert level="info">Motivazione dell'allenatore: «{override.reason}». Si può mandare.</Alert>}
+      {stillOpen.length > 0 && n >= MINIMO && !canOverride && <Alert level="info">Solo l'allenatore può procedere, motivando la scelta.</Alert>}
+
+      {watch.length > 0 && (
+        <>
+          <h2 className="sez">Da tenere d'occhio</h2>
+          {watch.map(([level, text]) => <Alert key={text} level={level}>{text}</Alert>)}
+        </>
       )}
 
-      {/* ---------- step 1: match + logistics ---------- */}
-      {step === 0 && (
-        <Card title="Partita e logistica">
+      {existing && (
+        <>
+          {canSetLineup && (
+            <div className="lista" style={{ marginTop: 16 }}>
+              <Riga icon="users" title="Formazione" sub="Titolari, numeri e distinta" onClick={() => navigate(`/formazioni?event=${eventId}`)} />
+            </div>
+          )}
+          {can(user?.role, 'callup.delete') && <Button variant="ghost" icon="trash" style={{ marginTop: 12 }} onClick={() => setRemoving(true)}>Elimina la convocazione</Button>}
+        </>
+      )}
+
+      <div className="azioni" style={{ flexWrap: 'wrap', rowGap: 4 }}>
+        <div className="azioni__testo" role="status" style={{ flex: 'none' }}>
+          <b className={n > max || n < MINIMO ? 'ko' : undefined}>{n}</b> convocati<br />
+          <span className={n > max || n < MINIMO ? 'ko' : undefined}>{n > max ? `togline ${n - max}` : n < MINIMO ? 'troppo pochi' : live && !changed ? 'già inviata' : `massimo ${max}`}</span>
+        </div>
+        <Button icon={main.icon} variant={live && !changed ? 'secondary' : 'primary'} disabled={busy || !event || !n} style={{ flex: '1 1 0', paddingInline: 12 }} onClick={() => send(main)}>{busy ? 'Salvo…' : main.label}</Button>
+        <div className="azioni__altre">
+          <Button size="sm" variant="ghost" disabled={!event} onClick={() => setSheet('messaggio')}>Vedi il messaggio</Button>
+          {live
+            ? <Button size="sm" variant="ghost" onClick={updateLive} disabled={busy || !n}>Aggiorna in app</Button>
+            : <Button size="sm" variant="ghost" onClick={() => once(() => persist('bozza'))} disabled={busy || !event}>Salva bozza</Button>}
+        </div>
+      </div>
+
+      {sheet === 'partita' && (
+        <Sheet title="Partita e ritrovo" onClose={() => setSheet('')} footer={<Button block onClick={() => setSheet('')}>Fatto</Button>}>
           <Field label="Partita">
-            <Select value={eventId} onChange={(e) => { setEventId(e.target.value); setLogistics(null); }}>
+            <Select value={eventId} onChange={(e) => setEventId(e.target.value)}>
               <option value="">Seleziona…</option>
               {events.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {fmtShort(e.date)} {fmtTime(e.date)} — {e.home === false ? `${e.opponent} (trasferta)` : e.opponent}
+                  {fmtShort(e.date)} {fmtTime(e.date)}, {e.home === false ? `${e.opponent} (trasferta)` : e.opponent}
                 </option>
               ))}
             </Select>
           </Field>
-
-          {!events.length && <Alert level="info">Nessuna partita in calendario. Aggiungila dalla sezione Partite.</Alert>}
-
-          {logistics && (
+          {event && logistics && (
             <>
-              <Field label="Impianto"><Input value={logistics.venue} onChange={(e) => setLogistics({ ...logistics, venue: e.target.value })} /></Field>
-              <Field label="Indirizzo"><Input value={logistics.venueAddress} onChange={(e) => setLogistics({ ...logistics, venueAddress: e.target.value })} /></Field>
-              <Field label="Ritrovo"><Input type="datetime-local" value={logistics.meetingTime} onChange={(e) => setLogistics({ ...logistics, meetingTime: e.target.value })} /></Field>
-              <p><small>L'indirizzo genera il link a Google Maps nel messaggio: scrivilo completo di via e città.</small></p>
-              <Button block onClick={() => setStep(1)}>Continua ai convocati</Button>
+              <Field label="Ritrovo"><Input type="datetime-local" value={logistics.meetingTime} onChange={(e) => setPlace({ meetingTime: e.target.value })} /></Field>
+              <Field label="Campo"><Input value={logistics.venue} onChange={(e) => setPlace({ venue: e.target.value })} /></Field>
+              <Field label="Indirizzo" hint="Con via e città: nel messaggio diventa il link alla mappa."><Input value={logistics.venueAddress} onChange={(e) => setPlace({ venueAddress: e.target.value })} /></Field>
             </>
           )}
-        </Card>
+        </Sheet>
       )}
 
-      {/* ---------- step 2: selection ---------- */}
-      {step === 1 && (
-        <>
-          <Card>
-            <div className="spread" style={{ marginBottom: 8 }}>
-              <strong style={{ fontSize: 'var(--fs-head)', fontFamily: 'var(--display)' }}>{stats.total} convocati</strong>
-              <small>massimo {club.maxCallup || 20}</small>
+      {sheet === 'messaggio' && event && (
+        <Sheet title="Messaggio per il gruppo" onClose={() => setSheet('')} footer={<Button block icon={main.icon} disabled={busy || !n} onClick={() => send(main)}>{main.label}</Button>}>
+          {absentCalled.length > 0 && <Alert level="warn">Fra i convocati, assenti senza giustificazione agli allenamenti della settimana: {absenceText(absentCalled)}.</Alert>}
+          <div className="msgbox">{message}</div>
+          <p><small>{main.why}</small></p>
+          {sends.slice(1).map((s) => (
+            <div key={s.key} style={{ marginTop: 12 }}>
+              <Button variant="secondary" block icon={s.icon} disabled={busy || !n} onClick={() => send(s)}>{s.label}</Button>
+              <p style={{ marginTop: 4 }}><small>{s.why}</small></p>
             </div>
-            <div className="chiprow" style={{ marginBottom: 0 }}>
-              <span className="badge badge--grey">🧤 {stats.portieri}</span>
-              <span className="badge badge--grey">🛡️ {stats.difensori}</span>
-              <span className="badge badge--grey">⚙️ {stats.centrocampisti}</span>
-              <span className="badge badge--grey">⚡ {stats.attaccanti}</span>
-            </div>
-            <div className="btnrow" style={{ marginTop: 10 }}>
-              <Button size="sm" variant="secondary" onClick={selectAll}>Seleziona tutti</Button>
-              <Button size="sm" variant="ghost" onClick={excludeInjured}>Escludi infortunati</Button>
-              <Button size="sm" variant="ghost" onClick={copyPrevious}>Copia precedente</Button>
-              <Button size="sm" variant="ghost" onClick={() => setSelected([])}>Azzera</Button>
-            </div>
-          </Card>
-
-          {(alerts.diffidati.length > 0 || alerts.squalificati.length > 0 || alerts.dimenticati.length > 0 || absentees.length > 0
-            || staffWatch.squalificati.length > 0 || staffWatch.diffidati.length > 0) && (
-            <Card title="Da tenere d'occhio">
-              {alerts.squalificati.length > 0 && (
-                <Alert level="error">
-                  Squalificati{bucket && COMPS[bucket] ? ` in ${COMPS[bucket].label}` : ''}: {alerts.squalificati.map((p) => p.fullName).join(', ')}. Non possono essere convocati.
-                </Alert>
-              )}
-              {alerts.diffidati.length > 0 && (
-                <Alert level="warn">
-                  In diffida{bucket && COMPS[bucket] ? ` in ${COMPS[bucket].label}` : ''}: alla prossima ammonizione saltano una gara. {alerts.diffidati.map((p) => p.fullName).join(', ')}.
-                </Alert>
-              )}
-              {staffWatch.squalificati.length > 0 && (
-                <Alert level="error">
-                  Staff squalificato per questa gara: {staffAlertText(staffWatch.squalificati)}. Non può andare in panchina né in distinta.
-                </Alert>
-              )}
-              {staffWatch.diffidati.length > 0 && (
-                <Alert level="warn">
-                  Staff in diffida{bucket && COMPS[bucket] ? ` in ${COMPS[bucket].label}` : ''}: alla prossima ammonizione salta una gara. {staffWatch.diffidati.map(({ person }) => `${person.name} (${person.roleLabel.toLowerCase()})`).join(', ')}.
-                </Alert>
-              )}
-              {absentees.length > 0 && (
-                <Alert level="warn">
-                  Assenti senza giustificazione agli allenamenti{week ? ` dal ${fmtShort(week.from)}` : ''}: {absenceText(absentees)}.
-                  {absentees.some(({ p }) => selected.includes(p.id)) && ` Già tra i convocati: ${absentees.filter(({ p }) => selected.includes(p.id)).map(({ p }) => p.fullName).join(', ')}.`}
-                </Alert>
-              )}
-              {alerts.dimenticati.length > 0 && (
-                <Alert level="info">
-                  Si allenano con continuità ma non giocano da tempo: {alerts.dimenticati.map((p) => p.fullName).join(', ')}.
-                </Alert>
-              )}
-            </Card>
-          )}
-
-          {warnings.length > 0 && (
-            <Card title="Controlli sulla lista">
-              {warnings.slice(0, 8).map((w, i) => (
-                <Alert key={i} level={w.level === 'error' ? 'error' : w.level === 'warn' ? 'warn' : 'info'}>{w.msg}</Alert>
-              ))}
-              {warnings.length > 8 && <small>e altri {warnings.length - 8} avvisi.</small>}
-            </Card>
-          )}
-
-          {GROUPS.map((g) => {
-            const list = sortPlayers(players.filter((p) => groupOf(p.position) === g.key));
-            if (!list.length) return null;
-            return (
-              <div key={g.key}>
-                <div className="grouphead">
-                  {g.emoji} {g.label}
-                  <small>{list.filter((p) => selected.includes(p.id)).length}/{list.length}</small>
-                  <button className="chip" style={{ marginLeft: 'auto' }}
-                    onClick={() => setSelected((s) => [...new Set([...s, ...list.filter((p) => !p.injury?.active).map((p) => p.id)])])}>
-                    + tutto il reparto
-                  </button>
-                </div>
-                <div className="plist">
-                  {list.map((p) => {
-                    const on = selected.includes(p.id);
-                    return (
-                      <button key={p.id} className={`prow ${on ? 'prow--selected' : ''}`} onClick={() => toggle(p.id)}>
-                        <span className="prow__check">{on ? '✓' : ''}</span>
-                        <span className="prow__body">
-                          <span className="prow__name">{p.fullName}</span>
-                          <span className="prow__meta">
-                            <span>{p.position}</span>
-                            {p.secondaryPosition && <span>/ {p.secondaryPosition}</span>}
-                            {insightLine(insights[p.id]) && <span>{insightLine(insights[p.id])}</span>}
-                          </span>
-                        </span>
-                        {isSuspendedFor(p, bucket, insights[p.id]) && <Badge tone="purple">Squalificato</Badge>}
-                        {!isSuspendedFor(p, bucket, insights[p.id]) && (bucket ? insights[p.id]?.diffidaIn?.includes(bucket) : insights[p.id]?.diffidato) && <Badge tone="orange">Diffidato</Badge>}
-                        {p.injury?.active && <Badge tone="blue">Infortunato</Badge>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-
-          <div className="btnrow" style={{ marginTop: 18 }}>
-            <Button onClick={() => setStep(2)} disabled={!selected.length}>Vai al messaggio</Button>
-            {live
-              ? <Button variant="ghost" onClick={updateLive} disabled={busy || !selected.length}>Aggiorna in app senza reinviare</Button>
-              : <Button variant="ghost" onClick={() => persist('bozza')} disabled={busy}>Salva bozza</Button>}
-          </div>
-          {live && <p><small>I giocatori vedono subito la nuova lista. Il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</small></p>}
-        </>
+          ))}
+        </Sheet>
       )}
 
-      {/* ---------- step 3: message ---------- */}
-      {step === 2 && event && (
-        <>
-          {absentees.some(({ p }) => selected.includes(p.id)) && (
-            <Alert level="warn">
-              Tra i convocati, assenti senza giustificazione agli allenamenti della settimana: {absenceText(absentees.filter(({ p }) => selected.includes(p.id)))}.
-            </Alert>
-          )}
-          <Card title="Messaggio WhatsApp" action={<Badge tone="grey">{message.length} caratteri</Badge>}>
-            <div className="msgbox">{message}</div>
-
-            <div className="btnrow" style={{ marginTop: 12 }}>
-              {isHandoff && !live && (
-                <Button onClick={markReady} disabled={busy}>✅ Pronta per {senderName}</Button>
-              )}
-              {directPhone && (!isHandoff || live) && (
-                <Button onClick={sendAndPublish} disabled={busy}>
-                  Invia a {directName}
-                </Button>
-              )}
-              <Button variant={directPhone || isHandoff ? 'secondary' : 'primary'} onClick={shareAndPublish} disabled={busy}>
-                {club.groupLink ? 'Copia e apri il gruppo' : 'Copia messaggio'}
-              </Button>
-              {canSetLineup && (
-                <Button variant="ghost" onClick={() => navigate(`/formazioni?event=${eventId}`)}>
-                  {classic ? 'Formazione per la distinta' : 'Titolari e numeri ›'}
-                </Button>
-              )}
-            </div>
-
-            <Alert level="info">
-              {isHandoff && !live && `«Pronta per ${senderName}» gli manda una notifica: la invia lui al gruppo, senza passare da WhatsApp. `}
-              {directPhone && (!isHandoff || live) && `Il primo pulsante apre la chat con ${directName} (${directPhone}) e il messaggio è già scritto. `}
-              {club.groupLink
-                ? 'Il messaggio viene copiato negli appunti e il gruppo si apre: tieni premuto nel campo di testo e incolla. La convocazione viene salvata come condivisa.'
-                : 'Il messaggio viene copiato: incollalo nel gruppo. Imposta il link del gruppo in Impostazioni per aprirlo con un tocco.'}
-            </Alert>
-          </Card>
-
-          {blocking.length > 0 && (
-            <Card title="Avvisi bloccanti">
-              {blocking.map((w, i) => <Alert key={i} level={acknowledged.has(w.msg) ? 'warn' : 'error'}>{w.msg}{acknowledged.has(w.msg) ? ' (già motivato dall\'allenatore)' : ''}</Alert>)}
-              {stillOpen.length === 0 && override && <p><small>Motivazione dell'allenatore: «{override.reason}». Si può inviare.</small></p>}
-              {stillOpen.length > 0 && !canOverride && <p><small>Solo l'allenatore può procedere motivando la scelta.</small></p>}
-            </Card>
-          )}
-        </>
+      {removing && (
+        <ConfirmDialog title="Eliminare la convocazione?" destructive confirmLabel="Elimina"
+          message={`Convocazione contro ${existing.opponent} con ${(existing.players || []).length} giocatori. Sparisce anche lo storico delle versioni. La partita resta in calendario.`}
+          onConfirm={async () => {
+            try {
+              await deleteOne('callups', existing.id);
+              await audit(user, 'callup.delete', existing.id, { opponent: existing.opponent });
+              togliBozza(memoria);
+              toast('Convocazione eliminata');
+              navigate('/convocazioni', { replace: true });
+            } catch (e) { toast(errorText(e), 'error'); }
+          }}
+          onClose={() => setRemoving(false)} />
       )}
 
       {confirmDialog && (
@@ -601,35 +633,28 @@ function Lettura() {
   }, [id]);
   // Tutta la rosa: in una convocazione vecchia può esserci chi ora è archiviato.
   const { data: players, loading: loadingPlayers } = useCollection('players');
+  const nomi = useMemo(() => nomiCorti(players), [players]);
+  useTestata('Convocazione', callup?.opponent || '', { indietro: '/convocazioni' });
   if (loading || loadingPlayers) return <Loading />;
   if (!callup) return <Card><Empty title="Convocazione non disponibile">Non è ancora stata inviata, oppure è stata eliminata.</Empty></Card>;
 
   const called = players.filter((p) => (callup.players || []).includes(p.id));
   const message = callup.message || '';
+  const place = callup.logistics || {};
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>{`vs ${callup.opponent}`}</h1>
-          <p>{`${capitalize(fmtLong(callup.matchDate))} · ${fmtTime(callup.matchDate)}`}</p>
-        </div>
-        <Badge tone="green">{(callup.players || []).length} convocati</Badge>
+      <div className="lista">
+        <Riga icon="clock" title={`${capitalize(fmtDay(callup.matchDate))}, ore ${fmtTime(callup.matchDate)}`}
+          sub={[place.meetingTime && `Ritrovo ${place.meetingTime.slice(11, 16)}`, place.venue].filter(Boolean).join(' · ')} tag={`${(callup.players || []).length} convocati`} tone="green" />
       </div>
       {GROUPS.map((g) => {
         const list = sortPlayers(called.filter((p) => groupOf(p.position) === g.key));
         if (!list.length) return null;
         return (
-          <div key={g.key}>
-            <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
-            <div className="plist">
-              {list.map((p) => (
-                <div key={p.id} className="prow">
-                  <span className="prow__num">{p.position}</span>
-                  <span className="prow__body"><span className="prow__name">{p.fullName}</span></span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <section key={g.key}>
+            <h2 className="reparto">{g.label} <small>{list.length}</small></h2>
+            <ul className="griglia">{list.map((p) => <li key={p.id} className="nome" style={{ cursor: 'default' }}>{nomi[p.id]}</li>)}</ul>
+          </section>
         );
       })}
       {message && (

@@ -10,6 +10,7 @@ import { Griglia, Nome } from '../components/Foglio';
 import { GROUPS, groupOf, fmtDay, fmtTime, capitalize, sortPlayers, toDate } from '../lib/format';
 import { nomiCorti } from '../lib/nomi';
 import { useTestata } from '../lib/testata';
+import { leggiBozza, tieniBozza, togliBozza } from '../lib/bozza';
 import { refreshStats } from '../lib/stats';
 import { attendanceSummary, publicSummary, reasonsRef, reasonsDoc } from '../lib/trainings';
 import { errorText } from './Rosa';
@@ -17,12 +18,6 @@ import { errorText } from './Rosa';
 export const MOTIVI = { assente: 'Assente', giustificato: 'Giustificato', infortunato: 'Infortunato' };
 const CLASSE = { assente: 'out', giustificato: 'giu', infortunato: 'inf' };
 const GIORNO = 86400000;
-
-/**
- * Le assenze toccate e non ancora salvate, per seduta: chi esce per sbaglio con
- * la freccia le ritrova. Stanno in memoria, spariscono chiudendo l'app.
- */
-const bozze = new Map();
 
 /** Presenze di una seduta, in una pagina: tutti presenti, si tocca chi manca. */
 export default function Presenze() {
@@ -69,7 +64,7 @@ function Foglio({ session, squad }) {
   const nomi = useMemo(() => nomiCorti(players), [players]);
 
   // Tutti presenti tranne chi è qui dentro: si segnano solo le assenze.
-  const bozza = bozze.get(session.id);
+  const [bozza] = useState(() => leggiBozza(session.id));
   const [absent, setAbsent] = useState(bozza || null);
   const [touched, setTouched] = useState(!!bozza);
   const [last, setLast] = useState('');
@@ -104,7 +99,7 @@ function Foglio({ session, squad }) {
   }
   if (absent === null) return <Loading />;
 
-  const change = (next) => { setTouched(true); setAbsent(next); bozze.set(session.id, next); };
+  const change = (next) => { setTouched(true); setAbsent(next); tieniBozza(session.id, next); };
   const toggle = (pid) => {
     const next = { ...absent };
     if (next[pid]) delete next[pid]; else next[pid] = 'assente';
@@ -115,7 +110,7 @@ function Foglio({ session, squad }) {
   // Conta solo chi è in elenco: un'assenza di chi non è più in rosa non si vede e non si salva.
   const absentCount = players.filter((p) => absent[p.id]).length;
   const presentCount = players.length - absentCount;
-  const leave = () => { bozze.delete(session.id); if (window.history.state?.idx > 0) navigate(-1); else navigate('/allenamenti', { replace: true }); };
+  const leave = () => { togliBozza(session.id); if (window.history.state?.idx > 0) navigate(-1); else navigate('/allenamenti', { replace: true }); };
 
   const save = async () => {
     setBusy(true);

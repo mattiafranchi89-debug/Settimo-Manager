@@ -114,7 +114,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Conferma', destr
     <Sheet title={title} onClose={onClose}>
       <p>{message}</p>
       {requireReason && (
-        <Field label="Motivazione (registrata nel log)" hint="Obbligatoria per procedere.">
+        <Field label="Motivazione (resta nel registro)" hint="Obbligatoria per procedere.">
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Es. portiere di riserva indisponibile, scelta tecnica…" />
         </Field>
       )}
