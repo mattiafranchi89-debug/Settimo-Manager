@@ -6,13 +6,13 @@ import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
 import {
-  Card, Button, Field, Input, Select, Badge, Sheet,
+  Card, Button, Field, Input, Select, Badge, Empty,
   Alert, Loading, useToast, ConfirmDialog
 } from '../components/ui';
 import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtLong, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
-import { callupFor, validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
+import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, summarise, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries } from '../lib/trainings';
 import { buildInsights, insightLine, squadAlerts } from '../lib/insights';
 import { compBucket, isSuspendedFor, COMPS } from '../lib/discipline';
@@ -34,6 +34,8 @@ export default function ConvocazioneEditor() {
   const canPublish = can(user?.role, 'callup.publish');
   const canOverride = can(user?.role, 'callup.override');
   const canSetLineup = can(user?.role, 'lineup.write');
+  // Chi non prepara convocazioni (direttore sportivo) la legge e basta.
+  const canEdit = can(user?.role, 'callup.draft');
 
   const { data: existing, loading: loadingCallup } = useDoc('callups', id, !!id);
   const eventsQ = useMemo(() => [where('type', '==', 'match'), limit(120)], []);
@@ -192,7 +194,11 @@ export default function ConvocazioneEditor() {
     toast(`Copiati ${list.length} convocati dalla gara con ${prev.opponent}`);
   };
 
-  const persist = async (status, overrideReason) => {
+  // Già arrivata ai giocatori: finché non cambia stato la vedono in app.
+  const live = !!existing && LIVE_STATUSES.includes(existing.status);
+
+  /** `sending` falso: si aggiorna in app una convocazione già inviata, senza rimandare il messaggio. */
+  const persist = async (status, overrideReason, { sending = true } = {}) => {
     setBusy(true);
     const payload = {
       eventId,
@@ -212,8 +218,8 @@ export default function ConvocazioneEditor() {
       updatedByName: user.name,
       updatedAt: serverTimestamp(),
       ...(existing ? {} : { createdBy: user.uid, createdByName: user.name, createdAt: serverTimestamp() }),
-      ...(status === 'pubblicata' ? { publishedAt: serverTimestamp() } : {}),
-      ...(status === 'condivisa' ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
+      ...(status === 'pubblicata' && sending ? { publishedAt: serverTimestamp() } : {}),
+      ...(status === 'condivisa' && sending ? { sharedAt: serverTimestamp(), sharedByName: user.name } : {}),
       // Passaggio di mano: il mister la prepara, il dirigente la manda al gruppo.
       ...(status === 'da_revisionare' ? { readyAt: serverTimestamp(), readyBy: user.uid, readyByName: user.name } : {}),
       ...(overrideReason ? { overrideReason, overrideWarnings: blocking.map((w) => w.msg) } : {})
@@ -245,7 +251,7 @@ export default function ConvocazioneEditor() {
     }
     notifyEvent('callups', ref.id, payload, existing ? 'update' : 'add');
     setBusy(false);
-    toast(status === 'bozza' ? 'Bozza salvata' : 'Convocazione registrata');
+    toast(!sending ? 'Aggiornata in app: ricordati di avvisare il gruppo' : status === 'bozza' ? 'Bozza salvata' : 'Convocazione registrata');
     if (!existing) navigate(`/convocazioni/${ref.id}`, { replace: true });
     return ref.id;
   };
@@ -311,8 +317,12 @@ export default function ConvocazioneEditor() {
   const waitingForMe = existing?.status === 'da_revisionare' && existing.readyBy !== user?.uid && can(user?.role, 'callup.share');
   const atTime = (v) => (toDate(v) ? fmtTime(v) : '');
   const sendAndPublish = withChecks(sendDirect);
+  // Convocazione già inviata e poi corretta: resta visibile ai giocatori, con la lista nuova.
+  // «Salva bozza» la riportava a bozza e a loro spariva («non sono ancora uscite»).
+  const updateLive = withChecks((reason) => persist(existing.status, reason, { sending: false }));
 
   if (loadingPlayers || (id && loadingCallup)) return <Loading />;
+  if (!canEdit) return <SolaLettura callup={existing} event={event} players={players} message={message} toast={toast} />;
 
   return (
     <>
@@ -497,8 +507,11 @@ export default function ConvocazioneEditor() {
 
           <div className="btnrow" style={{ marginTop: 18 }}>
             <Button onClick={() => setStep(2)} disabled={!selected.length}>Vai al messaggio</Button>
-            <Button variant="ghost" onClick={() => persist('bozza')} disabled={busy}>Salva bozza</Button>
+            {live
+              ? <Button variant="ghost" onClick={updateLive} disabled={busy || !selected.length}>Aggiorna in app senza reinviare</Button>
+              : <Button variant="ghost" onClick={() => persist('bozza')} disabled={busy}>Salva bozza</Button>}
           </div>
+          {live && <p><small>I giocatori vedono subito la nuova lista. Il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</small></p>}
         </>
       )}
 
@@ -514,10 +527,10 @@ export default function ConvocazioneEditor() {
             <div className="msgbox">{message}</div>
 
             <div className="btnrow" style={{ marginTop: 12 }}>
-              {isHandoff && (
+              {isHandoff && !live && (
                 <Button onClick={markReady} disabled={busy}>✅ Pronta per {senderName}</Button>
               )}
-              {directPhone && !isHandoff && (
+              {directPhone && (!isHandoff || live) && (
                 <Button onClick={sendAndPublish} disabled={busy}>
                   Invia a {directName}
                 </Button>
@@ -533,8 +546,8 @@ export default function ConvocazioneEditor() {
             </div>
 
             <Alert level="info">
-              {isHandoff && `«Pronta per ${senderName}» gli manda una notifica: la invia lui al gruppo, senza passare da WhatsApp. `}
-              {directPhone && !isHandoff && `Il primo pulsante apre la chat con ${directName} (${directPhone}) e il messaggio è già scritto. `}
+              {isHandoff && !live && `«Pronta per ${senderName}» gli manda una notifica: la invia lui al gruppo, senza passare da WhatsApp. `}
+              {directPhone && (!isHandoff || live) && `Il primo pulsante apre la chat con ${directName} (${directPhone}) e il messaggio è già scritto. `}
               {club.groupLink
                 ? 'Il messaggio viene copiato negli appunti e il gruppo si apre: tieni premuto nel campo di testo e incolla. La convocazione viene salvata come condivisa.'
                 : 'Il messaggio viene copiato: incollalo nel gruppo. Imposta il link del gruppo in Impostazioni per aprirlo con un tocco.'}
@@ -553,6 +566,50 @@ export default function ConvocazioneEditor() {
 
       {confirmDialog && (
         <ConfirmDialog {...confirmDialog} confirmLabel="Procedi comunque" onClose={() => setConfirmDialog(null)} />
+      )}
+    </>
+  );
+}
+
+/** La convocazione per chi non può modificarla: lista per reparto e messaggio da copiare. */
+function SolaLettura({ callup, event, players, message, toast }) {
+  if (!callup) return <Card><Empty title="Convocazione non disponibile">Non è ancora stata inviata, oppure è stata eliminata.</Empty></Card>;
+  const called = players.filter((p) => (callup.players || []).includes(p.id));
+  const gone = (callup.players || []).length - called.length;
+  return (
+    <>
+      <div className="pagehead">
+        <div>
+          <h1>{`vs ${callup.opponent}`}</h1>
+          <p>{`${capitalize(fmtLong(callup.matchDate))} · ${fmtTime(callup.matchDate)}`}</p>
+        </div>
+        <Badge tone="green">{(callup.players || []).length} convocati</Badge>
+      </div>
+      {GROUPS.map((g) => {
+        const list = sortPlayers(called.filter((p) => groupOf(p.position) === g.key));
+        if (!list.length) return null;
+        return (
+          <div key={g.key}>
+            <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
+            <div className="plist">
+              {list.map((p) => (
+                <div key={p.id} className="prow">
+                  <span className="prow__num">{p.position}</span>
+                  <span className="prow__body"><span className="prow__name">{p.fullName}</span></span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {gone > 0 && <p><small>{gone === 1 ? 'Un convocato non è più in rosa.' : `${gone} convocati non sono più in rosa.`}</small></p>}
+      {event && message && (
+        <Card title="Messaggio inviato al gruppo">
+          <div className="msgbox">{message}</div>
+          <div className="btnrow" style={{ marginTop: 12 }}>
+            <Button variant="secondary" onClick={async () => { await copyText(message); toast('Messaggio copiato'); }}>Copia il messaggio</Button>
+          </div>
+        </Card>
       )}
     </>
   );

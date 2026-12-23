@@ -368,7 +368,7 @@ function PlayerForm({ initial, onSave, onClose }) {
 export function errorText(e) {
   const code = e?.code || '';
   if (code.includes('permission-denied')) {
-    return 'Firestore ha rifiutato la scrittura: controlla il campo "active" (tipo boolean) nel tuo documento users e che le regole siano pubblicate.';
+    return 'Modifica non riuscita: il tuo ruolo non lo permette. Se pensi sia un errore, avvisa l\'amministratore (Impostazioni → Diagnostica).';
   }
   if (code.includes('unavailable') || code.includes('network')) return 'Connessione assente: riprova quando torni online.';
   return `Salvataggio non riuscito (${code || e?.message || 'errore sconosciuto'}).`;

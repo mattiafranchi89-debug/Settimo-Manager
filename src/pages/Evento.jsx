@@ -5,7 +5,7 @@ import { useCollection, useDoc, useClub, updateDocument, serverTimestamp, where 
 import { Card, Button, Badge, Empty, Loading, useToast, Alert, Input } from '../components/ui';
 import { capitalize, fmtLong, fmtTime, countdown, toDate, toInputValue, CALLUP_STATUS } from '../lib/format';
 import { can } from '../lib/permissions';
-import { callupFor } from '../lib/callup';
+import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
 import { ResultForm } from './Partite';
 import { Attendance } from './Allenamenti';
 import CaricoSheet from '../components/CaricoSheet';
@@ -14,7 +14,6 @@ import { dayKey } from '../lib/trainings';
 import { refreshActiveStats } from '../lib/stats';
 import { errorText } from './Rosa';
 
-const PUBLISHED = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
 
 /**
  * Scheda di un impegno: tutto ciò che riguarda una partita (o un

@@ -5,7 +5,7 @@ import { useCollection, useDoc, useClub, updateDocument, serverTimestamp, where,
 import { Alert } from '../components/ui';
 import { Card, Button, Badge, Empty, Loading } from '../components/ui';
 import { fmtShort, fmtTime, countdown, toDate, capitalize, fmtLong, euro } from '../lib/format';
-import { callupFor } from '../lib/callup';
+import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
 import { can } from '../lib/permissions';
 import { buildInsights, squadAlerts } from '../lib/insights';
 import { useStaffDiscipline, staffAlerts, ROLE_SHORT, dayIso } from '../lib/staffDiscipline';
@@ -16,7 +16,6 @@ import { useStatsUpgrade } from '../lib/useStatsUpgrade';
 import { suspendedIn, COMPS, suspensionProposals, compBucket } from '../lib/discipline';
 
 const DAY = 86400000;
-const PUBLISHED = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
 
 /**
  * La Home dello staff sul telefono risponde a tre domande, in uno schermo e

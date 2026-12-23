@@ -1,7 +1,8 @@
 import { compBucket, isSuspendedFor } from './discipline';
 import { GROUPS, groupOf, fmtLong, fmtTime, capitalize, sortPlayers, toDate } from './format';
 
-const LIVE_STATUSES = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
+/** Stati di una convocazione arrivata ai giocatori: come in firestore.rules (callups). */
+export const LIVE_STATUSES = ['pubblicata', 'condivisa', 'parzialmente_confermata', 'completamente_confermata', 'chiusa'];
 const touched = (c) => toDate(c.updatedAt || c.createdAt)?.getTime() || 0;
 
 /**
