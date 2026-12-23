@@ -77,7 +77,8 @@ export default function HomeGiocatore() {
 
       <PushCard compact staff={false} />
 
-      {!pid && (
+      {/* Solo ai giocatori: un dirigente in sola lettura non ha una scheda da collegare. */}
+      {!pid && user?.role === 'player' && (
         <Alert level="info">
           Il tuo account non è ancora collegato alla tua scheda: chiedi a un responsabile di collegarlo e qui vedrai
           convocazioni e statistiche tue.

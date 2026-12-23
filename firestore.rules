@@ -54,17 +54,23 @@ service cloud.firestore {
     // ---------- users ----------
     match /users/{uid} {
       allow read: if isStaff() || request.auth.uid == uid;
+      // Chi si registra scrive solo questi campi: senza l'elenco poteva mettersi
+      // da solo il codice di un giocatore (playerId) e, una volta abilitato,
+      // leggerne quote, multe e certificati.
       allow create: if isAdmin()
                     || (request.auth.uid == uid
+                        && request.resource.data.keys().hasOnly(['name','email','role','active','createdAt'])
                         && request.resource.data.role == 'player'
-                        && request.resource.data.active == false);
-      // A user may edit their own display fields but never their own role/active flag.
+                        && request.resource.data.active == false
+                        && request.resource.data.email.lower() == request.auth.token.email.lower());
+      // Il proprio nome si corregge solo finché si è in attesa (lo usa la registrazione);
+      // dopo lo cambia l'amministratore. Mai il proprio ruolo o lo stato.
       // Admins included: a stale client once overwrote an admin's own profile as
       // "player, inactive" and the rule let it through, locking the admin out.
       allow update: if (isAdmin()
                         && (request.auth.uid != uid
                             || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','active'])))
-                    || (request.auth.uid == uid && onlyChanged(['name','phone','photoUrl','updatedAt']));
+                    || (request.auth.uid == uid && resource.data.get('active', true) == false && onlyChanged(['name','updatedAt']));
       allow delete: if isAdmin();
     }
 
