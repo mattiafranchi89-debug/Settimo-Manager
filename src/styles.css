@@ -598,7 +598,7 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
 .ps-sbar__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-small); margin-top: 8px; color: var(--ink-soft); }
 .ps-sbar__legend strong { color: var(--ink); }
 .ps-sbar__legend small { color: var(--muted); }
-.ps-sbar__off { opacity: .55; }
+.ps-sbar__off, .ps-sbar__off * { color: var(--muted); }
 .ps-sbar__dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
 
 .ps-mbar { display: grid; grid-template-columns: 44px 1fr 74px; gap: 8px; align-items: center; font-size: var(--fs-small); }
@@ -612,7 +612,7 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
 .ps-tilehead small { color: var(--muted); font-weight: 400; margin-left: 4px; }
 .ps-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
 .ps-tile { position: relative; width: 42px; height: 46px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid transparent; line-height: 1.1; }
-.ps-tile__wd { font-size: var(--fs-tiny); text-transform: uppercase; letter-spacing: .03em; opacity: .85; }
+.ps-tile__wd { font-size: var(--fs-tiny); text-transform: uppercase; letter-spacing: .03em; }
 .ps-tile__day { font-family: var(--display); font-size: var(--fs-head); font-weight: 700; }
 .ps-tile__mark { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-tiny); font-weight: 700; color: #fff; border: 2px solid var(--surface); }
 .ps-tile--presente { background: var(--green-bg); color: var(--green); border-color: var(--green-bg); }

@@ -60,7 +60,7 @@ export default function StatsShare({ rows, totals, matches, sortKey, club, onClo
       <div className="chiprow" style={{ flexWrap: 'wrap' }}>
         {SHARE_COLUMNS.map((c) => (
           <button key={c.key} className={`chip ${keys.includes(c.key) ? 'chip--on' : ''}`} aria-pressed={keys.includes(c.key)}
-            onClick={() => toggle(c.key)} style={{ minHeight: 36, padding: '6px 12px' }}>
+            onClick={() => toggle(c.key)}>
             {c.key === 'ammTot' ? 'Ammonizioni' : c.key === 'espTot' ? 'Espulsioni' : c.key === 'att' ? 'Allenamenti' : c.key === 'appearances' ? 'Presenze' : c.key === 'minutes' ? 'Minuti' : 'Gol'}
           </button>
         ))}

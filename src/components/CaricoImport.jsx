@@ -57,7 +57,7 @@ export default function CaricoImport({ session, names, present, absent, onApply,
     <div className="card" style={{ marginBottom: 12, background: 'var(--grey-50)' }}>
       <div className="spread" style={{ marginBottom: 8 }}>
         <strong>Importa un elenco</strong>
-        <button className="chip" onClick={onClose} style={{ minHeight: 34, padding: '6px 12px' }}>Chiudi</button>
+        <button type="button" className="chip" onClick={onClose}>Chiudi</button>
       </div>
 
       {!rows && (
