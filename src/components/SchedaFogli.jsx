@@ -54,6 +54,19 @@ function Nomi({ ids, rosa, label, scelto, nota, stato, onPick }) {
   );
 }
 
+/** Chi ha giocato almeno un minuto. Senza formazione non si sa chi era titolare: si sceglie fra tutti. */
+const haGiocato = (rosa, events) => (rosa.titolari.length ? [...rosa.titolari, ...movimenti(events).entrati] : rosa.panchina);
+/** Chi è in campo adesso, quindi può uscire: né già sostituito né espulso. */
+const inCampo = (rosa, events) => {
+  const { usciti, entrati, espulsi } = movimenti(events);
+  return [...(rosa.titolari.length ? rosa.titolari : rosa.panchina), ...entrati].filter((id) => !usciti.has(id) && !espulsi.has(id));
+};
+/** Chi è ancora in panchina e può entrare. */
+const daEntrare = (rosa, events) => {
+  const { usciti, entrati, espulsi } = movimenti(events);
+  return rosa.panchina.filter((id) => !entrati.has(id) && !usciti.has(id) && !espulsi.has(id));
+};
+
 const Fatto = ({ onClose }) => <Button block onClick={onClose}>Fatto</Button>;
 
 /** Chi esce, chi entra, a che minuto: sempre nello stesso punto dello schermo. */
@@ -61,10 +74,7 @@ export function CambiSheet({ events, setEvents, rosa, onRemove, onMinute, onClos
   const [esce, setEsce] = useState(null);
   const [ultimo, setUltimo] = useState(null);
   const ora = useRef(null);
-  const { cambi, usciti, entrati, espulsi } = movimenti(events);
-  // Senza formazione non si sa chi era in campo: si sceglie fra tutti.
-  const inCampo = [...(rosa.titolari.length ? rosa.titolari : rosa.panchina), ...entrati].filter((id) => !usciti.has(id) && !espulsi.has(id));
-  const daEntrare = rosa.panchina.filter((id) => !entrati.has(id) && !usciti.has(id) && id !== esce);
+  const { cambi } = movimenti(events);
   const fatto = cambi.find((e) => e.id === ultimo);
 
   const entra = (id) => {
@@ -85,8 +95,8 @@ export function CambiSheet({ events, setEvents, rosa, onRemove, onMinute, onClos
         ) : <b>Chi esce?</b>}
       </div>
       {esce
-        ? <Nomi ids={daEntrare} rosa={rosa} label="Chi entra" onPick={entra} />
-        : <Nomi ids={inCampo} rosa={rosa} label="Chi esce" onPick={(id) => { setUltimo(null); setEsce(id); }} />}
+        ? <Nomi ids={daEntrare(rosa, events).filter((id) => id !== esce)} rosa={rosa} label="Chi entra" onPick={entra} />
+        : <Nomi ids={inCampo(rosa, events)} rosa={rosa} label="Chi esce" onPick={(id) => { setUltimo(null); setEsce(id); }} />}
       {cambi.length > 0 && (
         <>
           <h3 className="reparto">Cambi fatti <small>{cambi.length}</small></h3>
@@ -107,8 +117,6 @@ export function CambiSheet({ events, setEvents, rosa, onRemove, onMinute, onClos
     </Sheet>
   );
 }
-
-const haGiocato = (rosa, events) => (rosa.titolari.length ? [...rosa.titolari, ...movimenti(events).entrati] : rosa.panchina);
 
 /** Gli ammoniti: un tocco ciascuno. Il minuto, se serve, si scrive in Cronologia. */
 export function AmmonitiSheet({ events, setEvents, rosa, onRemove, toast, onClose }) {
@@ -287,8 +295,11 @@ export function EventoSheet({ events, setEvents, rosa, onClose }) {
   const [playerInId, setPlayerInId] = useState('');
   const [minute, setMinute] = useState('');
   const [cause, setCause] = useState('');
-  const { entrati } = movimenti(events);
   const played = haGiocato(rosa, events);
+  const rossi = events.filter((e) => e.type === 'rossa').map((e) => e.playerId);
+  const chi = type === 'sostituzione' ? inCampo(rosa, events)
+    : type === 'gialla' ? [...played, ...rosa.panchina]
+      : type === 'rossa' ? [...played, ...rosa.panchina].filter((id) => !rossi.includes(id)) : played;
   const label = (id) => `${rosa.numeri?.[id] ? `${rosa.numeri[id]} · ` : ''}${rosa.nomi[id] || '—'}`;
   const options = (ids) => perMaglia(ids, rosa.numeri).map((id) => <option key={id} value={id}>{label(id)}</option>);
   const solo = type === 'gol_subito';
@@ -299,15 +310,15 @@ export function EventoSheet({ events, setEvents, rosa, onClose }) {
   };
   return (
     <Sheet title="Aggiungi un evento" onClose={onClose} footer={<Button block disabled={!ok} onClick={salva}>Aggiungi</Button>}>
-      <Field label="Cosa"><Select value={type} onChange={(e) => setType(e.target.value)} options={TIPI.map(([value, l]) => ({ value, label: l }))} /></Field>
+      <Field label="Cosa"><Select value={type} onChange={(e) => { setType(e.target.value); setPlayerId(''); setPlayerInId(''); }} options={TIPI.map(([value, l]) => ({ value, label: l }))} /></Field>
       {!solo && (
         <Field label={type === 'sostituzione' ? 'Esce' : 'Chi'}>
-          <Select value={playerId} onChange={(e) => setPlayerId(e.target.value)}><option value="">Scegli…</option>{options(['gialla', 'rossa'].includes(type) ? [...played, ...rosa.panchina] : played)}</Select>
+          <Select value={playerId} onChange={(e) => { setPlayerId(e.target.value); if (e.target.value === playerInId) setPlayerInId(''); }}><option value="">Scegli…</option>{options(chi)}</Select>
         </Field>
       )}
       {type === 'sostituzione' && (
         <Field label="Entra">
-          <Select value={playerInId} onChange={(e) => setPlayerInId(e.target.value)}><option value="">Scegli…</option>{options(rosa.panchina.filter((id) => !entrati.has(id) && id !== playerId))}</Select>
+          <Select value={playerInId} onChange={(e) => setPlayerInId(e.target.value)}><option value="">Scegli…</option>{options(daEntrare(rosa, events).filter((id) => id !== playerId))}</Select>
         </Field>
       )}
       <Field label="Minuto" hint={['sostituzione', 'rossa'].includes(type) ? 'Serve per i minuti giocati: senza, conta come fine gara.' : 'Facoltativo.'}><Input type="number" min="0" max="120" value={minute} onChange={(e) => setMinute(e.target.value)} /></Field>
