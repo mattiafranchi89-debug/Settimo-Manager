@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-22T07:58:40+01:00",
+  "generatedAt": "2026-12-24T07:58:17+01:00",
   "availableFrom": "2026-12-22",
   "lastMatch": {
     "date": "2026-12-20",
     "opponent": "Ausonia Academy",
     "home": false,
-    "score": "",
+    "score": "2-1",
     "competition": "Prima Categoria girone A – 15ª giornata"
   },
   "next": {
@@ -18,18 +18,26 @@
     "competition": "Prima Categoria girone A – 16ª giornata (1ª di ritorno)"
   },
   "standing": {
-    "pos": 9,
+    "pos": 10,
     "of": 16,
     "pts": 18,
-    "g": 14,
+    "g": 15,
     "v": 5,
     "n": 3,
-    "p": 6,
+    "p": 7,
     "gf": 19,
-    "gs": 26,
-    "asOf": "Comunicato Ufficiale n. 61 del 17/12/2026"
+    "gs": 31,
+    "asOf": "Comunicato Ufficiale n. 64 del 23/12/2026"
   },
   "results": [
+    {
+      "date": "2026-12-20",
+      "home": false,
+      "against": "Pro Peschiera Borromeo",
+      "gf": 0,
+      "gs": 5,
+      "competition": ""
+    },
     {
       "date": "2026-12-13",
       "home": true,
@@ -61,25 +69,26 @@
       "gf": 0,
       "gs": 2,
       "competition": ""
-    },
-    {
-      "date": "2026-11-15",
-      "home": true,
-      "against": "Buccinasco",
-      "gf": 1,
-      "gs": 2,
-      "competition": ""
     }
   ],
   "suspended": [
-    "Nessuna squalifica in corso nota (CU n. 61, gare fino al 13/12) – esiti del Giudice Sportivo sulla gara del 20/12 non ancora pubblicati",
-    "Catalfamo Matteo – diffidato (IV infrazione, CU n. 51 del 19/11/2026): alla prossima ammonizione salta una gara",
+    "Nessun giocatore del Nevada squalificato per la gara del 10/01 (Giudice Sportivo CU n. 64, gare del 20/12)",
+    "Evangelisti Tommaso – diffidato (IV infrazione, CU n. 64 del 23/12/2026): alla prossima ammonizione salta una gara",
+    "Catalfamo Matteo – diffidato (IV infrazione, CU n. 51 del 19/11/2026)",
     "Finazzi Alessandro – diffidato (IV infrazione, CU n. 54 del 26/11/2026)",
     "Settanni Eduardo Noris – diffidato (IV infrazione, CU n. 54 del 26/11/2026)",
     "Bernardo Alessandro – diffidato (IV infrazione, CU n. 58 del 10/12/2026)"
   ],
-  "notes": "Secondo i dati ufficiali CRL (CU n. 61, dopo la 14ª) il Nevada è 9° con 18 punti, 19 gol fatti e 26 subiti, e arriva dall'1-6 interno col Partizan Bonola: difesa in difficoltà, società sanzionata due volte (ammenda 100 € il 22/11 per proteste, 300 € il 13/12 per fumogeni). Quattro diffidati (Catalfamo, Finazzi, Settanni, Bernardo): un'ammonizione nella gara del 20/12 a Pro Peschiera li fermerebbe proprio contro di noi, da verificare nel prossimo comunicato. Mancano ancora nella cache CRL i risultati, la classifica e il Giudice Sportivo della 15ª giornata (20/12, compreso il nostro risultato ad Ausonia) e il programma gare di gennaio: orario 14:30 e campo Pertini di Cornaredo sono quelli abituali, non ancora confermati; il precedente dell'andata non è presente nei documenti in cache.",
+  "notes": "Dopo la 15ª (CU n. 64) il Nevada è 10° con 18 punti e arriva dallo 0-5 a Pro Peschiera, seconda sconfitta pesante di fila (1-6 col Partizan Bonola): 11 gol subiti in due gare, -12 di differenza reti; nessun suo giocatore è squalificato per il 10/01, ma ora i diffidati sono cinque (si aggiunge Evangelisti). Noi abbiamo vinto 2-1 ad Ausonia e siamo 3° a 30 punti, a -1 dalla vetta, ma Pugliese Luca è squalificato per una gara (V ammonizione, CU n. 64) e salterà proprio il Nevada. Il CU n. 64 rettifica il CU n. 61: l'ammenda di 300 € per fumogeni del 13/12 era del Partizan Bonola, non del Nevada; il programma gare di gennaio non è ancora nella cache, quindi orario 14:30 e campo Pertini di Cornaredo restano da confermare e il precedente dell'andata non è nei documenti.",
   "sources": [
+    {
+      "label": "CRL – Comunicato Ufficiale n. 64 del 23/12/2026 (classifiche, risultati 15ª, Giudice Sportivo, rettifiche)",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64"
+    },
+    {
+      "label": "CRL – Programma gare dal 22 dicembre 2026 al 03 gennaio 2027",
+      "url": "https://www.crlombardia.it/news/34014/programma-gare-dal-22-dicembre-2026-al-03-gennaio-2027"
+    },
     {
       "label": "CRL – Comunicato Ufficiale n. 61 del 17/12/2026 (classifiche, risultati 14ª, Giudice Sportivo)",
       "url": "https://www.crlombardia.it/documenti/33977/comunicato-ufficiale-n-61"
