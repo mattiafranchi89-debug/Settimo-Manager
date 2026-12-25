@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-23T07:58:45+01:00",
-  "lastChecked": "2026-12-23T07:58:45+01:00",
+  "updatedAt": "2026-12-25T07:59:30+01:00",
+  "lastChecked": "2026-12-25T07:59:30+01:00",
   "source": "https://www.crlombardia.it/",
   "checkedDocs": [
     "https://www.crlombardia.it/documenti/33598/comunicato-ufficiale-n-34",
@@ -56,7 +56,8 @@
     "https://www.crlombardia.it/documenti/34000/comunicato-ufficiale-n-62",
     "https://www.crlombardia.it/news/34004/programma-gare-dal-18-al-21-dicembre-2026",
     "https://www.crlombardia.it/documenti/34009/comunicato-ufficiale-n-63",
-    "https://www.crlombardia.it/news/34014/programma-gare-dal-22-dicembre-2026-al-03-gennaio-2027"
+    "https://www.crlombardia.it/news/34014/programma-gare-dal-22-dicembre-2026-al-03-gennaio-2027",
+    "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64"
   ],
   "items": [
     {
@@ -567,7 +568,50 @@
       "category": "Prima Categoria girone A",
       "type": "calendario",
       "text": "15ª giornata: Ausonia Academy – Settimo Milanese (in trasferta), domenica 20/12/2026 alle 14:30 al C.S. Ausonia 1931 (erba artificiale), via Bonfadini 18 angolo via Varsavia, Milano."
+    },
+    {
+      "id": "cu64-pc-ausonia",
+      "doc": "Comunicato Ufficiale n. 64",
+      "date": "2026-12-23",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64",
+      "category": "Prima Categoria girone A",
+      "type": "risultato",
+      "text": "15ª giornata (20/12/2026): Ausonia Academy – Settimo Milanese 1-2, vittoria in trasferta sulla capolista."
+    },
+    {
+      "id": "cu64-giudice",
+      "doc": "Comunicato Ufficiale n. 64",
+      "date": "2026-12-23",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64",
+      "category": "Giudice Sportivo",
+      "type": "sanzione",
+      "text": "Gare di Prima Categoria del 20 dicembre: l'allenatore Pugliese Luca è squalificato per una gara effettiva per recidività in ammonizione (V infrazione) e non potrà essere in panchina nella prossima partita di campionato. Nessun provvedimento a carico dei calciatori del Settimo Milanese."
+    },
+    {
+      "id": "cu64-pc-classifica",
+      "doc": "Comunicato Ufficiale n. 64",
+      "date": "2026-12-23",
+      "url": "https://www.crlombardia.it/documenti/34019/comunicato-ufficiale-n-64",
+      "category": "Prima Categoria girone A",
+      "type": "classifica",
+      "text": "Classifica dopo la 15ª giornata (fine andata): Settimo Milanese 3° con 30 punti in 15 gare (9 vinte, 3 pareggiate, 3 perse), 34 gol fatti e 18 subiti; in testa Ausonia Academy e Partizan Bonola a 31, poi Frog Milano a 29."
     }
   ],
-  "avversari": []
+  "avversari": [
+    {
+      "squadra": "NEVADA CALCIO",
+      "partita": "Prima Categoria – 16ª giornata, 10/01/2027 ore 14:30, in casa",
+      "data": "2027-01-10",
+      "competizione": "campionato",
+      "aggiornato": "2026-12-25T07:59:30+01:00",
+      "squalificati": [],
+      "diffidati": [
+        {
+          "nome": "EVANGELISTI TOMMASO",
+          "doc": "Comunicato Ufficiale n. 64",
+          "date": "2026-12-23"
+        }
+      ]
+    }
+  ]
 }
