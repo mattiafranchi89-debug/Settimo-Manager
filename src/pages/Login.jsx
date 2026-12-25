@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useBranding } from '../lib/db';
 import { isIos, isStandalone } from '../lib/push';
@@ -9,6 +9,8 @@ import Icon from '../components/Icon';
 export default function Login() {
   const { user, loading, login, register, resetPassword, authError } = useAuth();
   const club = useBranding();
+  // Chi inquadra il QR dell'orologio senza aver fatto l'accesso: dopo si torna lì, col codice.
+  const from = useLocation().state?.from;
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,7 +25,7 @@ export default function Login() {
   const addFirst = mode === 'register' && !registered && !here && isIos() && !isStandalone();
 
   if (loading) return <Loading />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={from?.pathname === '/orologio' ? `/orologio${from.hash || ''}` : '/'} replace />;
 
   const submit = async (e) => {
     e.preventDefault();

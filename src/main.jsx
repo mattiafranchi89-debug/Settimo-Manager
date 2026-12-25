@@ -57,6 +57,7 @@ const Rosa = lazyPage(() => import('./pages/Rosa'));
 const Allenamenti = lazyPage(() => import('./pages/Allenamenti'));
 const Partite = lazyPage(() => import('./pages/Partite'));
 const SchedaGara = lazyPage(() => import('./pages/SchedaGara'));
+const Orologio = lazyPage(() => import('./pages/Orologio'));
 const Convocazioni = lazyPage(() => import('./pages/Convocazioni'));
 const ConvocazioneEditor = lazyPage(() => import('./pages/ConvocazioneEditor'));
 const Formazioni = lazyPage(() => import('./pages/Formazioni'));
@@ -192,6 +193,8 @@ function App() {
         <Route path="presenze/:id" element={<Protected perm="attendance.write"><Presenze /></Protected>} />
         <Route path="partite" element={<Protected perm="players.read"><Partite /></Protected>} />
         <Route path="partite/:id" element={<Protected perm="players.read"><SchedaGara /></Protected>} />
+        {/* Ci porta il codice QR di Settimo Gara, l'app dell'orologio. */}
+        <Route path="orologio" element={<Protected perm="matchstats.write"><Orologio /></Protected>} />
         <Route path="convocazioni" element={<Protected perm="players.read"><Convocazioni /></Protected>} />
         <Route path="convocazioni/nuova" element={<Protected perm="callup.draft"><ConvocazioneEditor /></Protected>} />
         <Route path="convocazioni/:id" element={<Protected perm="players.read"><ConvocazioneEditor /></Protected>} />

@@ -226,7 +226,7 @@ export const SECTIONS = {
 
 /** La voce di menu a cui appartiene una pagina (per evidenziarla). */
 const PARENT = [
-  [/^\/(partite|allenamenti|convocazioni|evento|formazioni|presenze)(\/|$)/, '/calendario'],
+  [/^\/(partite|allenamenti|convocazioni|evento|formazioni|presenze|orologio)(\/|$)/, '/calendario'],
   [/^\/(statistiche|analisi|report|carico)(\/|$)/, '/statistiche'],
   [/^\/(avversari|comunicati)(\/|$)/, '/campionato'],
   [/^\/quote(\/|$)/, '/cassa'],

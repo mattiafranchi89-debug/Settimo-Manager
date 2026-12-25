@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { deleteField } from 'firebase/firestore';
 import { noteId, saveNote } from '../lib/matchNote';
@@ -21,6 +21,8 @@ import { causeLabel } from '../lib/goalCauses';
 import { STAFF_ROLES } from '../lib/staffDiscipline';
 import { assistDi, correggi, movimenti, pareggiaSubiti, rimetti, togli } from '../lib/schedaGara';
 import { AmmonitiSheet, CambiSheet, CauseSelect, EspulsoSheet, EventoSheet, MarcatoriSheet, Minuto, StaffSheet, SubitiSheet } from '../components/SchedaFogli';
+import OrologioReview from '../components/SchedaOrologio';
+import { leggiCodice, unisciOrologio } from '../lib/orologio';
 import RefertoReview, { RefertoButtons } from '../components/SchedaReferto';
 import Allegati from '../components/SchedaAllegati';
 import MatchReportShare from '../components/MatchReportShare';
@@ -40,6 +42,9 @@ const PAUSA = 5000;
 export default function SchedaGara() {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Arrivati dal QR dell'orologio (pagina Orologio): il codice viaggia con la navigazione.
+  const { state } = useLocation();
+  const orologio = useMemo(() => leggiCodice(state?.orologio), [state?.orologio]);
   const { user } = useAuth();
   const { club } = useClub();
   const toast = useToast();
@@ -56,7 +61,7 @@ export default function SchedaGara() {
   useTestata('Scheda gara', match ? capitalize(fmtDay(match.date)) : '', { indietro: `/evento/${id}`, lavoro: canWrite && !!match && !savedLoading && !closed });
   // Tutta la rosa, archiviati compresi: chi se n'è andato resta nelle schede delle
   // gare che ha giocato (prima il suo nome diventava «—» e spariva dal minutaggio).
-  const { data: everyone } = useCollection('players');
+  const { data: everyone, ready: rosaPronta } = useCollection('players');
   const players = useMemo(() => everyone.filter((p) => p.active !== false), [everyone]);
   const { data: callups } = useCollection('callups', useMemo(() => [where('eventId', '==', id), ...visibleCallups(user?.role)], [id, user?.role]));
   const { data: votes } = useCollection('votes', useMemo(() => [where('eventId', '==', id)], [id]), canWrite);
@@ -306,6 +311,19 @@ export default function SchedaGara() {
     toast(saved?.closed ? 'Dati del referto inseriti: ricalcolo le statistiche…' : missing ? 'Referto inserito: mancano i marcatori' : 'Dati del referto inseriti nella scheda');
   };
 
+  const chiudiOrologio = () => navigate('.', { replace: true, state: null });
+  /** Eventi e risultato confermati dal QR dell'orologio: entrano nella scheda, che si salva da sola. */
+  const applyOrologio = async ({ items, score: read }) => {
+    chiudiOrologio();
+    setEvents((v) => pareggiaSubiti(unisciOrologio(v, items), theirs(read)));
+    announceStats.current = !!saved?.closed;
+    setDraft(null);
+    try {
+      await saveScore(read);
+      toast(saved?.closed ? 'Dati dell\'orologio inseriti: ricalcolo le statistiche…' : 'Dati dell\'orologio inseriti nella scheda');
+    } catch (e) { toast(errorText(e), 'error'); }
+  };
+
   if (loading || !match || savedLoading) return <Loading />;
 
   const away = match.home === false;
@@ -416,6 +434,9 @@ export default function SchedaGara() {
       {sheet === 'subiti' && <SubitiSheet events={events} onPatch={patchEvent} onClose={() => setSheet('')} />}
       {sheet === 'evento' && <EventoSheet events={events} setEvents={setEvents} rosa={rosa} onClose={() => setSheet('')} />}
       {referto && <RefertoReview data={referto} match={match} club={club} lineup={lineup} rosa={rosa} onApply={applyReferto} onClose={() => setReferto(null)} />}
+      {orologio && canWrite && !lineupLoading && rosaPronta && (
+        <OrologioReview codice={orologio} match={match} club={club} lineup={lineup} rosa={rosa} attuale={score} onApply={applyOrologio} onClose={chiudiOrologio} />
+      )}
       {sheet === 'pdf' && (
         <MatchReportShare club={club} onClose={() => setSheet('')}
           data={{
