@@ -14,11 +14,14 @@ const Segno = ({ type }) => (type === 'gialla' || type === 'rossa' ? <Cartellino
  */
 export default function OrologioReview({ codice, match, club, lineup, rosa, attuale, onApply, onClose }) {
   const byNumber = useMemo(() => playersByNumber(lineup?.numbers, [...(lineup?.starters || []), ...(lineup?.bench || [])]), [lineup]);
-  const [items, setItems] = useState(() => proposteOrologio(codice.eventi, byNumber));
+  // I nomi seguono la formazione: il telefono può mostrare prima quella vecchia che ha in memoria
+  // e poi quella giusta. Restano ferme solo le righe corrette a mano.
+  const [corretti, setCorretti] = useState({});
+  const items = useMemo(() => proposteOrologio(codice.eventi, byNumber).map((x) => ({ ...x, ...corretti[x.key] })), [codice, byNumber, corretti]);
   const [via, setVia] = useState({});
   const [open, setOpen] = useState({});
 
-  const update = (key, patch) => { setOpen((o) => ({ ...o, [key]: true })); setItems((l) => l.map((x) => (x.key === key ? { ...x, ...patch } : x))); };
+  const update = (key, patch) => { setOpen((o) => ({ ...o, [key]: true })); setCorretti((c) => ({ ...c, [key]: { ...c[key], ...patch } })); };
   const scelti = items.filter((x) => !via[x.key]);
   const mancano = scelti.filter((x) => !rigaPronta(x)).length;
   const noi = scelti.filter((x) => x.type === 'gol').length;
@@ -43,7 +46,7 @@ export default function OrologioReview({ codice, match, club, lineup, rosa, attu
     <Sheet title="Dall'orologio" onClose={onClose} footer={codice.prova
       ? <Button block variant="secondary" onClick={onClose}>Chiudi la prova</Button>
       : (
-        <Button block disabled={mancano > 0 || !scelti.length} onClick={() => onApply({ items: scelti, score })}>
+        <Button block disabled={mancano > 0} onClick={() => onApply({ items: scelti, score })}>
           {mancano > 0 ? `Scegli i nomi in ${mancano} rig${mancano === 1 ? 'a' : 'he'}` : `Inserisci nella scheda, ${score.home}-${score.away}`}
         </Button>
       )}>
@@ -51,7 +54,7 @@ export default function OrologioReview({ codice, match, club, lineup, rosa, attu
       <p style={{ marginTop: 0 }}><b>{fuori ? match.opponent : club.clubName} {score.home}-{score.away} {fuori ? club.clubName : match.opponent}</b>. Controlla e correggi dove serve.</p>
       {diverso && <Alert level="warn">In scheda il risultato è {attuale.home}-{attuale.away}: se confermi diventa {score.home}-{score.away}.</Alert>}
       {mancano > 0 && !Object.keys(byNumber).length && <Alert level="warn">Manca la formazione con i numeri di maglia: compilala e inquadra di nuovo il codice, oppure scegli i nomi qui.</Alert>}
-      {!items.length ? <p>Nessun evento segnato sull'orologio.</p> : (
+      {!items.length ? <p>Nessun evento segnato sull'orologio: si inserisce solo il risultato.</p> : (
         <div className="lista">
           {items.map((x) => {
             const [a, b] = testo(x);
