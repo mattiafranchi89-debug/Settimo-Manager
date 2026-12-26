@@ -112,7 +112,7 @@ L'app si usa in piedi, con una mano, anche al sole. Le misure stanno in cima a `
 - **Barra in basso:** quattro voci per ruolo più «Altro» (`permissions.js`, `MENU`). Le pagine dove si compila (`useTestata(…, { lavoro: true })`) al suo posto hanno il pulsante che chiude il lavoro (classe `azioni`).
 - **Eliminare** sta dentro la voce, non nell'elenco. Dove si può si offre «Annulla» invece di una conferma (`toast(testo, 'ok', { annulla })`).
 - **Chi legge soltanto** non vede pulsanti che non può usare, né istruzioni per chi compila.
-- **La vecchia vista del mister** (`DashboardClassica.jsx`, `CalendarioClassico.jsx`) è ancora nel codice: per tornare indietro basta rimettere `head_coach` in `CLASSIC_UX_ROLES`.
+- **La versione del mister** sta tutta in `src/classica`: pagine, componenti e stile com'erano fino al 23 dicembre 2026, sopra i dati, i permessi e i calcoli di `src/lib`, uguali per tutti. La vede chi è in `CLASSIC_UX_ROLES` (`lib/permissions.js`): per dargli la versione di tutti basta togliere `head_coach` da lì.
 
 ---
 

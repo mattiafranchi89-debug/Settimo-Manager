@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useCollection, useClub, where, orderBy } from '../lib/db';
-import { buildIcs, downloadIcs } from '../lib/ics';
-import { ourResult } from '../lib/gameStates';
+import { useCollection, useClub, where, orderBy } from '../../lib/db';
+import { buildIcs, downloadIcs } from '../../lib/ics';
+import { ourResult } from '../../lib/gameStates';
 import { Button } from '../components/ui';
 import SostaNatalizia from '../components/SostaNatalizia';
 import { Card, Badge, Empty, Loading } from '../components/ui';
-import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../lib/format';
+import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../../lib/format';
 
 /** Calendario com'era al 9 ottobre 2026 (esperienza classica, vedi CLASSIC_UX_ROLES). */
 export default function CalendarioClassico() {
@@ -41,7 +41,7 @@ export default function CalendarioClassico() {
         <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
       </div>
 
-      <SostaNatalizia aperta />
+      <SostaNatalizia />
 
       <div className="btnrow" style={{ marginBottom: 12 }}>
         <Button size="sm" variant="secondary" onClick={() => exportCalendar(true)}>📅 Partite sul telefono</Button>

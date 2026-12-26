@@ -1,55 +1,18 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './styles.css';
 import { AuthProvider, useAuth } from './lib/auth';
-import { ToastProvider, Loading, Alert, Button, Card, Empty } from './components/ui';
+import { ToastProvider, Loading, Alert, Button } from './components/ui';
 import { can, isPlayerView, isClassicUx, isTrainerView, pathAllowed, playerRedirect } from './lib/permissions';
 import { configMissing } from './lib/firebase';
 import { registerServiceWorker } from './lib/push';
+import { lazyPage } from './lib/lazyPage';
 
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import DashboardClassica from './pages/DashboardClassica';
-
-/**
- * Dopo un rilascio il browser può avere in cache la pagina vecchia, che punta
- * a file non più esistenti. In quel caso ricarica una volta sola, così prende
- * la versione nuova invece di mostrare un errore.
- */
-const RELOAD_FLAG = 'sm-chunk-reload';
-const lazyPage = (factory) =>
-  lazy(() =>
-    factory()
-      .then((m) => { sessionStorage.removeItem(RELOAD_FLAG); return m; })
-      .catch((err) => {
-        // Senza rete ricaricare lascia una pagina bianca: si aspetta la linea.
-        if (navigator.onLine === false) return { default: SenzaRete };
-        if (!sessionStorage.getItem(RELOAD_FLAG)) {
-          sessionStorage.setItem(RELOAD_FLAG, '1');
-          window.location.reload();
-          return new Promise(() => {}); // la pagina si sta ricaricando
-        }
-        throw err;
-      })
-  );
-
-/** Una pagina mai aperta non si può scaricare senza rete: lo dice, e si apre da sola quando torna. */
-function SenzaRete() {
-  useEffect(() => {
-    const riapri = () => window.location.reload();
-    if (navigator.onLine) riapri();
-    window.addEventListener('online', riapri);
-    return () => window.removeEventListener('online', riapri);
-  }, []);
-  return (
-    <Card>
-      <Empty title="Sei senza rete">Questa pagina si apre da sola appena torna la linea. Quello che hai salvato è al sicuro sul telefono.</Empty>
-    </Card>
-  );
-}
 
 // Loaded on demand: a player opening the calendar never downloads the
 // call-up editor, the import screen or the match sheet.
@@ -62,7 +25,8 @@ const Convocazioni = lazyPage(() => import('./pages/Convocazioni'));
 const ConvocazioneEditor = lazyPage(() => import('./pages/ConvocazioneEditor'));
 const Formazioni = lazyPage(() => import('./pages/Formazioni'));
 const Calendario = lazyPage(() => import('./pages/Calendario'));
-const CalendarioClassico = lazyPage(() => import('./pages/CalendarioClassico'));
+// La versione del mister: tutta a parte, con le sue pagine e il suo stile.
+const Classica = lazyPage(() => import('./classica/App'));
 const Campionato = lazyPage(() => import('./pages/Campionato'));
 const Impostazioni = lazyPage(() => import('./pages/Impostazioni'));
 const Importa = lazyPage(() => import('./pages/Importa'));
@@ -150,13 +114,7 @@ function Home() {
   const { user } = useAuth();
   if (isPlayerView(user?.role)) return <HomeGiocatore />;
   if (isTrainerView(user?.role)) return <HomePreparatore />;
-  return isClassicUx(user?.role) ? <DashboardClassica /> : <Dashboard />;
-}
-
-/** Calendario: versione del 9 ottobre per chi usa l'esperienza classica. */
-function CalendarioPage() {
-  const { user } = useAuth();
-  return isClassicUx(user?.role) ? <CalendarioClassico /> : <Calendario />;
+  return <Dashboard />;
 }
 
 function Shell() {
@@ -172,6 +130,7 @@ function Shell() {
 }
 
 function App() {
+  const { user, loading } = useAuth();
   useEffect(hideSplash, []);
   if (configMissing) {
     return (
@@ -184,6 +143,7 @@ function App() {
       </div>
     );
   }
+  if (!loading && user?.active && isClassicUx(user.role)) return <Suspense fallback={<Loading />}><Classica /></Suspense>;
   return (
     <Suspense fallback={<Loading />}>
     <Routes>
@@ -202,7 +162,7 @@ function App() {
         <Route path="convocazioni/:id" element={<Protected perm="players.read"><ConvocazioneEditor /></Protected>} />
         {/* Raggiungibile solo dal pulsante della convocazione, non dal menu. */}
         <Route path="formazioni" element={<Protected perm="lineup.read"><Formazioni /></Protected>} />
-        <Route path="calendario" element={<CalendarioPage />} />
+        <Route path="calendario" element={<Calendario />} />
         <Route path="campionato" element={<Campionato />} />
         <Route path="statistiche" element={<Protected perm="players.read"><Statistiche /></Protected>} />
         <Route path="avversari" element={<Protected perm="scouting.read"><Avversari /></Protected>} />

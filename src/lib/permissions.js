@@ -156,36 +156,17 @@ const MENU = {
 const MENU_SENZA_SCHEDA = ['home', 'calendario', 'squadra', 'campionato', 'cassa', 'account'];
 
 /**
- * Esperienza «classica» (menu e schermate com'erano al 9 ottobre 2026), usata
- * dall'allenatore fino a dicembre 2026. Oggi non la usa nessuno: per tornarci
- * basta rimettere il ruolo in questa lista, per esempio ['head_coach'].
+ * Chi usa la versione del mister (src/classica): menu, schermate e grafica di
+ * prima del rifacimento di dicembre 2026. L'ha chiesta l'allenatore, che con
+ * l'app fa poche cose sempre uguali. Per dargli la versione di tutti basta
+ * togliere il ruolo da questa lista.
  */
-export const CLASSIC_UX_ROLES = [];
+export const CLASSIC_UX_ROLES = ['head_coach'];
 export const isClassicUx = (role) => CLASSIC_UX_ROLES.includes(role);
-
-const NAV_CLASSIC = [
-  { to: '/', label: 'Home', icon: 'home', all: true },
-  { to: '/allenamenti', label: 'Allenamenti', icon: 'watch', all: true },
-  { to: '/convocazioni', label: 'Convocazioni', icon: 'clip', all: true },
-  { to: '/calendario', label: 'Calendario', icon: 'cal', all: true },
-  { to: '/rosa', label: 'Rosa', icon: 'users', perm: 'players.read' },
-  { to: '/partite', label: 'Partite', icon: 'ball', all: true },
-  { to: '/campionato', label: 'Campionato', icon: 'cup', all: true },
-  { to: '/statistiche', label: 'Statistiche', icon: 'bars', all: true },
-  { to: '/analisi', label: 'Analisi', icon: 'trend', all: true },
-  { to: '/documenti', label: 'Documenti', icon: 'folder', perm: 'documents.write' },
-  { to: '/quote', label: 'Quote e multe', icon: 'wallet', perm: 'finance.read' },
-  { to: '/cassa', label: 'Cassa', icon: 'wallet', all: true },
-  { to: '/importa', label: 'Importazioni', icon: 'up', perm: 'players.write' },
-  { to: '/registro', label: 'Registro', icon: 'list', perm: 'audit.read' },
-  { to: '/impostazioni', label: 'Impostazioni', icon: 'gear', all: true },
-  { to: '/diagnostica', label: 'Diagnostica', icon: 'gear', perm: 'club.manage' }
-];
 
 /** Tutte le voci del menu per questo utente, nell'ordine in cui compaiono. */
 export function navFor(role, user) {
-  const list = isClassicUx(role) ? NAV_CLASSIC
-    : (isPlayerView(role) ? (user?.playerId ? MENU.player : MENU_SENZA_SCHEDA) : MENU[role] || ['home', 'calendario', 'campionato', 'cassa', 'account']).map((k) => V[k]);
+  const list = (isPlayerView(role) ? (user?.playerId ? MENU.player : MENU_SENZA_SCHEDA) : MENU[role] || ['home', 'calendario', 'campionato', 'cassa', 'account']).map((k) => V[k]);
   return list.filter((i) => i.all || can(role, i.perm));
 }
 
