@@ -66,13 +66,21 @@ export default function Settimana({ events, now, clubName, canAttend, staff, pri
           );
         })}
       </div>
-      <div className="card sett__scheda" aria-live="polite">
-        <p className="sett__quando">{g.iso === oggi ? `Oggi, ${g.nome.toLowerCase()} ${g.d.getDate()}` : `${g.nome} ${g.d.getDate()} ${mese(g.d)}`}</p>
-        {g.lista.length ? g.lista.map((e) => <Impegno key={e.id} e={e} {...{ clubName, canAttend, staff, principale, onOpen }} oggi={oggi} />) : (
-          <><p className="sett__riposo">Riposo</p><p className="sett__dove">Nessun impegno con la squadra</p></>
-        )}
-      </div>
+      <SchedaGiorno {...{ d: g.d, lista: g.lista, oggi, clubName, canAttend, staff, principale, onOpen }} />
     </section>
+  );
+}
+
+/** Gli impegni di un giorno, con l'azione che serve. La usano la Home e il Calendario. */
+export function SchedaGiorno({ d, lista, oggi, ...resto }) {
+  const nome = NOMI[(d.getDay() + 6) % 7];
+  return (
+    <div className="card sett__scheda" aria-live="polite">
+      <p className="sett__quando">{dayIso(d) === oggi ? `Oggi, ${nome.toLowerCase()} ${d.getDate()}` : `${nome} ${d.getDate()} ${mese(d)}`}</p>
+      {lista.length ? lista.map((e) => <Impegno key={e.id} e={e} oggi={oggi} {...resto} />) : (
+        <><p className="sett__riposo">Riposo</p><p className="sett__dove">Nessun impegno con la squadra</p></>
+      )}
+    </div>
   );
 }
 

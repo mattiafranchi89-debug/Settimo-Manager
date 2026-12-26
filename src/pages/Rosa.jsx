@@ -11,7 +11,8 @@ import { POSITIONS, GROUPS, groupOf, positionLabel, age, fmtDate, sortPlayers, t
 import DisciplineRows from '../components/Discipline';
 import { suspendedIn, manualSuspensions, COMPS, activeSuspension } from '../lib/discipline';
 import { can } from '../lib/permissions';
-import { Cartellino } from '../components/Icon';
+import Icon, { Cartellino } from '../components/Icon';
+import { inNome } from '../lib/nomi';
 
 const EMPTY = {
   fullName: '', position: 'CC', secondaryPosition: '', birthDate: '', numeroDocumento: '',
@@ -114,62 +115,63 @@ export default function Rosa() {
 
   return (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>Rosa</h1>
-          <p>{filtered.length} giocatori {showArchived ? 'archiviati' : 'in rosa'}</p>
-        </div>
-        <div className="btnrow">
-          {writable && <Button icon="up" size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=giocatori')}>Importa</Button>}
-          {can(user?.role, 'players.create') && <Button icon="plus" size="sm" onClick={() => setEditing({ ...EMPTY })}>Giocatore</Button>}
-        </div>
+      <div className="mese__testa">
+        <h1>{showArchived ? 'Archiviati' : 'Rosa'}<small>{filtered.length}</small></h1>
+        {can(user?.role, 'players.create') && <button type="button" className="tondo" aria-label="Aggiungi un giocatore" onClick={() => setEditing({ ...EMPTY })}><Icon name="plus" size={24} /></button>}
       </div>
 
-      <Input placeholder="Cerca per cognome" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 10 }} />
+      <label className="cerca">
+        <Icon name="search" size={22} />
+        <input type="search" aria-label="Cerca un giocatore" placeholder="Cerca per cognome" value={q} onChange={(e) => setQ(e.target.value)} />
+      </label>
 
-      <div className="chiprow">
-        <button className={`chip ${filter === 'tutti' ? 'chip--on' : ''}`} onClick={() => setFilter('tutti')}>Tutti</button>
-        {GROUPS.map((g) => (
-          <button key={g.key} className={`chip ${filter === g.key ? 'chip--on' : ''}`} onClick={() => setFilter(g.key)}>
-            {g.label}
+      <div className="subtabs" role="group" aria-label="Ruolo">
+        {[{ key: 'tutti', label: 'Tutti' }, ...GROUPS].map((g) => (
+          <button key={g.key} type="button" aria-pressed={filter === g.key} aria-label={g.label} className={`subtab ${filter === g.key ? 'subtab--on' : ''}`} onClick={() => setFilter(g.key)}>
+            {g.key === 'tutti' ? g.label : g.label.slice(0, 3)}
           </button>
         ))}
-        <button className={`chip ${showArchived ? 'chip--on' : ''}`} onClick={() => setShowArchived((v) => !v)}>Archiviati</button>
       </div>
 
       {filtered.length === 0 ? (
-        <Card><Empty title="Nessun giocatore trovato">Modifica i filtri o aggiungi un nuovo giocatore.</Empty></Card>
+        <Card><Empty title="Nessun giocatore trovato">{q ? 'Controlla come hai scritto il nome o scegli «Tutti».' : 'Qui non c\'è ancora nessuno.'}</Empty></Card>
       ) : (
         GROUPS.filter((g) => filter === 'tutti' || filter === g.key).map((g) => {
           const list = filtered.filter((p) => groupOf(p.position) === g.key);
           if (!list.length) return null;
           return (
-            <div key={g.key}>
-              <div className="grouphead">{g.label} <small>{list.length}</small></div>
-              <div className="plist">
-                {list.map((p) => (
-                  <button key={p.id} className="prow" onClick={() => openDetail(p)}>
-                    <span className="prow__num">{p.position}</span>
-                    <span className="prow__body">
-                      <span className="prow__name">{p.fullName}</span>
-                      <span className="prow__meta">
-                        <span>{positionLabel(p.position)}</span>
-                        <span>{age(p.birthDate)} anni</span>
-                        {p.stats?.appearances ? <span>{p.stats.appearances} pres.</span> : null}
-                        {p.stats?.goals ? <span>{p.stats.goals} gol</span> : null}
+            <section key={g.key} aria-label={g.label}>
+              <h2 className="sez sez--conta">{g.label}<span>{list.length}</span></h2>
+              <div className="lista">
+                {list.map((p) => {
+                  const stato = statoDi(p, insights[p.id]);
+                  return (
+                    <button key={p.id} type="button" className="prow" onClick={() => openDetail(p)}>
+                      <Maglia testo={p.position} />
+                      <span className="prow__body">
+                        <span className="prow__name">{inNome(p.fullName)}</span>
+                        <span className="prow__meta">
+                          <span>{[p.birthDate && `${age(p.birthDate)} anni`, p.stats?.appearances && `${p.stats.appearances} pres.`, p.stats?.goals && `${p.stats.goals} gol`].filter(Boolean).join(', ') || positionLabel(p.position)}</span>
+                        </span>
                       </span>
-                    </span>
-                    {p.injury?.active && <Badge tone="blue">Infortunato</Badge>}
-                  </button>
-                ))}
+                      {stato && <Badge tone={stato[1]}>{stato[0]}</Badge>}
+                      <Icon name="dx" size={20} />
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+            </section>
           );
         })
       )}
 
+      <div className="btnrow" style={{ marginTop: 18 }}>
+        <Button size="sm" variant="ghost" onClick={() => setShowArchived((v) => !v)}>{showArchived ? 'Torna alla rosa' : 'Vedi gli archiviati'}</Button>
+        {writable && <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=giocatori')}>Importa da file</Button>}
+      </div>
+
       {detail && (
-        <Sheet title={detail.fullName} onClose={() => setDetail(null)}>
+        <Sheet title={inNome(detail.fullName)} onClose={() => setDetail(null)}>
           <div className="grid grid--kpi" style={{ marginBottom: 14 }}>
             <div className="kpi"><div className="kpi__value">{detail.stats?.appearances || 0}</div><div className="kpi__label">Presenze</div></div>
             <div className="kpi"><div className="kpi__value">{detail.stats?.goals || 0}</div><div className="kpi__label">Gol</div></div>
@@ -320,6 +322,21 @@ export default function Rosa() {
     </>
   );
 }
+
+/** Il motivo più serio per cui non è a posto, uno solo per riga: fuori, infortunato, in diffida. */
+function statoDi(p, insight = {}) {
+  if (suspendedIn(p).length || insight.autoSuspendedIn?.length) return ['Squalificato', 'red'];
+  if (p.injury?.active) return ['Infortunato', 'purple'];
+  return insight.diffidaIn?.length ? ['In diffida', 'orange'] : null;
+}
+
+/** La maglia con la sigla del ruolo: i numeri cambiano a ogni gara, il ruolo no. */
+const Maglia = ({ testo }) => (
+  <svg className="casacca" aria-hidden="true" width="58" height="53" viewBox="0 0 48 44">
+    <path d="M16 3 4 9l4 10 5-2v24h22V17l5 2 4-10-12-6c-2 5-14 5-16 0z" />
+    <text x="24" y="30" textAnchor="middle" fontSize={testo?.length > 2 ? 10 : 12}>{testo}</text>
+  </svg>
+);
 
 /** Scaduto da ieri in poi: il giorno della scadenza vale ancora (come in Documenti). */
 const certExpired = (d) => d < new Date(new Date().setHours(0, 0, 0, 0));

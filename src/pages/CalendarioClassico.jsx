@@ -41,7 +41,7 @@ export default function CalendarioClassico() {
         <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
       </div>
 
-      <SostaNatalizia />
+      <SostaNatalizia aperta />
 
       <div className="btnrow" style={{ marginBottom: 12 }}>
         <Button size="sm" variant="secondary" onClick={() => exportCalendar(true)}>📅 Partite sul telefono</Button>

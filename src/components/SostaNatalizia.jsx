@@ -23,8 +23,9 @@ const fmtDay = (iso) =>
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome'
   }).format(new Date(`${iso}T12:00:00`)));
 
-export default function SostaNatalizia() {
+export default function SostaNatalizia({ aperta = false }) {
   const [data, setData] = useState(null);
+  const [open, setOpen] = useState(aperta);
 
   useEffect(() => {
     let alive = true;
@@ -40,7 +41,11 @@ export default function SostaNatalizia() {
   if (today > data.to) return null;
 
   return (
-    <Card title={data.title}>
+    <>
+    <button type="button" className="grouphead grouphead--toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <Icon name={open ? 'giu' : 'dx'} size={20} /><span>{data.title}</span>
+    </button>
+    {open && <Card>
       <small>Da {fmtDay(data.from).toLowerCase()} a {fmtDay(data.to).toLowerCase()}</small>
       <div>
         {data.days.map((d) => {
@@ -59,6 +64,7 @@ export default function SostaNatalizia() {
           );
         })}
       </div>
-    </Card>
+    </Card>}
+    </>
   );
 }

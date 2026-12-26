@@ -270,7 +270,7 @@ small { font-size: var(--fs-small); color: var(--muted); }
 }
 .grouphead small { font-family: var(--sans); letter-spacing: 0; }
 button.grouphead.grouphead--toggle {
-  background: none; border: none;
+  background: none; border: none; font-family: inherit;
   width: 100%; min-height: 44px; padding: 0 6px 4px; cursor: pointer; color: inherit; text-align: left; align-items: center;
   -webkit-appearance: none; appearance: none;
 }
@@ -843,3 +843,34 @@ table.data--stretta { min-width: 0; }
 .azione + .lista { margin-top: 12px; }
 @media (min-width: 700px) { .sett, .sett ~ * { max-width: 680px; } .sett__testa { margin-top: 0; } }
 @media print { .sett__testa, .azione__freccia { display: none; } }
+
+/* ---------- Calendario: il mese; Rosa: ricerca e maglie ---------- */
+.tondo { flex: none; width: 48px; height: 48px; margin-left: 8px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--red); color: #fff; cursor: pointer; }
+.tondo:active { background: var(--red-dark); }
+.mese__testa { display: flex; align-items: center; min-height: 48px; margin: 0 0 12px; }
+.mese__testa h1 { flex: 1; margin: 0 0 0 6px; font-weight: 800; letter-spacing: -.03em; }
+.mese__testa h1 small { margin-left: 8px; font-size: var(--fs-body); font-weight: 500; letter-spacing: 0; }
+.mese { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; justify-items: center; max-width: 520px; }
+.mese__nome { padding-bottom: 2px; font-size: var(--fs-small); color: var(--muted); }
+.mese__g { width: 100%; max-width: 50px; height: 52px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 18px; background: none; color: var(--ink); font: inherit; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; cursor: pointer; }
+.mese__g i { width: 7px; height: 7px; border-radius: 50%; }
+.mese__g--seduta { font-weight: 700; }
+.mese__g--seduta i { background: currentColor; }
+.mese__g--gara { background: var(--red); color: #fff; font-weight: 700; }
+.mese__g--gara i { display: none; }
+.mese__g--oggi { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.mese__g[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ink); }
+.mese__legenda { display: flex; align-items: center; gap: 7px; margin: 10px 6px 14px; color: var(--muted); font-size: var(--fs-small); }
+.mese__l-gara { width: 18px; height: 18px; border-radius: 6px; background: var(--red); }
+.mese__l-seduta { width: 7px; height: 7px; margin-left: 10px; border-radius: 50%; background: var(--ink); }
+.cerca { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 10px; padding: 0 18px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--muted); }
+.cerca input { flex: 1; min-width: 0; height: 50px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; }
+.cerca input:focus { outline: none; }
+.cerca:focus-within { outline: 3px solid var(--red-text); outline-offset: 2px; }
+.cerca input::placeholder { color: var(--muted); opacity: 1; }
+.sez.sez--conta { margin-top: 20px; display: flex; justify-content: space-between; }
+.sez--conta span { color: var(--muted); font-weight: 500; }
+.casacca { flex: none; margin: -2px -5px; }
+.casacca path { fill: var(--red); }
+.casacca text { fill: #fff; font-family: var(--sans); font-weight: 800; letter-spacing: -.03em; }
+@media (min-width: 1024px) { .mese__testa, .mese__testa ~ * { max-width: 680px; } }
