@@ -1,3 +1,4 @@
+import { inNome } from '../lib/nomi';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAutosave, AutosaveBadge } from '../lib/autosave';
 import { useTestata } from '../lib/testata';
@@ -502,7 +503,7 @@ function Editor() {
                           borderColor: duplicates.has(numbers[b.id]) ? 'var(--err)' : undefined
                         }} />
                       <span className="prow__body">
-                        <span className="prow__name">{b.fullName}</span>
+                        <span className="prow__name">{inNome(b.fullName)}</span>
                         <span className="prow__meta"><span>{b.position}</span></span>
                       </span>
                       {fasce(b.id)}
@@ -678,7 +679,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
       </button>
       <button type="button" className="prow__main" style={{ flex: 1, minHeight: 44 }} aria-pressed={starter} onClick={() => toggleStarter(p)}>
         <span className="prow__body">
-          <span className="prow__name">{p.fullName}</span>
+          <span className="prow__name">{inNome(p.fullName)}</span>
           <span className="prow__meta">
             <span>{p.position}</span>
             {captain === p.id && <span>capitano</span>}{vice === p.id && <span>vice capitano</span>}
@@ -725,7 +726,7 @@ function Rapida({ onReady, readyName, isReady, pool, slots, setSlots, slotList, 
       </div>
 
       {editing && (
-        <Sheet title={editing.fullName} onClose={() => setEditing(null)}>
+        <Sheet title={inNome(editing.fullName)} onClose={() => setEditing(null)}>
           <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>
             Scegli il numero. Se è già di un altro, i due numeri si scambiano.
           </p>

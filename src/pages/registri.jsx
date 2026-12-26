@@ -22,8 +22,35 @@ import StaffRefertiScan from '../components/StaffRefertiScan';
 import { REFERTO_ROLES } from '../lib/referto';
 import StatsShare from '../components/StatsShare';
 import { Riga } from '../components/Foglio';
+import Cammino from '../components/Cammino';
 
 /* ============================== STATISTICHE ============================== */
+/** Le classifiche a un tocco; tutte le colonne insieme stanno in «Tabella». */
+const VISTE = [['goals', 'Gol'], ['appearances', 'Presenze'], ['minutes', 'Minuti'], ['att', 'Allen.']];
+const PRIMI = 8;
+
+/** Chi è davanti in una voce, con la barra per confrontare. Chi è a zero non compare. */
+function Primi({ rows, chiave }) {
+  const [tutti, setTutti] = useState(false);
+  const list = rows.filter((r) => r[chiave] > 0);
+  if (!list.length) return <Card><Empty title="Ancora nessun numero">Arrivano dalle schede gara chiuse e dalle presenze salvate.</Empty></Card>;
+  const max = Math.max(...list.map((r) => r[chiave]));
+  return (
+    <div className="card primi">
+      <ol>
+        {(tutti ? list : list.slice(0, PRIMI)).map((r) => (
+          <li key={r.id}>
+            <span>{inNome(r.fullName)}</span>
+            <b>{r[chiave]}{chiave === 'att' && <small> ({r.attPct}%)</small>}</b>
+            <i><i style={{ width: `${(r[chiave] / max) * 100}%` }} /></i>
+          </li>
+        ))}
+      </ol>
+      {list.length > PRIMI && <Button size="sm" variant="ghost" onClick={() => setTutti((v) => !v)}>{tutti ? 'Mostra solo i primi' : `Vedi tutti e ${list.length}`}</Button>}
+    </div>
+  );
+}
+
 export function Statistiche() {
   const { user } = useAuth();
   const { club } = useClub();
@@ -61,6 +88,7 @@ export function Statistiche() {
   ];
   const [sortBy, setSortBy] = useState('goals');
   const [desc, setDesc] = useState(true);
+  const [tabella, setTabella] = useState(false);
 
   const sortOn = (key) => {
     if (key === sortBy) { setDesc((d) => !d); return; }
@@ -102,21 +130,30 @@ export function Statistiche() {
 
   return (
     <>
-      <div className="pagehead">
-        <div><h1>Statistiche</h1><p>{matches} gare ufficiali chiuse · {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute</p></div>
-        <div className="btnrow">
-          {canShare && rows.length > 0 && <Button icon="send" size="sm" variant="secondary" onClick={() => setSharing(true)}>Manda alla squadra</Button>}
-          {canRecalc && <Button icon="refresh" size="sm" variant="secondary" onClick={recalc} disabled={busy}>Ricalcola</Button>}
-        </div>
+      <div className="mese__testa">
+        <h1>Statistiche</h1>
+        {canShare && rows.length > 0 && <button type="button" className="tondo" aria-label="Manda alla squadra" onClick={() => setSharing(true)}><Icon name="send" size={22} /></button>}
       </div>
 
-      <div className="grid grid--kpi">
-        <Kpi value={totals.goals} label="Gol dei giocatori in rosa" accent />
-        <Kpi value={totals.minutes} label="Minuti giocati" />
-        <Kpi value={`${totals.yellow} · ${totals.yellowCup}`} label="Ammonizioni camp. · coppa" />
-        <Kpi value={`${totals.red} · ${totals.redCup}`} label="Espulsioni camp. · coppa" />
+      <Cammino club={club} />
+
+      <h2 className="sez">I giocatori</h2>
+      <div className="subtabs" role="group" aria-label="Cosa confrontare">
+        {VISTE.map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={!tabella && sortBy === k} className={`subtab ${!tabella && sortBy === k ? 'subtab--on' : ''}`} onClick={() => { setTabella(false); setSortBy(k); setDesc(true); }}>{l}</button>
+        ))}
+        <button type="button" aria-pressed={tabella} className={`subtab ${tabella ? 'subtab--on' : ''}`} onClick={() => setTabella(true)}>Tabella</button>
       </div>
 
+      {!tabella && <Primi rows={rows} chiave={sortBy} />}
+      {tabella && (
+        <>
+          <div className="grid grid--kpi" style={{ marginBottom: 12 }}>
+            <Kpi value={totals.goals} label="Gol dei giocatori in rosa" accent />
+            <Kpi value={totals.minutes} label="Minuti giocati" />
+            <Kpi value={`${totals.yellow} · ${totals.yellowCup}`} label="Ammonizioni camp. · coppa" />
+            <Kpi value={`${totals.red} · ${totals.redCup}`} label="Espulsioni camp. · coppa" />
+          </div>
       <Card>
         <div className="tablewrap">
           <table className="data">
@@ -133,7 +170,7 @@ export function Statistiche() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.fullName}</td>
+                  <td>{inNome(r.fullName)}</td>
                   <td>{r.appearances || 0}{r.friendly?.appearances ? <small style={{ color: 'var(--muted)' }}> +{r.friendly.appearances}</small> : null}</td>
                   <td>{r.minutes || 0}</td>
                   <td>{r.goals || 0}{r.friendly?.goals ? <small style={{ color: 'var(--muted)' }}> +{r.friendly.goals}</small> : null}</td>
@@ -146,7 +183,14 @@ export function Statistiche() {
           </table>
         </div>
       </Card>
-      <p><small>Tocca un'intestazione per ordinare, toccala di nuovo per invertire. Presenze, minuti, gol e cartellini vengono dalla scheda gara di ogni partita ufficiale chiusa (campionato e coppa); le amichevoli sono a parte, in grigio («+1»). Chi entra dalla panchina ha sempre la presenza, anche nel recupero. Gli allenamenti contano solo le sedute già svolte, e ogni assenza pesa allo stesso modo (anche giustificata o per infortunio). Il ricalcolo riparte sempre da zero: puoi lanciarlo quante volte vuoi.</small></p>
+        </>
+      )}
+      <details style={{ margin: '4px 6px 0' }}>
+        <summary>{matches} gare ufficiali chiuse, {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute. Come si contano</summary>
+      <p><small>Nella tabella tocca un'intestazione per ordinare, toccala di nuovo per invertire. Presenze, minuti, gol e cartellini vengono dalla scheda gara di ogni partita ufficiale chiusa (campionato e coppa); le amichevoli sono a parte, in grigio («+1»). Chi entra dalla panchina ha sempre la presenza, anche nel recupero. Gli allenamenti contano solo le sedute già svolte, e ogni assenza pesa allo stesso modo (anche giustificata o per infortunio). Il ricalcolo riparte sempre da zero: puoi lanciarlo quante volte vuoi.</small></p>
+
+        {canRecalc && <Button icon="refresh" size="sm" variant="secondary" onClick={recalc} disabled={busy}>Ricalcola</Button>}
+      </details>
 
       {seesStaff && (
         <Card title="Staff · ammonizioni e squalifiche"

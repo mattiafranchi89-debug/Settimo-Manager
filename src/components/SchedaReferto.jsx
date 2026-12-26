@@ -9,7 +9,7 @@ import { staffOptions, roleFromText } from '../lib/staffDiscipline';
 export function RefertoButtons({ reading, onPhoto, done = false }) {
   return (
     <div className="btnrow">
-      {[[done ? 'Rifai la foto' : 'Fotografa il referto', true, 'camera'], ['Dalla galleria', false, 'image']].map(([label, camera, icon]) => (
+      {[[done ? 'Rifai la foto' : 'Foto del referto', true, 'camera'], ['Galleria', false, 'image']].map(([label, camera, icon]) => (
         <label key={label} className={`btn btn--${done ? 'secondary' : camera ? 'primary' : 'secondary'} ${done ? 'btn--sm' : ''}`} style={{ flex: '1 1 auto', cursor: reading ? 'wait' : 'pointer', opacity: reading ? 0.6 : 1 }}>
           <Icon name={icon} size={20} />{reading && camera ? 'Leggo il referto…' : label}
           <input type="file" accept="image/*" {...(camera ? { capture: 'environment' } : {})} disabled={reading} className="solo-lettori"

@@ -8,7 +8,8 @@ import { ourResult } from '../lib/gameStates';
 import { Button } from '../components/ui';
 import Icon from '../components/Icon';
 import SostaNatalizia from '../components/SostaNatalizia';
-import { Card, Badge, Empty, Loading } from '../components/ui';
+import Mese from '../components/Mese';
+import { Card, Badge, Empty, Loading, Sheet } from '../components/ui';
 import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../lib/format';
 
 export default function Calendario() {
@@ -20,8 +21,9 @@ export default function Calendario() {
   const navigate = useNavigate();
   const staff = can(user?.role, 'players.read');
   const canWrite = can(user?.role, 'events.write');
-  // Le due sezioni si aprono e chiudono; la scelta resta su questo telefono.
-  const [showNext, setShowNext] = useRemembered('sm-cal-next', true);
+  const [aggiungi, setAggiungi] = useState(false);
+  // Sotto al mese restano gli elenchi, chiusi; la scelta resta su questo telefono.
+  const [showNext, setShowNext] = useRemembered('sm-cal-elenco', false);
   const [showPast, setShowPast] = useRemembered('sm-cal-past', false);
 
   const exportCalendar = (onlyMatches) => {
@@ -70,23 +72,10 @@ export default function Calendario() {
 
   return (
     <>
-      <div className="pagehead">
-        <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
-        {canWrite && (
-          <div className="btnrow">
-            <Button icon="plus" size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>Allenamento</Button>
-            <Button icon="plus" size="sm" onClick={() => navigate('/partite')}>Partita</Button>
-          </div>
-        )}
-      </div>
+      <Mese events={events} season={club.season} clubName={club.clubName}
+        canAttend={can(user?.role, 'attendance.write')} staff={staff} onOpen={navigate} onAdd={canWrite ? () => setAggiungi(true) : null} />
 
       <SostaNatalizia />
-
-      <div className="chiprow" style={{ marginBottom: 4 }}>
-        {[['tutti', 'Tutto'], ['match', 'Partite'], ['training', 'Allenamenti']].map(([k, l]) => (
-          <button key={k} type="button" aria-pressed={filter === k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
-        ))}
-      </div>
 
       {months.length === 0 && pastCount === 0 ? (
         <Card><Empty title="Calendario vuoto">Aggiungi partite e allenamenti per vederli qui.</Empty></Card>
@@ -95,6 +84,14 @@ export default function Calendario() {
           <button className="grouphead grouphead--toggle" aria-expanded={showNext} onClick={() => setShowNext((v) => !v)}>
             <Icon name={showNext ? 'giu' : 'dx'} size={20} /><span>In programma</span> <small>{nextCount}</small>
           </button>
+          {/* Il filtro serve agli elenchi: nel mese partite e sedute si distinguono già. */}
+          {(showNext || showPast) && (
+            <div className="chiprow">
+              {[['tutti', 'Tutto'], ['match', 'Partite'], ['training', 'Allenamenti']].map(([k, l]) => (
+                <button key={k} type="button" aria-pressed={filter === k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
+              ))}
+            </div>
+          )}
           {showNext && (months.length === 0 ? <Card><Empty title="Nessun impegno in programma" /></Card> : <Months list={months} />)}
           {pastCount > 0 && (
             <button className="grouphead grouphead--toggle" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
@@ -109,6 +106,18 @@ export default function Calendario() {
         <Button icon="cal" size="sm" variant="ghost" onClick={() => exportCalendar(true)}>Partite nel calendario del telefono</Button>
         <Button size="sm" variant="ghost" onClick={() => exportCalendar(false)}>Tutto, allenamenti compresi</Button>
       </div>
+
+      {aggiungi && (
+        <Sheet title="Cosa vuoi aggiungere?" onClose={() => setAggiungi(false)}>
+          <div className="plist">
+            {[['/partite', 'ball', 'Una partita'], ['/allenamenti', 'watch', 'Un allenamento']].map(([to, icon, testo]) => (
+              <button key={to} type="button" className="prow" onClick={() => navigate(to)}>
+                <Icon name={icon} /><span className="prow__body"><span className="prow__name">{testo}</span></span><Icon name="dx" size={20} />
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
     </>
   );
 }
