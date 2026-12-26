@@ -72,8 +72,8 @@
   --bg: #0C1322;
   --green: #4ADE80; --green-bg: #12281B; --green-fill: #15803D;
   --orange: #FBBF24; --orange-bg: #2E2311;
-  --blue: #9DB8FF;  --blue-bg: #16203A;
-  --purple: #C4A5FF; --purple-bg: #241A38;
+  --blue: #9DB8FF;  --blue-bg: #1E3160;
+  --purple: #C4A5FF; --purple-bg: #33245A;
   --grey: #D3DBE6;  --grey-bg: #22304A;
   --shadow: none;
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, .6);
@@ -166,14 +166,17 @@ small { font-size: var(--fs-small); color: var(--muted); }
 .tabbar .active .tabbar__segno { background: var(--red-soft); }
 
 /* Pagine di lavoro (convocazione, formazione, scheda gara): al posto della barra c'è l'azione. */
-[data-lavoro] { --piede: 84px; }
-[data-lavoro]:has(.azioni__altre) { --piede: 124px; }
+[data-lavoro] { --piede: 88px; }
+[data-lavoro]:has(.azioni__altre) { --piede: 142px; }
 @media (max-width: 1023px) { [data-lavoro] .tabbar { display: none; } [data-lavoro] .main { padding-bottom: 0; } }
 .azioni {
   position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
-  margin: 16px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(16, 24, 40, .08);
+  margin: 16px -16px 0; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: var(--surface); border-radius: 28px 28px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .1);
 }
+.azioni > .btn { min-height: 56px; }
+.azioni--conta .azioni__testo b { display: block; font-size: 42px; line-height: .95; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.azioni--conta .azioni__testo b.ko { color: var(--err); font-weight: 800; }
 .azioni__testo { flex: 1; min-width: 0; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
 .azioni__testo b { font-size: var(--fs-body); color: var(--ink); }
 .azioni__testo .ko { color: var(--err); font-weight: 600; }
@@ -777,21 +780,14 @@ ul.griglia { list-style: none; margin: 0; padding: 0; }
 .ko { color: var(--err); }
 .risultato { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: center; }
 .risultato > div { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
-.risultato > div + div { border-left: 1px solid var(--line-soft); }
 .risultato__squadra { flex: 1; font-weight: 600; line-height: 1.25; }
-.risultato__gol { font-family: var(--display); font-size: var(--fs-data); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.risultato__gol { font-size: 76px; font-weight: 800; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.risultato__gol--noi { color: var(--red-text); }
 .risultato__tasti { display: flex; gap: 8px; }
-.risultato__tasti button { width: 56px; height: 48px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink); cursor: pointer; }
+.risultato__tasti button { width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--grey-bg); color: var(--ink); cursor: pointer; }
 .risultato__tasti button:disabled { opacity: .4; cursor: not-allowed; }
 .risultato__sotto { display: flex; justify-content: center; margin-top: 8px; }
 .risultato__sotto:empty { display: none; }
-.passo { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid var(--line-soft); }
-.passo:first-child { border-top: 0; padding-top: 0; }
-.passo:last-child { padding-bottom: 0; }
-.passo h2 { margin: 4px 0 8px; font-size: var(--fs-body); line-height: 1.5; }
-.passo p { margin: 0 0 8px; }
-.passo__n { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--tile); color: var(--tile-ink); font-weight: 700; }
-.passo--fatto .passo__n { background: var(--green-fill); color: #fff; }
 .scelte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .minuto { flex: none; }
 .minuto .input { width: 58px; padding-inline: 4px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -874,3 +870,34 @@ table.data--stretta { min-width: 0; }
 .casacca path { fill: var(--red); }
 .casacca text { fill: #fff; font-family: var(--sans); font-weight: 800; letter-spacing: -.03em; }
 @media (min-width: 1024px) { .mese__testa, .mese__testa ~ * { max-width: 680px; } }
+
+/* ---------- nomi in un riquadro (convocazione, presenze) e tasti della scheda gara ---------- */
+.quadro { margin-top: 12px; padding: 14px 16px 10px; }
+.quadro__testa { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; font-size: 18px; }
+.quadro__testa span { font-size: var(--fs-small); font-weight: 500; color: var(--muted); }
+.quadro .griglia { gap: 2px 20px; }
+.quadro .nome { padding: 4px 0; border: 0; border-radius: 12px; background: none; font-weight: 600; }
+.quadro .nome--off, .quadro .nome--fermo { font-weight: 500; }
+.quadro .nome--out, .quadro .nome--giu, .quadro .nome--inf { padding-inline: 10px; margin-inline: -8px; }
+.quadro .nome--out { background: var(--red-soft); }
+.quadro .nome--giu { background: var(--blue-bg); }
+.quadro .nome--inf { background: var(--purple-bg); }
+.levetta { flex: none; position: relative; width: 42px; height: 26px; border-radius: 13px; background: var(--line-strong); transition: background .15s ease; }
+.levetta::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.levetta--su { background: var(--green-fill); }
+.levetta--su::after { transform: translateX(16px); }
+.nome--fermo .levetta { background: var(--line); }
+.tasti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tasto { min-height: 104px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--line-soft); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; line-height: 1.2; text-align: center; cursor: pointer; }
+.tasto:active { background: var(--grey-bg); }
+.tasto b { font-weight: 700; font-size: 15px; }
+.tasto small { line-height: 1.2; }
+.tasto .tasto__conto { color: var(--ink); font-size: 20px; font-weight: 800; }
+.tasto__riga { display: flex; align-items: center; justify-content: center; gap: 4px; height: 28px; }
+.tasto .cartellino { width: 16px; height: 22px; border-radius: 4px; }
+.tasto--fatto { background: var(--green-bg); color: var(--green); opacity: 1; }
+.tasto--fatto .tasto__conto { color: var(--green); }
+.tasto:disabled { cursor: default; }
+.tasto:disabled:not(.tasto--fatto) { background: none; border-color: var(--line); color: var(--muted); }
+.tasto:disabled:not(.tasto--fatto) .tasto__conto { color: var(--muted); }
+@media (max-width: 359px) { .quadro { padding-inline: 14px; } .quadro .griglia { column-gap: 12px; } .quadro .nome { font-size: 15px; } .levetta { width: 34px; height: 22px; } .levetta::after { width: 16px; height: 16px; } .levetta--su::after { transform: translateX(12px); } }

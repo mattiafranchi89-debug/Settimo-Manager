@@ -23,15 +23,24 @@ export function Riga({ icon, title, sub, tag, tone = 'grey', onClick }) {
  */
 export const Griglia = ({ children, label }) => <div className="griglia" role="group" aria-label={label}>{children}</div>;
 
+/** Un reparto in un riquadro: il titolo, quanti sono dentro, i nomi. */
+export const Reparto = ({ titolo, conto, children }) => (
+  <section className="card quadro" aria-label={titolo}>
+    <h2 className="quadro__testa">{titolo}{conto != null && <span>{conto}</span>}</h2>
+    <Griglia label={titolo}>{children}</Griglia>
+  </section>
+);
+
 /** `stato`: in (dentro), out (assente), giu (giustificato), inf (infortunato), off (fuori lista), fermo (non disponibile). */
-export function Nome({ stato = '', nota = '', notaTono = '', segno = null, children, ...rest }) {
+/** Con `levetta` lo stato è un interruttore: acceso è dentro, spento è fuori. */
+export function Nome({ stato = '', nota = '', notaTono = '', segno = null, levetta, children, ...rest }) {
   return (
     <button type="button" className={`nome ${stato ? `nome--${stato}` : ''}`} {...rest}>
       <span className="nome__testo">
         <span>{children}</span>
         {nota && <small className={notaTono ? `nome__nota--${notaTono}` : undefined}>{nota}</small>}
       </span>
-      {segno && <Icon name={segno} size={18} />}
+      {levetta !== undefined ? <i className={`levetta ${levetta ? 'levetta--su' : ''}`} aria-hidden="true" /> : segno && <Icon name={segno} size={18} />}
     </button>
   );
 }

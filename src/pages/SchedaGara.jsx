@@ -35,8 +35,8 @@ const FINITA = 105 * 60000;
 const PAUSA = 5000;
 
 /**
- * La scheda di una gara. Chi la compila trova il risultato in cima e tre
- * passaggi: cambi e cartellini, marcatori, gol subiti. Si salva tutto da solo;
+ * La scheda di una gara. Chi la compila trova il risultato in cima, la foto del
+ * referto e un tasto per ogni cosa da segnare. Si salva tutto da solo;
  * «Chiudi la partita» la fa entrare nelle statistiche. Chi legge vede solo quello che c'è.
  */
 export default function SchedaGara() {
@@ -328,7 +328,6 @@ export default function SchedaGara() {
 
   const away = match.home === false;
   const empty = !saved || (!closed && !(saved.events || []).length);
-  const nCard = events.filter((e) => ['gialla', 'rossa', 'staff'].includes(e.type)).length;
   const gol = events.filter((e) => e.type === 'gol');
   const conta = (n, uno, piu) => `${n} ${n === 1 ? uno : piu}`;
   const nGialli = Object.keys(gialli).length;
@@ -342,7 +341,7 @@ export default function SchedaGara() {
         {[['home', away ? match.opponent : club.clubName], ['away', away ? club.clubName : match.opponent]].map(([side, name]) => (
           <div key={side}>
             <span className="risultato__squadra">{name}</span>
-            <b className="risultato__gol">{score ? score[side] : '–'}</b>
+            <b className={`risultato__gol ${(side === 'away') === away ? 'risultato__gol--noi' : ''}`}>{score ? score[side] : '–'}</b>
             {editing && (
               <span className="risultato__tasti">
                 <button type="button" aria-label={`Un gol in meno, ${name}`} disabled={!score || !score[side]} onClick={() => bump(side, -1)}><Icon name="minus" /></button>
@@ -481,33 +480,41 @@ export default function SchedaGara() {
       {closed && <div style={{ textAlign: 'right' }}><AutosaveBadge status={autosave} /></div>}
 
       {tab === 'scheda' && (
-        <Card>
-          <Passo n={1} fatto={cambi.length + nCard > 0} titolo="Cambi e cartellini">
-            {riassunto ? <p>{riassunto}.{senzaMinuto > 0 && <span className="ko"> Manca il minuto a {conta(senzaMinuto, 'cambio', 'cambi')}: serve per i minuti giocati.</span>}</p> : (
-              <>
-                <RefertoButtons reading={reading} onPhoto={onRefertoPhoto} />
-                {!lineup?.numbers && <p><small>Senza formazione con i numeri, i nomi andranno scelti a mano.</small></p>}
-                <p style={{ margin: '12px 0 8px' }}>Oppure a mano:</p>
-              </>
-            )}
-            <div className="scelte">
-              {[['cambi', 'Cambi', 'swap'], ['ammoniti', 'Ammoniti', 'yellow'], ['espulsi', 'Espulsi', 'red'], ['staff', 'Staff', 'user']].map(([k, label, segno]) => (
-                <Button key={k} size="sm" variant="secondary" onClick={() => openSheet(k)}>{['yellow', 'red'].includes(segno) ? <Cartellino tone={segno} /> : <Icon name={segno} size={18} />}{label}</Button>
-              ))}
-            </div>
-            {riassunto && <details><summary>Rileggi il referto dalla foto</summary><RefertoButtons done reading={reading} onPhoto={onRefertoPhoto} /></details>}
-          </Passo>
+        <>
+          {!riassunto && (
+            <>
+              <h2 className="sez">Dal referto</h2>
+              <RefertoButtons reading={reading} onPhoto={onRefertoPhoto} />
+              {!lineup?.numbers && <p style={{ margin: '8px 6px 0' }}><small>Senza formazione con i numeri, i nomi andranno scelti a mano.</small></p>}
+            </>
+          )}
 
-          <Passo n={2} fatto={score != null && ourGoals === us} titolo="Marcatori">
-            {!score && <p>Prima il risultato.</p>}
-            {score && us === 0 && !gol.length && <p>Nessun gol da assegnare.</p>}
-            {score && ourGoals > us && <p className="ko">{conta(ourGoals, 'gol assegnato', 'gol assegnati')}, il risultato ne dice {us}: togli quelli in più.</p>}
-            {gol.length > 0 && (
-              <div data-minuti>
+          <h2 className="sez">{riassunto ? 'Cosa è successo' : 'Oppure a mano'}</h2>
+          <div className="tasti">
+            <Tasto icona={<Icon name="ball" size={24} />} nome="Gol" conto={score ? `${ourGoals} di ${us}` : ''} sotto={score ? '' : 'prima il risultato'}
+              fatto={score != null && us > 0 && ourGoals === us} disabled={!score || ourGoals >= us} onClick={() => openSheet('marcatori')} />
+            <Tasto icona={<Icon name="shield" size={24} />} nome="Gol subiti" conto={score ? String(theirs(score)) : ''} sotto={score ? '' : 'prima il risultato'}
+              disabled={!score || (!theirs(score) && !conceded)} onClick={() => { setEvents((v) => pareggiaSubiti(v, theirs(score))); openSheet('subiti'); }} />
+            <Tasto icona={<Icon name="swap" size={24} />} nome="Cambi" conto={cambi.length || ''} onClick={() => openSheet('cambi')} />
+            <Tasto icona={<Cartellino />} nome="Ammoniti" conto={nGialli || ''} onClick={() => openSheet('ammoniti')} />
+            <Tasto icona={<Cartellino tone="red" />} nome="Espulsi" conto={espulsi.size || ''} onClick={() => openSheet('espulsi')} />
+            <Tasto icona={<Icon name="user" size={24} />} nome="Staff" conto={nStaff || ''} onClick={() => openSheet('staff')} />
+          </div>
+
+          <div className="stack" style={{ gap: 0, marginTop: 12 }}>
+            {score && ourGoals > us && <Alert level="error">{conta(ourGoals, 'gol assegnato', 'gol assegnati')}, il risultato ne dice {us}: togli quelli in più.</Alert>}
+            {score && conceded > theirs(score) && <Alert level="error">In Cronologia ci sono {conceded} gol subiti, il risultato ne dice {theirs(score)}: togli quelli in più.</Alert>}
+            {senzaMinuto > 0 && <Alert level="warn">Manca il minuto a {conta(senzaMinuto, 'cambio', 'cambi')}: serve per i minuti giocati. Si scrive toccando «Cambi».</Alert>}
+          </div>
+
+          {gol.length > 0 && (
+            <>
+              <h2 className="sez">I nostri gol</h2>
+              <div className="lista" data-minuti>
                 {gol.map((e) => {
                   const assist = assistDi(events, e.id);
                   return (
-                    <div key={e.id} className="prow prow--flat">
+                    <div key={e.id} className="prow" style={{ cursor: 'default' }}>
                       <span className="prow__body">
                         <span className="prow__name">{e.og ? 'Autogol avversario' : nomi[e.playerId] || '—'}</span>
                         {assist && <span className="prow__meta"><span>assist {nomi[assist.playerId]}</span></span>}
@@ -518,19 +525,10 @@ export default function SchedaGara() {
                   );
                 })}
               </div>
-            )}
-            {score && ourGoals < us && <Button variant="secondary" icon="ball" onClick={() => openSheet('marcatori')}>Chi ha segnato? ({ourGoals} di {us})</Button>}
-          </Passo>
-
-          <Passo n={3} fatto={score != null} titolo="Gol subiti">
-            {!score ? <p>Prima il risultato.</p> : !theirs(score) && !conceded ? <p>Nessuno.</p> : (
-              <>
-                <p>{theirs(score)}, contati dal risultato. Come sono nati è facoltativo.{conceded > theirs(score) && <span className="ko"> In Cronologia ce ne sono {conceded}: togli quelli in più.</span>}</p>
-                <Button size="sm" variant="secondary" onClick={() => { setEvents((v) => pareggiaSubiti(v, theirs(score))); openSheet('subiti'); }}>Come sono nati</Button>
-              </>
-            )}
-          </Passo>
-        </Card>
+            </>
+          )}
+          {riassunto && <details style={{ margin: '4px 6px 0' }}><summary>Rileggi il referto dalla foto</summary><RefertoButtons done reading={reading} onPhoto={onRefertoPhoto} /></details>}
+        </>
       )}
 
       {tab === 'scheda' && club.mvpEnabled !== false && closed && (
@@ -595,11 +593,13 @@ function descrivi(e, nomi) {
   }
 }
 
-function Passo({ n, fatto, titolo, children }) {
+/** Una cosa da segnare: si tocca, si scelgono i nomi, e qui resta quanti sono. */
+function Tasto({ icona, nome, conto, sotto, fatto, ...rest }) {
   return (
-    <section className={`passo ${fatto ? 'passo--fatto' : ''}`}>
-      <span className="passo__n">{fatto ? <Icon name="check" size={18} /> : n}</span>
-      <div><h2>{titolo}</h2>{children}</div>
-    </section>
+    <button type="button" className={`tasto ${fatto ? 'tasto--fatto' : ''}`} {...rest}>
+      <span className="tasto__riga">{icona}{fatto ? <Icon name="check" size={20} /> : null}</span>
+      <b>{nome}</b>
+      {(conto !== '' || sotto) && <small className={conto !== '' ? 'tasto__conto' : undefined}>{conto !== '' ? conto : sotto}</small>}
+    </button>
   );
 }

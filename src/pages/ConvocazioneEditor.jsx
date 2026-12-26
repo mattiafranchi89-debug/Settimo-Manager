@@ -10,7 +10,7 @@ import {
   Alert, Loading, useToast, ConfirmDialog
 } from '../components/ui';
 import Icon from '../components/Icon';
-import { Griglia, Nome, Riga } from '../components/Foglio';
+import { Nome, Reparto, Riga } from '../components/Foglio';
 import {
   GROUPS, groupOf, sortPlayers, fmtShort, fmtTime, fmtDay, capitalize, toInputValue, toDate, plausibleMeeting, CALLUP_STATUS
 } from '../lib/format';
@@ -494,9 +494,7 @@ function Editor() {
         const all = sortPlayers(players.filter((p) => groupOf(p.position) === g.key));
         if (!all.length) return null;
         return (
-          <section key={g.key}>
-            <h2 className="reparto">{g.label} <small>{all.filter((p) => inList.has(p.id)).length} su {all.length}</small></h2>
-            <Griglia label={g.label}>
+          <Reparto key={g.key} titolo={g.label} conto={`${all.filter((p) => inList.has(p.id)).length} su ${all.length}`}>
               {all.map((p) => {
                 const on = inList.has(p.id);
                 const why = stopped[p.id];
@@ -504,12 +502,11 @@ function Editor() {
                 const booked = bucket ? insights[p.id]?.diffidaIn?.includes(bucket) : insights[p.id]?.diffidato;
                 const note = why || [booked && 'diffidato', missed > 0 && `${missed} ${missed === 1 ? 'assenza' : 'assenze'}`].filter(Boolean).join(', ');
                 return (
-                  <Nome key={p.id} stato={on ? (why ? 'out' : 'in') : why ? 'fermo' : 'off'} nota={note} notaTono={why ? '' : 'warn'} segno={on ? 'check' : null}
+                  <Nome key={p.id} stato={on ? (why ? 'out' : 'in') : why ? 'fermo' : 'off'} nota={note} notaTono={why ? '' : 'warn'} levetta={on}
                     aria-pressed={on} onClick={() => toggle(p)}>{nomi[p.id]}</Nome>
                 );
               })}
-            </Griglia>
-          </section>
+          </Reparto>
         );
       })}
 
@@ -542,10 +539,10 @@ function Editor() {
         </>
       )}
 
-      <div className="azioni" style={{ flexWrap: 'wrap', rowGap: 4 }}>
+      <div className="azioni azioni--conta" style={{ flexWrap: 'wrap', rowGap: 4 }}>
         <div className="azioni__testo" role="status" style={{ flex: 'none' }}>
-          <b className={n > max || n < MINIMO ? 'ko' : undefined}>{n}</b> convocati<br />
-          <span className={n > max || n < MINIMO ? 'ko' : undefined}>{n > max ? `togline ${n - max}` : n < MINIMO ? 'troppo pochi' : live && !changed ? 'già inviata' : `massimo ${max}`}</span>
+          <b className={n > max || n < MINIMO ? 'ko' : undefined}>{n}</b>
+          <span className={n > max || n < MINIMO ? 'ko' : undefined}>{n > max ? `togline ${n - max}` : n < MINIMO ? 'troppo pochi' : live && !changed ? 'già inviata' : 'convocati'}</span>
         </div>
         <Button icon={main.icon} variant={live && !changed ? 'secondary' : 'primary'} disabled={busy || !event || !n} style={{ flex: '1 1 0', paddingInline: 12 }} onClick={() => send(main)}>{busy ? 'Salvo…' : main.label}</Button>
         <div className="azioni__altre">
@@ -651,8 +648,8 @@ function Lettura() {
         const list = sortPlayers(called.filter((p) => groupOf(p.position) === g.key));
         if (!list.length) return null;
         return (
-          <section key={g.key}>
-            <h2 className="reparto">{g.label} <small>{list.length}</small></h2>
+          <section key={g.key} className="card quadro">
+            <h2 className="quadro__testa">{g.label}<span>{list.length}</span></h2>
             <ul className="griglia">{list.map((p) => <li key={p.id} className="nome" style={{ cursor: 'default' }}>{nomi[p.id]}</li>)}</ul>
           </section>
         );

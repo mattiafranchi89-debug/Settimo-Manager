@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth';
 import { useCollection, useClub, useDoc, serverTimestamp, where, audit } from '../lib/db';
 import { notifyEvent } from '../lib/notify';
 import { Card, Button, Empty, Loading, useToast, Alert } from '../components/ui';
-import { Griglia, Nome } from '../components/Foglio';
+import { Reparto, Nome } from '../components/Foglio';
 import { GROUPS, groupOf, fmtDay, fmtTime, capitalize, sortPlayers, toDate } from '../lib/format';
 import { nomiCorti } from '../lib/nomi';
 import { useTestata } from '../lib/testata';
@@ -157,9 +157,7 @@ function Foglio({ session, squad }) {
         const list = sortPlayers(players.filter((p) => groupOf(p.position) === g.key));
         if (!list.length) return null;
         return (
-          <section key={g.key}>
-            <h2 className="reparto">{g.label}</h2>
-            <Griglia label={g.label}>
+          <Reparto key={g.key} titolo={g.label} conto={`${list.filter((p) => !absent[p.id]).length} su ${list.length}`}>
               {list.map((p) => {
                 const st = absent[p.id];
                 return (
@@ -169,8 +167,7 @@ function Foglio({ session, squad }) {
                   </Nome>
                 );
               })}
-            </Griglia>
-          </section>
+          </Reparto>
         );
       })}
       {absentCount > 2 && (
