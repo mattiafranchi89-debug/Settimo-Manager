@@ -1,13 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import Icon from '../components/Icon';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { deleteField } from 'firebase/firestore';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, createDocument, newId, updateDocument, setDocument, serverTimestamp, where, orderBy, limit } from '../lib/db';
 import { Card, Button, Field, Input, Select, Sheet, Badge, Empty, Loading, useToast, Alert, Textarea, Kpi, ConfirmDialog } from '../components/ui';
-import { sortPlayers, fmtDate, fmtShort, euro, positionLabel, capitalize, toDate } from '../lib/format';
-import { inNome } from '../lib/nomi';
-import { settled } from '../lib/salva';
+import { sortPlayers, fmtDate, fmtShort, euro, positionLabel, capitalize } from '../lib/format';
 import { can } from '../lib/permissions';
 import { refreshStats } from '../lib/stats';
 import { deleteOne } from '../lib/remove';
@@ -21,36 +17,8 @@ import { StaffDiscipline } from '../components/Discipline';
 import StaffRefertiScan from '../components/StaffRefertiScan';
 import { REFERTO_ROLES } from '../lib/referto';
 import StatsShare from '../components/StatsShare';
-import { Riga } from '../components/Foglio';
-import Cammino from '../components/Cammino';
 
 /* ============================== STATISTICHE ============================== */
-/** Le classifiche a un tocco; tutte le colonne insieme stanno in «Tabella». */
-const VISTE = [['goals', 'Gol'], ['appearances', 'Presenze'], ['minutes', 'Minuti'], ['att', 'Allen.']];
-const PRIMI = 8;
-
-/** Chi è davanti in una voce, con la barra per confrontare. Chi è a zero non compare. */
-function Primi({ rows, chiave }) {
-  const [tutti, setTutti] = useState(false);
-  const list = rows.filter((r) => r[chiave] > 0);
-  if (!list.length) return <Card><Empty title="Ancora nessun numero">Arrivano dalle schede gara chiuse e dalle presenze salvate.</Empty></Card>;
-  const max = Math.max(...list.map((r) => r[chiave]));
-  return (
-    <div className="card primi">
-      <ol>
-        {(tutti ? list : list.slice(0, PRIMI)).map((r) => (
-          <li key={r.id}>
-            <span>{inNome(r.fullName)}</span>
-            <b>{r[chiave]}{chiave === 'att' && <small> ({r.attPct}%)</small>}</b>
-            <i><i style={{ width: `${(r[chiave] / max) * 100}%` }} /></i>
-          </li>
-        ))}
-      </ol>
-      {list.length > PRIMI && <Button size="sm" variant="ghost" onClick={() => setTutti((v) => !v)}>{tutti ? 'Mostra solo i primi' : `Vedi tutti e ${list.length}`}</Button>}
-    </div>
-  );
-}
-
 export function Statistiche() {
   const { user } = useAuth();
   const { club } = useClub();
@@ -82,13 +50,12 @@ export function Statistiche() {
     { key: 'appearances', label: 'Pres.' },
     { key: 'minutes', label: 'Min.' },
     { key: 'goals', label: 'Gol' },
-    { key: 'ammTot', label: 'Amm. camp.·coppa' },
-    { key: 'espTot', label: 'Esp. camp.·coppa' },
+    { key: 'ammTot', label: '🟨 Camp.·Coppa' },
+    { key: 'espTot', label: '🟥 Camp.·Coppa' },
     { key: 'att', label: 'Allen.' }
   ];
   const [sortBy, setSortBy] = useState('goals');
   const [desc, setDesc] = useState(true);
-  const [tabella, setTabella] = useState(false);
 
   const sortOn = (key) => {
     if (key === sortBy) { setDesc((d) => !d); return; }
@@ -130,30 +97,21 @@ export function Statistiche() {
 
   return (
     <>
-      <div className="mese__testa">
-        <h1>Statistiche</h1>
-        {canShare && rows.length > 0 && <button type="button" className="tondo" aria-label="Manda alla squadra" onClick={() => setSharing(true)}><Icon name="send" size={22} /></button>}
+      <div className="pagehead">
+        <div><h1>Statistiche</h1><p>{matches} gare ufficiali chiuse · {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute</p></div>
+        <div className="btnrow">
+          {canShare && rows.length > 0 && <Button size="sm" variant="secondary" onClick={() => setSharing(true)}>📤 Manda alla squadra</Button>}
+          {canRecalc && <Button size="sm" variant="secondary" onClick={recalc} disabled={busy}>↻ Ricalcola</Button>}
+        </div>
       </div>
 
-      <Cammino club={club} />
-
-      <h2 className="sez">I giocatori</h2>
-      <div className="subtabs" role="group" aria-label="Cosa confrontare">
-        {VISTE.map(([k, l]) => (
-          <button key={k} type="button" aria-pressed={!tabella && sortBy === k} className={`subtab ${!tabella && sortBy === k ? 'subtab--on' : ''}`} onClick={() => { setTabella(false); setSortBy(k); setDesc(true); }}>{l}</button>
-        ))}
-        <button type="button" aria-pressed={tabella} className={`subtab ${tabella ? 'subtab--on' : ''}`} onClick={() => setTabella(true)}>Tabella</button>
+      <div className="grid grid--kpi">
+        <Kpi value={totals.goals} label="Gol dei giocatori in rosa" accent />
+        <Kpi value={totals.minutes} label="Minuti giocati" />
+        <Kpi value={`${totals.yellow} · ${totals.yellowCup}`} label="Ammonizioni camp. · coppa" />
+        <Kpi value={`${totals.red} · ${totals.redCup}`} label="Espulsioni camp. · coppa" />
       </div>
 
-      {!tabella && <Primi rows={rows} chiave={sortBy} />}
-      {tabella && (
-        <>
-          <div className="grid grid--kpi" style={{ marginBottom: 12 }}>
-            <Kpi value={totals.goals} label="Gol dei giocatori in rosa" accent />
-            <Kpi value={totals.minutes} label="Minuti giocati" />
-            <Kpi value={`${totals.yellow} · ${totals.yellowCup}`} label="Ammonizioni camp. · coppa" />
-            <Kpi value={`${totals.red} · ${totals.redCup}`} label="Espulsioni camp. · coppa" />
-          </div>
       <Card>
         <div className="tablewrap">
           <table className="data">
@@ -161,7 +119,7 @@ export function Statistiche() {
               <tr>
                 {COLS.map((c) => (
                   <th key={c.key} onClick={() => sortOn(c.key)}
-                    style={{ cursor: 'pointer', color: sortBy === c.key ? 'var(--red-text)' : undefined, userSelect: 'none' }}>
+                    style={{ cursor: 'pointer', color: sortBy === c.key ? 'var(--red)' : undefined, userSelect: 'none' }}>
                     {c.label}{sortBy === c.key ? (desc ? ' ↓' : ' ↑') : ''}
                   </th>
                 ))}
@@ -170,7 +128,7 @@ export function Statistiche() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{inNome(r.fullName)}</td>
+                  <td>{r.fullName}</td>
                   <td>{r.appearances || 0}{r.friendly?.appearances ? <small style={{ color: 'var(--muted)' }}> +{r.friendly.appearances}</small> : null}</td>
                   <td>{r.minutes || 0}</td>
                   <td>{r.goals || 0}{r.friendly?.goals ? <small style={{ color: 'var(--muted)' }}> +{r.friendly.goals}</small> : null}</td>
@@ -183,20 +141,13 @@ export function Statistiche() {
           </table>
         </div>
       </Card>
-        </>
-      )}
-      <details style={{ margin: '4px 6px 0' }}>
-        <summary>{matches} gare ufficiali chiuse, {Math.max(0, ...rows.map((r) => r.totalTrainings || 0))} sedute. Come si contano</summary>
-      <p><small>Nella tabella tocca un'intestazione per ordinare, toccala di nuovo per invertire. Presenze, minuti, gol e cartellini vengono dalla scheda gara di ogni partita ufficiale chiusa (campionato e coppa); le amichevoli sono a parte, in grigio («+1»). Chi entra dalla panchina ha sempre la presenza, anche nel recupero. Gli allenamenti contano solo le sedute già svolte, e ogni assenza pesa allo stesso modo (anche giustificata o per infortunio). Il ricalcolo riparte sempre da zero: puoi lanciarlo quante volte vuoi.</small></p>
-
-        {canRecalc && <Button icon="refresh" size="sm" variant="secondary" onClick={recalc} disabled={busy}>Ricalcola</Button>}
-      </details>
+      <p><small>Tocca un'intestazione per ordinare, toccala di nuovo per invertire. Presenze, minuti, gol e cartellini vengono dalla scheda gara di ogni partita ufficiale chiusa (campionato e coppa); le amichevoli sono a parte, in grigio («+1»). Chi entra dalla panchina ha sempre la presenza, anche nel recupero. Gli allenamenti contano solo le sedute già svolte, e ogni assenza pesa allo stesso modo (anche giustificata o per infortunio). Il ricalcolo riparte sempre da zero: puoi lanciarlo quante volte vuoi.</small></p>
 
       {seesStaff && (
         <Card title="Staff · ammonizioni e squalifiche"
-          action={REFERTO_ROLES.includes(user?.role) && <Button icon="doc" size="sm" variant="secondary" onClick={() => setScanOpen(true)}>Dai referti</Button>}>
+          action={REFERTO_ROLES.includes(user?.role) && <Button size="sm" variant="secondary" onClick={() => setScanOpen(true)}>📄 Dai referti</Button>}>
           <StaffDiscipline people={staffPeople} />
-          <p style={{ marginTop: 12 }}><small>Le ammonizioni dello staff si segnano nella scheda gara («Staff») o arrivano dal referto: in campionato il comunicato le pubblica solo dalla diffida in poi. Squalifiche e inibizioni arrivano dai comunicati CRL, controllati più volte al giorno. Soglie come per i giocatori, campionato e coppa separati; una squalifica a gare si sconta giocando le gare di quella competizione, una «fino al» vale per ogni gara.</small></p>
+          <p style={{ marginTop: 12 }}><small>Le ammonizioni dello staff si segnano nella scheda gara («🟨 Staff») o arrivano dal referto: in campionato il comunicato le pubblica solo dalla diffida in poi. Squalifiche e inibizioni arrivano dai comunicati CRL, controllati più volte al giorno. Soglie come per i giocatori, campionato e coppa separati; una squalifica a gare si sconta giocando le gare di quella competizione, una «fino al» vale per ogni gara.</small></p>
         </Card>
       )}
       {scanOpen && <StaffRefertiScan club={club} user={user} toast={toast} onClose={() => setScanOpen(false)} />}
@@ -243,8 +194,8 @@ export function Documenti() {
       <div className="pagehead">
         <div><h1>Documenti</h1><p>{docs.length} registrati · {expired.length} scaduti · {expiringSoon.length} in scadenza</p></div>
         <div className="btnrow">
-          <Button icon="up" size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=documenti')}>Importa</Button>
-          <Button icon="plus" size="sm" onClick={() => setAdding(true)}>Documento</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=documenti')}>⬆ Importa</Button>
+          <Button size="sm" onClick={() => setAdding(true)}>＋ Documento</Button>
         </div>
       </div>
 
@@ -269,7 +220,7 @@ export function Documenti() {
                   <span className="prow__meta"><span>{p?.fullName || 'Società'}</span>{d.expiresAt && <span>{stateLabel === 'Scaduto' ? 'Scaduto il' : 'Scade'} {fmtDate(d.expiresAt)}</span>}</span>
                 </span>
                 <Badge tone={stateTone}>{stateLabel}</Badge>
-                {canDelete && <button className="iconbtn" aria-label="Elimina documento" onClick={() => setRemoving(d)}><Icon name="trash" size={20} /></button>}
+                {canDelete && <button className="iconbtn" aria-label="Elimina documento" onClick={() => setRemoving(d)}>🗑</button>}
               </div>
             );
           })}
@@ -290,6 +241,17 @@ export function Documenti() {
     </>
   );
 }
+
+/**
+ * Aspetta il salvataggio. Senza rete la risposta arriva solo al ritorno della
+ * linea, ma il dato è già in coda sul telefono: lo si dice e si va avanti,
+ * invece di lasciare la finestra aperta (e la voce registrata due volte).
+ */
+const settled = async (saving) => {
+  if (navigator.onLine !== false) { await saving; return ''; }
+  saving.catch(() => {});
+  return 'Senza rete: salvato sul telefono, parte appena torna la linea';
+};
 
 /** Un salvataggio alla volta, con lo stesso codice finché la finestra è aperta: il doppio tocco non raddoppia. */
 function useSaveOnce(path, onSave) {
@@ -385,113 +347,65 @@ export function QuoteMulte() {
     setAdding(null);
   };
 
-  const nameOf = (row) => inNome(players.find((x) => x.id === row.playerId)?.fullName || 'Giocatore non più in rosa');
   const [settling, setSettling] = useState('');
   const settle = async (kind, row) => {
     setSettling(row.id);
     try {
-      const msg = await settled(updateDocument(kind, row.id, { status: 'saldato', settledAt: serverTimestamp(), settledBy: user.uid }));
-      toast(msg || `Saldata: ${nameOf(row)}, ${euro(row.amount)}`, 'ok', { annulla: () => reopen(kind, row) });
+      toast(await settled(updateDocument(kind, row.id, { status: 'saldato', settledAt: serverTimestamp(), settledBy: user.uid })) || 'Segnato come saldato');
     } catch (e) { toast(errorText(e), 'error'); }
     setSettling('');
   };
-  // Un tocco sbagliato si annulla: la voce torna esattamente com'era.
-  const reopen = async (kind, row) => {
-    try {
-      toast(await settled(updateDocument(kind, row.id, { status: row.status || 'aperto', settledAt: deleteField(), settledBy: deleteField() })) || 'Tornata fra quelle da incassare');
-    } catch (e) { toast(errorText(e), 'error'); }
-  };
 
-  const [detail, setDetail] = useState(null);
-  const [openPaid, setOpenPaid] = useState(false);
+  if (loading) return <Loading />;
 
-  if (loading || loadingPlayers) return <Loading />;
-
-  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
-  const byName = (a, b) => nameOf(a.row).localeCompare(nameOf(b.row), 'it');
-  const split = (kind, list) => list.map((row) => ({ kind, row })).sort(byName);
-  const isPaid = (x) => x.row.status === 'saldato';
-  const quote = split('payments', visiblePayments);
-  const multe = split('fines', visibleFines);
-  const todo = [['Quote da incassare', quote, 'Nessuna quota da incassare'], ['Multe da incassare', multe, 'Nessuna multa da incassare']];
-  const paid = [...quote, ...multe].filter(isPaid).sort(byName);
-  const total = (list) => euro(list.filter((x) => !isPaid(x)).reduce((s, x) => s + x.row.amount, 0));
-
-  const voce = ({ row, kind }) => {
-    const done = row.status === 'saldato';
-    const due = toDate(row.dueDate);
-    const late = due && due < today0;
-    const Body = canManage ? 'button' : 'span';
+  const Row = ({ r, kind }) => {
+    const p = players.find((x) => x.id === r.playerId);
     return (
-      <div key={row.id} className="prow" style={{ cursor: 'default' }}>
-        <Body className="prow__body prow__apri" {...(canManage ? { type: 'button', onClick: () => setDetail({ row, kind }) } : {})}>
-          <span className="prow__name">{nameOf(row)}</span>
-          <span className="prow__meta">
-            <b>{euro(row.amount)}</b><span>{row.reason || row.category}</span>
-            {done ? row.settledAt && <span>Saldata il {fmtDate(row.settledAt)}</span>
-              : due && <span className={late ? 'tardi' : undefined}>{late ? 'Scaduta il' : 'Entro'} {fmtDate(due)}</span>}
-          </span>
-        </Body>
-        {canManage && !done && <Button size="sm" variant="secondary" disabled={settling === row.id} aria-label={`Saldato: ${nameOf(row)}, ${euro(row.amount)}`} onClick={() => settle(kind, row)}>Saldato</Button>}
+      <div className="prow">
+        <span className="prow__body">
+          <span className="prow__name">{p?.fullName || '—'}</span>
+          <span className="prow__meta"><span>{r.reason || r.category}</span>{r.dueDate && <span>Entro {fmtDate(r.dueDate)}</span>}</span>
+        </span>
+        <div className="btnrow" style={{ gap: 6 }}>
+          <Badge tone={r.status === 'saldato' ? 'green' : 'orange'}>{euro(r.amount)}</Badge>
+          {canManage && r.status !== 'saldato' && <Button size="sm" variant="ghost" disabled={settling === r.id} onClick={() => settle(kind, r)}>Saldato</Button>}
+          {canManage && <button className="iconbtn" aria-label="Elimina" onClick={() => setRemoving({ row: r, kind, name: p?.fullName })}>🗑</button>}
+        </div>
       </div>
     );
   };
 
+  const open = (list) => list.filter((r) => r.status !== 'saldato');
+
   return (
     <>
       <div className="pagehead">
-        <div><h1>Quote e multe</h1></div>
-        {canManage && (
-          <div className="btnrow">
-            <Button icon="plus" size="sm" onClick={() => setAdding('payments')}>Quota</Button>
-            <Button icon="plus" size="sm" variant="secondary" onClick={() => setAdding('fines')}>Multa</Button>
-          </div>
-        )}
+        <div><h1>Quote e multe</h1><p>{open(visiblePayments).length} quote aperte · {open(visibleFines).length} multe aperte</p></div>
       </div>
-
-      <div className="grid grid--kpi">
-        <Kpi value={total(quote)} label="Quote da incassare" accent />
-        <Kpi value={total(multe)} label="Multe da incassare" />
-      </div>
-
-      {todo.map(([title, list, none]) => {
-        const open = list.filter((x) => !isPaid(x));
-        return (
-          <Fragment key={title}>
-            <h2 className="sez">{title}{open.length ? ` · ${open.length}` : ''}</h2>
-            <div className="lista">{open.length ? open.map(voce) : <Riga icon="check" title={none} />}</div>
-          </Fragment>
-        );
-      })}
-
-      {paid.length > 0 && (
-        <>
-          <button className="grouphead grouphead--toggle" style={{ marginTop: 24 }} aria-expanded={openPaid} onClick={() => setOpenPaid((v) => !v)}>
-            <Icon name={openPaid ? 'giu' : 'dx'} size={20} /><span>Già saldate</span> <small>{paid.length}</small>
-          </button>
-          {openPaid && <div className="lista">{paid.map(voce)}</div>}
-        </>
-      )}
 
       {canManage && (
-        <div className="btnrow" style={{ marginTop: 24 }}>
-          <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=quote')}>Importa quote</Button>
-          <Button icon="up" size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=multe')}>Importa multe</Button>
+        <div className="btnrow" style={{ marginBottom: 12 }}>
+          <Button size="sm" onClick={() => setAdding('payments')}>＋ Quota</Button>
+          <Button size="sm" variant="secondary" onClick={() => setAdding('fines')}>＋ Multa</Button>
+          <Button size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=quote')}>⬆ Importa quote</Button>
+          <Button size="sm" variant="ghost" onClick={() => navigate('/importa?tipo=multe')}>⬆ Importa multe</Button>
         </div>
       )}
 
-      {/* L'eliminazione sta dentro la voce: nell'elenco si toccava per sbaglio. */}
-      {detail && (
-        <Sheet title={detail.kind === 'fines' ? 'Multa' : 'Quota'} onClose={() => setDetail(null)}>
-          <div className="lista" style={{ marginBottom: 16 }}>
-            <Riga icon="user" title={nameOf(detail.row)} />
-            <Riga icon="wallet" title={euro(detail.row.amount)} sub={detail.row.reason || detail.row.category} />
-            {detail.row.dueDate && <Riga icon="cal" title={`Scadenza ${fmtDate(detail.row.dueDate)}`} />}
-            <Riga icon={detail.row.status === 'saldato' ? 'check' : 'clock'} title={detail.row.status === 'saldato' ? `Saldata${detail.row.settledAt ? ` il ${fmtDate(detail.row.settledAt)}` : ''}` : 'Da incassare'} />
-          </div>
-          <Button variant="danger" icon="trash" onClick={() => { setRemoving({ ...detail, name: nameOf(detail.row) }); setDetail(null); }}>Elimina</Button>
-        </Sheet>
-      )}
+      <div className="grid grid--kpi">
+        <Kpi value={euro(open(visiblePayments).reduce((s, r) => s + r.amount, 0))} label="Quote da incassare" accent />
+        <Kpi value={euro(open(visibleFines).reduce((s, r) => s + r.amount, 0))} label="Multe aperte" />
+        <Kpi value={visiblePayments.filter((r) => r.status === 'saldato').length} label="Quote saldate" />
+        <Kpi value={visibleFines.filter((r) => r.status === 'saldato').length} label="Multe saldate" />
+      </div>
+
+      <div className="grouphead">Quote</div>
+      {visiblePayments.length === 0 ? <Card><Empty title="Nessuna quota registrata" /></Card>
+        : <div className="plist">{visiblePayments.map((r) => <Row key={r.id} r={r} kind="payments" />)}</div>}
+
+      <div className="grouphead">Multe</div>
+      {visibleFines.length === 0 ? <Card><Empty title="Nessuna multa registrata" /></Card>
+        : <div className="plist">{visibleFines.map((r) => <Row key={r.id} r={r} kind="fines" />)}</div>}
 
       {adding && <MoneyForm kind={adding} players={players} onSave={(f, id) => add(adding, f, id)} onClose={() => setAdding(null)} />}
 
@@ -533,7 +447,7 @@ function MoneyForm({ kind, players, onSave, onClose }) {
             : ['Quota associativa stagionale', 'Kit gara', 'Trasferta', 'Altro']} />
       </Field>
       <div className="row2">
-        <Field label="Importo (€)" error={validAmount ? undefined : 'Serve un importo maggiore di zero.'}><Input inputMode="decimal" value={form.amount} onChange={set('amount')} /></Field>
+        <Field label="Importo (€)" error={validAmount ? undefined : 'Serve un importo maggiore di zero.'}><Input type="number" min="0.5" step="0.5" value={form.amount} onChange={set('amount')} /></Field>
         <Field label="Scadenza"><Input type="date" value={form.dueDate} onChange={set('dueDate')} /></Field>
       </div>
       <div className="btnrow">

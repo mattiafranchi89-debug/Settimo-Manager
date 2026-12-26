@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Card, Badge } from './ui';
-import Icon from './Icon';
 import { capitalize } from '../lib/format';
 
 // Programma giorno per giorno della sosta natalizia (20 dicembre 2026 –
@@ -9,10 +8,10 @@ import { capitalize } from '../lib/format';
 // CRL: si aggiorna da repository, senza toccare gli eventi in Firestore.
 // Dopo l'ultimo giorno la sezione sparisce da sola.
 const TYPES = {
-  campionato: { icon: 'ball', tone: 'green' },
-  amichevole: { icon: 'users', tone: 'blue' },
-  allenamento: { icon: 'watch', tone: 'orange' },
-  riposo: { icon: 'moon', tone: 'grey' }
+  campionato: { icon: '⚽', tone: 'green' },
+  amichevole: { icon: '🤝', tone: 'blue' },
+  allenamento: { icon: '🏃', tone: 'orange' },
+  riposo: { icon: '😴', tone: 'grey' }
 };
 
 const isoToday = () =>
@@ -23,9 +22,8 @@ const fmtDay = (iso) =>
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome'
   }).format(new Date(`${iso}T12:00:00`)));
 
-export default function SostaNatalizia({ aperta = false }) {
+export default function SostaNatalizia() {
   const [data, setData] = useState(null);
-  const [open, setOpen] = useState(aperta);
 
   useEffect(() => {
     let alive = true;
@@ -41,22 +39,21 @@ export default function SostaNatalizia({ aperta = false }) {
   if (today > data.to) return null;
 
   return (
-    <>
-    <button type="button" className="grouphead grouphead--toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-      <Icon name={open ? 'giu' : 'dx'} size={20} /><span>{data.title}</span>
-    </button>
-    {open && <Card>
-      <small>Da {fmtDay(data.from).toLowerCase()} a {fmtDay(data.to).toLowerCase()}</small>
-      <div>
+    <Card>
+      <div className="grouphead" style={{ marginTop: 0 }}>
+        🎄 {data.title} <small>{fmtDay(data.from)} – {fmtDay(data.to)}</small>
+      </div>
+      <div className="plist">
         {data.days.map((d) => {
           const t = TYPES[d.type] || TYPES.riposo;
           const isToday = d.date === today;
           const past = d.date < today;
           return (
-            <div key={d.date} className={`prow prow--flat ${past ? 'prow--past' : ''}`} aria-current={isToday ? 'date' : undefined}>
-              <span className="prow__num"><Icon name={t.icon} size={20} /></span>
+            <div key={d.date} className="prow"
+              style={{ ...(past ? { opacity: .55 } : {}), ...(isToday ? { outline: '2px solid var(--accent, #D40000)', outlineOffset: -2 } : {}) }}>
+              <span className="prow__num">{t.icon}</span>
               <span className="prow__body">
-                <span className="prow__name">{fmtDay(d.date)}{isToday ? <Badge tone="green">oggi</Badge> : ''}</span>
+                <span className="prow__name">{fmtDay(d.date)}{isToday ? ' · oggi' : ''}</span>
                 {d.detail && <span className="prow__meta"><span>{d.detail}</span></span>}
               </span>
               <Badge tone={t.tone}>{d.label}</Badge>
@@ -64,7 +61,6 @@ export default function SostaNatalizia({ aperta = false }) {
           );
         })}
       </div>
-    </Card>}
-    </>
+    </Card>
   );
 }
