@@ -1,6 +1,8 @@
 /* ==========================================================================
    Settimo Milanese Team Manager — design tokens
-   White dominant, red for action. Built for a phone held on a touchline.
+   Stile «Settimana» (dicembre 2026): fondo chiaro, riquadri bianchi molto
+   arrotondati, blu notte per testo e scelte, rosso per l'azione. Un carattere solo.
+   Pensato per un telefono tenuto a bordo campo.
 
    Guida di stile, in breve:
    - Rosso: marchio e azione principale (un solo pulsante rosso per schermata).
@@ -13,28 +15,28 @@
    ========================================================================== */
 
 :root {
-  --red: #D40000;          /* fondi: marchio e azione principale */
-  --red-dark: #A80000;
-  --red-text: #D40000;     /* testi e icone rosse */
+  --red: #D2000F;          /* fondi: marchio e azione principale */
+  --red-dark: #A8000C;
+  --red-text: #C4000B;     /* testi e icone rosse */
   --red-soft: #FDECEC;
   --err: #A80000;          /* assente, squalificato, errore */
-  --ink: #1F2937;
-  --ink-soft: #4B5563;
-  --muted: #4B5563;
-  --line: #D1D5DB;
-  --line-soft: #E5E7EB;
-  --line-strong: #6B7280;  /* bordo di campi e pulsanti */
-  --tile: #1F2937; --tile-ink: #FFFFFF;
-  --grey-50: #F3F4F6;
+  --ink: #14213D;
+  --ink-soft: #33415C;
+  --muted: #46536B;
+  --line: #C6D0DC;
+  --line-soft: #DDE4EC;
+  --line-strong: #5B6880;  /* bordo di campi e pulsanti */
+  --tile: #14213D; --tile-ink: #FFFFFF;
+  --grey-50: #EEF2F6;
   --surface: #FFFFFF;
-  --bg: #F7F7F8;
+  --bg: #E6ECF2;
 
   --green: #166534; --green-bg: #E7F6EC; --green-fill: #166534;
-  --err-fill: #A80000; --grey-fill: #4B5563;   /* fondi pieni con testo bianco, come --green-fill */
+  --err-fill: #A80000; --grey-fill: #46536B;   /* fondi pieni con testo bianco, come --green-fill */
   --orange: #92400E; --orange-bg: #FEF3E2;
   --blue: #1D4ED8;  --blue-bg: #E8EEFD;
   --purple: #6D28D9; --purple-bg: #F1EAFD;
-  --grey: #4B5563;  --grey-bg: #F0F1F3;
+  --grey: #46536B;  --grey-bg: #EAEFF4;
 
   --fs-data: 46px;   /* il dato che conta */
   --fs-title: 28px;  /* titolo di pagina */
@@ -43,13 +45,13 @@
   --fs-small: 14px;  /* informazioni secondarie */
   --fs-tiny: 12px;   /* solo barra in basso e disegni */
 
-  --r-sm: 6px; --r: 10px; --r-lg: 16px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
-  --shadow-lg: 0 8px 28px rgba(16, 24, 40, .16);
-  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Barlow Condensed', 'Arial Narrow', var(--sans);
-  --header-h: 56px;
-  --tabbar-h: 62px;
+  --r-sm: 10px; --r: 16px; --r-lg: 28px;
+  --shadow: none;
+  --shadow-lg: 0 12px 32px rgba(20, 33, 61, .22);
+  --sans: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display: var(--sans);
+  --header-h: 64px;
+  --tabbar-h: 70px;
 }
 
 [data-theme='dark'] {
@@ -58,22 +60,22 @@
   --red-text: #FF7A7A;
   --red-soft: #3A1414;
   --err: #FCA5A5;
-  --ink: #F3F4F6;
-  --ink-soft: #D1D5DB;
-  --muted: #B3BAC5;
-  --line: #4B5563;
-  --line-soft: #2B3341;
-  --line-strong: #9CA3AF;
-  --tile: #374151; --tile-ink: #F3F4F6;
-  --grey-50: #1B212B;
-  --surface: #141A22;
-  --bg: #0D1117;
+  --ink: #F2F5F9;
+  --ink-soft: #D3DBE6;
+  --muted: #AEBACB;
+  --line: #3B4A66;
+  --line-soft: #253149;
+  --line-strong: #8E9CB3;
+  --tile: #33425F; --tile-ink: #F2F5F9;
+  --grey-50: #1E293F;
+  --surface: #162036;
+  --bg: #0C1322;
   --green: #4ADE80; --green-bg: #12281B; --green-fill: #15803D;
   --orange: #FBBF24; --orange-bg: #2E2311;
   --blue: #9DB8FF;  --blue-bg: #16203A;
   --purple: #C4A5FF; --purple-bg: #241A38;
-  --grey: #D1D5DB;  --grey-bg: #1B212B;
-  --shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  --grey: #D3DBE6;  --grey-bg: #22304A;
+  --shadow: none;
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, .6);
 }
 
@@ -93,7 +95,7 @@ body {
 }
 
 h1, h2, h3, h4 { margin: 0 0 .4em; line-height: 1.2; font-weight: 700; }
-h1 { font-family: var(--display); font-size: var(--fs-title); letter-spacing: .01em; }
+h1 { font-family: var(--display); font-size: var(--fs-title); letter-spacing: -.02em; }
 h2 { font-size: var(--fs-head); }
 h3 { font-size: var(--fs-body); }
 p { margin: 0 0 .8em; }
@@ -114,12 +116,11 @@ small { font-size: var(--fs-small); color: var(--muted); }
   height: var(--header-h);
   display: flex; align-items: center; gap: 10px;
   padding: 0 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg);
 }
-.topbar__logo { height: 34px; width: auto; object-fit: contain; }
+.topbar__logo { height: 44px; width: auto; object-fit: contain; }
 .topbar__titles { line-height: 1.1; flex: 1; min-width: 0; }
-.topbar__club { font-family: var(--display); font-size: var(--fs-head); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.topbar__club { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 .topbar__meta { font-size: var(--fs-small); line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Pagine interne: freccia per tornare e titolo al posto dello stemma. */
 .topbar__back { width: 44px; height: 44px; margin-left: -12px; flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--r); }
@@ -149,18 +150,20 @@ small { font-size: var(--fs-small); color: var(--muted); }
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  display: flex; background: var(--surface); border-top: 1px solid var(--line);
+  display: flex; background: var(--surface);
 }
 /* Ogni voce prende lo spazio della sua parola: «I miei numeri» resta intero anche a 360 px. */
 .tabbar a, .tabbar button {
   flex: 1 1 auto;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
-  background: none; border: 0; border-top: 3px solid transparent; margin-top: -1px; padding: 2px 2px 4px; cursor: pointer;
+  background: none; border: 0; padding: 4px 2px; cursor: pointer;
   color: var(--ink-soft); text-decoration: none; font-family: inherit; font-size: var(--fs-tiny); font-weight: 600; letter-spacing: -.01em;
 }
 .tabbar span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Dove sono: rosso, più scuro e con il filo sopra. Non solo il colore. */
-.tabbar .active { color: var(--red-text); border-top-color: var(--red-text); }
+/* Dove sono: rosso, più marcato e con la pastiglia dietro all'icona. Non solo il colore. */
+.tabbar__segno { display: grid; place-items: center; width: 52px; height: 32px; border-radius: 16px; transition: background .15s ease; }
+.tabbar .active { color: var(--red-text); font-weight: 700; }
+.tabbar .active .tabbar__segno { background: var(--red-soft); }
 
 /* Pagine di lavoro (convocazione, formazione, scheda gara): al posto della barra c'è l'azione. */
 [data-lavoro] { --piede: 84px; }
@@ -202,13 +205,13 @@ small { font-size: var(--fs-small); color: var(--muted); }
 .kpi { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px; }
 .kpi__value { font-family: var(--display); font-size: var(--fs-title); font-weight: 700; line-height: 1; }
 .kpi__label { font-size: var(--fs-small); color: var(--muted); margin-top: 4px; }
-.kpi--accent { border-left: 4px solid var(--red); }
+.kpi--accent .kpi__value { color: var(--red-text); }
 
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 48px; padding: 10px 16px; border-radius: var(--r);
-  font-family: var(--sans); font-size: var(--fs-body); font-weight: 600;
+  min-height: 48px; padding: 10px 20px; border-radius: 999px;
+  font-family: var(--sans); font-size: var(--fs-body); font-weight: 700;
   border: 1px solid transparent; cursor: pointer; text-decoration: none;
   transition: background .12s ease, border-color .12s ease;
 }
@@ -216,6 +219,7 @@ small { font-size: var(--fs-small); color: var(--muted); }
 .btn--primary { background: var(--red); color: #fff; }
 .btn--primary:hover:not(:disabled) { background: var(--red-dark); }
 .btn--secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.card .btn--secondary { background: var(--grey-bg); border-color: transparent; }
 .btn--secondary:hover:not(:disabled) { background: var(--grey-50); }
 .btn--ghost { background: transparent; color: var(--ink); padding-inline: 10px; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .btn--ghost:hover:not(:disabled) { background: var(--grey-50); }
@@ -262,13 +266,12 @@ small { font-size: var(--fs-small); color: var(--muted); }
 .plist { display: flex; flex-direction: column; gap: 8px; }
 .grouphead {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 16px 0 8px;
-  font-family: var(--display); font-size: var(--fs-head); font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
-  padding-bottom: 5px; border-bottom: 2px solid var(--red);
+  font-size: var(--fs-head); font-weight: 700; padding: 0 6px 4px;
 }
 .grouphead small { font-family: var(--sans); letter-spacing: 0; }
 button.grouphead.grouphead--toggle {
-  background: none; border: none; border-bottom: 2px solid var(--red);
-  width: 100%; min-height: 44px; padding: 0 0 5px; cursor: pointer; color: inherit; text-align: left; align-items: center;
+  background: none; border: none;
+  width: 100%; min-height: 44px; padding: 0 6px 4px; cursor: pointer; color: inherit; text-align: left; align-items: center;
   -webkit-appearance: none; appearance: none;
 }
 
@@ -314,16 +317,17 @@ button.grouphead.grouphead--toggle {
 .prow__apri { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 span.prow__apri { cursor: default; }
 .prow__num {
-  width: 32px; height: 32px; border-radius: 8px; background: var(--tile); color: var(--tile-ink);
-  display: grid; place-items: center; font-family: var(--display); font-size: var(--fs-body); font-weight: 700; flex: 0 0 auto;
+  width: 40px; height: 36px; border-radius: 12px; background: var(--tile); color: var(--tile-ink);
+  display: grid; place-items: center; font-family: var(--display); font-size: var(--fs-small); font-weight: 700; flex: 0 0 auto;
 }
 
 /* ---------- alerts ---------- */
 .alert { display: flex; gap: 9px; padding: 10px 12px; border-radius: var(--r); font-size: var(--fs-small); margin-bottom: 8px; }
-.alert--error { background: var(--red-soft); color: var(--err); border-left: 4px solid var(--red); }
-.alert--warn { background: var(--orange-bg); color: var(--orange); border-left: 4px solid var(--orange); }
-.alert--info { background: var(--grey-bg); color: var(--ink-soft); border-left: 4px solid var(--line); }
-.alert--ok { background: var(--green-bg); color: var(--green); border-left: 4px solid var(--green); }
+.alert--error { background: var(--red-soft); color: var(--err); }
+.alert--warn { background: var(--orange-bg); color: var(--orange); }
+.card .alert--info, .sheet .alert--info { background: var(--grey-bg); }
+.alert--info { background: var(--surface); color: var(--ink-soft); }
+.alert--ok { background: var(--green-bg); color: var(--green); }
 
 /* ---------- tables ---------- */
 .tablewrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -381,9 +385,9 @@ table.data tr:last-child td { border-bottom: none; }
 
 /* ---------- login ---------- */
 .login { min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px; background: var(--bg); }
-.login__card { width: 100%; max-width: 380px; background: var(--surface); border-radius: var(--r-lg); padding: 26px 22px; box-shadow: var(--shadow-lg); border-top: 5px solid var(--red); }
+.login__card { width: 100%; max-width: 380px; background: var(--surface); border-radius: var(--r-lg); padding: 26px 22px; box-shadow: var(--shadow-lg); }
 .login__logo { display: block; height: 76px; margin: 0 auto 12px; }
-.login__title { font-family: var(--display); text-align: center; text-transform: uppercase; font-size: var(--fs-title); margin-bottom: 2px; }
+.login__title { text-align: center; font-size: var(--fs-title); margin-bottom: 2px; }
 .login__sub { text-align: center; color: var(--muted); font-size: var(--fs-small); margin-bottom: 20px; }
 /* Passi numerati e dettagli da aprire (primo accesso, attesa). */
 .passi { list-style: none; margin: 16px 0; padding: 0; counter-reset: passo; }
@@ -418,13 +422,13 @@ summary { padding: 12px 0; cursor: pointer; color: var(--muted); font-size: var(
 .chiprow { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
 .chip {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
-  border-radius: 999px; padding: 10px 15px; min-height: 44px; font-size: var(--fs-small);
+  border-radius: 999px; padding: 10px 15px; min-height: 44px; font-family: inherit; font-size: var(--fs-small);
   font-weight: 600; white-space: nowrap; cursor: pointer;
 }
 .chip--on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 /* ---------- gruppi del menu e schede di sezione ---------- */
 .navgroup {
-  font-size: var(--fs-small); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  font-size: var(--fs-small); font-weight: 600;
   color: var(--muted); padding: 12px 4px 6px;
 }
 .sidebar .navgroup { padding: 14px 12px 4px; }
@@ -434,7 +438,7 @@ summary { padding: 12px 0; cursor: pointer; color: var(--muted); font-size: var(
   padding: 4px; margin: 0 0 14px;
 }
 .subtabs::-webkit-scrollbar { display: none; }
-@media (max-width: 380px) { .subtabs { gap: 0; } .subtab { padding-inline: 7px !important; letter-spacing: -.02em; } }
+@media (max-width: 430px) { .subtabs { gap: 0; } .subtab { padding-inline: 6px !important; letter-spacing: -.03em; } }
 .subtab {
   flex: 1 0 auto; text-align: center; padding: 11px 9px; border-radius: 999px; min-height: 44px;
   font-size: var(--fs-small); font-weight: 600; color: var(--ink-soft); text-decoration: none; white-space: nowrap;
@@ -473,6 +477,7 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
   .sidebar a:hover { background: var(--grey-50); }
   .sidebar a.active { background: var(--red); color: #fff; }
   .sidebar__cta { margin-bottom: 16px; }
+  .sidebar__cta .btn { padding-inline: 8px; white-space: nowrap; letter-spacing: -.02em; }
   .sidebar__who { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding: 12px 4px 0 12px; border-top: 1px solid var(--line-soft); }
   .sidebar__who strong, .sidebar__who small { display: block; }
 }
@@ -503,13 +508,13 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
 #splash {
   position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: var(--surface);
+  background: var(--bg);
   transition: opacity .25s ease;
 }
 #splash img { width: 108px; height: 108px; object-fit: contain; }
 #splash #splash-name {
   font-family: var(--display); font-size: var(--fs-head); font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em; color: var(--ink);
+  letter-spacing: -.02em; color: var(--ink);
 }
 #splash-bar { width: 128px; height: 4px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 #splash-bar span {
@@ -573,7 +578,7 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
 
 /* ---------- la stagione del giocatore nel dettaglio (PlayerSeason) ---------- */
 .ps-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--grey-50); border-radius: var(--r); padding: 4px; margin-bottom: 14px; }
-.ps-seg__b { border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: var(--fs-small); font-weight: 600; min-height: 44px; border-radius: 8px; cursor: pointer; }
+.ps-seg__b { border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: var(--fs-small); font-weight: 600; min-height: 44px; border-radius: 12px; cursor: pointer; }
 .ps-seg__b--on { background: var(--ink); color: var(--surface); }
 .ps-hero { display: flex; align-items: center; gap: 14px; }
 .ps-hero__v { font-family: var(--display); font-size: var(--fs-data); font-weight: 700; line-height: 1; color: var(--red-text); font-variant-numeric: tabular-nums; }
@@ -720,7 +725,7 @@ ul.griglia { list-style: none; margin: 0; padding: 0; }
 .motivo--infortunato[aria-pressed='true'] { background: var(--purple-bg); color: var(--purple); border: 2px solid var(--purple); }
 
 /* ---------- elenchi con righe unite e cosa c'è adesso (Home) ---------- */
-.sez { margin: 24px 0 8px; font-size: var(--fs-head); }
+.sez { margin: 24px 6px 8px; font-size: var(--fs-head); }
 .sez:first-child, .solo-lettori + .sez { margin-top: 0; }
 .lista { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
 .lista > .prow { border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; padding: 10px 16px; min-height: 60px; }
@@ -802,3 +807,39 @@ table.data--stretta { min-width: 0; }
 .data--stretta th:first-child, .data--stretta td:first-child { text-align: left; }
 /* Collegamento dentro una frase: si tocca comodo senza allargare la riga. */
 .tocco { display: inline-block; padding: 14px 6px; margin: -14px -6px; }
+
+/* ---------- Home dello staff: la settimana ---------- */
+.lista + .sett { margin-top: 24px; }
+.sett__testa { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 4px; color: var(--muted); font-size: var(--fs-small); font-weight: 500; }
+.sett__freccia { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.sett__freccia:disabled { opacity: .3; cursor: default; }
+.sett__giorni { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0 -4px 14px; }
+.sett__g { height: 82px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: var(--fs-small); font-weight: 500; line-height: 1.2; cursor: pointer; }
+.sett__g b { font-size: 23px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sett__g i { width: 7px; height: 7px; margin-top: 3px; border-radius: 4px; }
+.sett__g i.seduta { background: currentColor; }
+.sett__g i.gara { width: 18px; background: var(--red); }
+/* Oggi si riconosce anche quando si guarda un altro giorno. */
+.sett__g--oggi { box-shadow: inset 0 0 0 2px var(--line); }
+.sett__g[aria-pressed='true'] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.sett__g[aria-pressed='true'] i.gara { background: #FF5A5F; }
+[data-theme='dark'] .sett__g[aria-pressed='true'] i.gara { background: #D2000F; }
+.sett__scheda { padding: 20px 22px; }
+.sett__scheda p { margin: 0; }
+.sett__quando { color: var(--muted); }
+.sett__impegno + .sett__impegno { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.sett__ora { font-size: 60px; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.sett__riposo { font-size: 42px; line-height: 1.15; font-weight: 800; letter-spacing: -.04em; }
+.sett__cosa { margin: 4px 0 2px; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+.sett__dove { color: var(--muted); font-size: 15px; }
+.sett__impegno .adesso__esito { margin-top: 10px; }
+.sett__impegno .btn { margin-top: 14px; }
+/* La cosa da fare per prima: tutta la riga è il pulsante. */
+.azione { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 74px; padding: 12px 14px 12px 24px; border: 0; border-radius: 37px; background: var(--red); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.azione:active { background: var(--red-dark); }
+.azione b { display: block; font-size: 19px; line-height: 1.2; font-weight: 700; }
+.azione small { display: block; margin-top: 2px; color: #fff; line-height: 1.3; }
+.azione__freccia { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #D2000F; display: grid; place-items: center; }
+.azione + .lista { margin-top: 12px; }
+@media (min-width: 700px) { .sett, .sett ~ * { max-width: 680px; } .sett__testa { margin-top: 0; } }
+@media print { .sett__testa, .azione__freccia { display: none; } }

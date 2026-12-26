@@ -164,6 +164,8 @@ function Shell() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('sm-theme', theme);
+    // La fascia in alto del telefono prende il colore dello sfondo.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0C1322' : '#E6ECF2');
   }, [theme]);
   useEffect(hideSplash, []);
   return <Layout theme={theme} toggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />;

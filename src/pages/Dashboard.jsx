@@ -5,6 +5,7 @@ import { useCollection, useDoc, useClub, visibleCallups, updateDocument, serverT
 import { Alert, Card, Button, Empty, Loading } from '../components/ui';
 import Icon from '../components/Icon';
 import { Riga } from '../components/Foglio';
+import Settimana from '../components/Settimana';
 import { fmtShort, fmtTime, fmtDay, toDate, dayIso, capitalize, euro } from '../lib/format';
 import { nomeCorto, inNome } from '../lib/nomi';
 import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
@@ -24,8 +25,8 @@ const DAY = 86400000;
 const COACHES = ['head_coach', 'assistant_coach', 'gk_coach'];
 
 /**
- * La Home dello staff, una per tutti i ruoli. Nell'ordine: cosa c'è da fare
- * adesso (con un pulsante solo), la prossima partita con lo stato di ogni passo,
+ * La Home dello staff, una per tutti i ruoli. Nell'ordine: la settimana, aperta
+ * su oggi, cosa c'è da fare (con un pulsante solo), la prossima partita con lo stato di ogni passo,
  * chi non è disponibile, le novità. Ogni voce apre direttamente la gara o la
  * seduta giusta, e compare solo a chi può farci qualcosa.
  */
@@ -48,11 +49,6 @@ export default function Dashboard() {
 
   const nextMatch = upcoming.find((e) => e.type === 'match');
   const lastMatch = pastEvents.find((e) => e.type === 'match');
-  // La seduta di oggi, che sia già iniziata o no: la sera le presenze si segnano durante.
-  const isSession = (e) => e.type === 'training' && !e.cancelled;
-  const isToday = (e) => dayIso(e.date) === today;
-  const todaySession = [...pastEvents].reverse().concat(upcoming).find((e) => isSession(e) && isToday(e));
-  const nextTrainings = upcoming.filter((e) => isSession(e) && !isToday(e)).slice(0, 2);
   // Tutte le sedute passate senza presenze, non solo l'ultima: il preparatore le aspetta (stesse due settimane).
   const noAttendance = useMemo(() => pastEvents.filter((e) => e.type === 'training' && !e.cancelled && dayIso(e.date) !== today
     && now - toDate(e.date).getTime() < 14 * DAY && !(e.attendanceSummary?.total > 0)), [pastEvents, now, today]);
@@ -131,9 +127,7 @@ export default function Dashboard() {
   const todo = useMemo(() => {
     const out = [];
     const casa = (e) => (e.home === false ? 'in trasferta' : 'in casa');
-    if (canAttend && todaySession && !coach && !(todaySession.attendanceSummary?.total > 0)) {
-      out.push({ key: 'oggi', icon: 'check', text: 'Presenze di oggi', meta: `Allenamento delle ${fmtTime(todaySession.date)}`, to: `/presenze/${todaySession.id}` });
-    }
+    // Le presenze di oggi non sono qui: stanno nella scheda del giorno, in cima.
     // Senza la scheda letta non si sa se è chiusa: meglio un attimo dopo che una voce sbagliata.
     if (lastMatch && !coach && lastStatsReady) {
       const ago = now - toDate(lastMatch.date).getTime();
@@ -178,7 +172,7 @@ export default function Dashboard() {
     }
     return out;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastMatch, lastStats, lastStatsReady, nextMatch, callup, callupReady, todaySession, noAttendance, openPayments, openFines, pending, role, canAttend, now]);
+  }, [lastMatch, lastStats, lastStatsReady, nextMatch, callup, callupReady, noAttendance, openPayments, openFines, pending, role, canAttend, now]);
   // Il pulsante grande è uno: prima la partita giocata, poi quella da preparare.
   const main = todo.filter((t) => t.big).sort((a, b) => a.big - b.big)[0];
   const rows = todo.filter((t) => t !== main);
@@ -216,7 +210,6 @@ export default function Dashboard() {
 
   const ours = role === 'sporting_director' ? gironeRow(girone, club.clubName) : null;
   const lastPlayed = pastEvents.find((e) => e.type === 'match' && e.scoreHome != null);
-  const saved = todaySession?.attendanceSummary?.total > 0 ? todaySession.attendanceSummary : null;
   const called = callup && (PUBLISHED.includes(callup.status) || can(role, 'callup.draft')) ? callup : null;
   const inLineup = (lineup?.starters || []).length;
   const matchDay = nextMatch && `${capitalize(fmtDay(nextMatch.date))}, ${fmtTime(nextMatch.date)}`;
@@ -235,8 +228,6 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1 className="solo-lettori">Home</h1>
-
       {/* Direttore sportivo: come va la squadra, a colpo d'occhio. */}
       {role === 'sporting_director' && (ours || lastPlayed) && (
         <>
@@ -249,32 +240,17 @@ export default function Dashboard() {
         </>
       )}
 
-      {/* In campo: la seduta di oggi, con le presenze a un tocco. */}
-      {coach && canAttend && todaySession && (
-        <>
-          <h2 className="sez">Oggi, {fmtDay(todaySession.date)}</h2>
-          <section className="card adesso">
-            <span className="adesso__quando">{fmtTime(todaySession.date)}</span>
-            <span><b className="adesso__cosa">Allenamento</b><small>{[todaySession.venue, todaySession.focus].filter(Boolean).join(' · ')}</small></span>
-            {saved ? (
-              <>
-                <span className="adesso__esito"><Icon name="ok" size={22} /><span>Salvate: <b>{saved.present} presenti</b>, {saved.total - saved.present} {saved.total - saved.present === 1 ? 'assente' : 'assenti'}</span></span>
-                <Button variant="secondary" onClick={() => navigate(`/presenze/${todaySession.id}`)}>Correggi le presenze</Button>
-              </>
-            ) : <Button size="big" onClick={() => navigate(`/presenze/${todaySession.id}`)}>Segna le presenze</Button>}
-          </section>
-        </>
-      )}
+      {/* Aperta su oggi: per chi sta in campo le presenze restano a un tocco. */}
+      <Settimana events={[...pastEvents, ...upcoming]} now={nowTs} clubName={club.clubName} canAttend={canAttend} staff={staff} principale={!main} onOpen={navigate} />
 
       {todo.length > 0 && (
         <>
           <h2 className="sez">Da fare</h2>
           {main && (
-            <section className="card adesso">
-              <span className="adesso__quando">{giorno(main.when)}</span>
-              <span><b className="adesso__cosa">{main.text}</b><small>{main.meta}</small></span>
-              <Button size="big" onClick={() => navigate(main.to)}>{main.azione}</Button>
-            </section>
+            <button type="button" className="azione" onClick={() => navigate(main.to)}>
+              <span><b>{main.azione}</b><small>{main.text.replace(/^[^,]+, /, '')}, {fmtShort(main.when)}. {main.meta}</small></span>
+              <span className="azione__freccia"><Icon name="dx" size={22} /></span>
+            </button>
           )}
           {rows.length > 0 && <div className="lista">{rows.map((t) => <Riga key={t.key} icon={t.icon} title={t.text} sub={t.meta} onClick={() => navigate(t.to)} />)}</div>}
         </>
@@ -307,15 +283,6 @@ export default function Dashboard() {
             Con il calendario partono convocazioni e promemoria.
           </Empty>
         </Card>
-      )}
-
-      {nextTrainings.length > 0 && (
-        <>
-          <h2 className="sez">Prossimi allenamenti</h2>
-          <div className="lista">
-            {nextTrainings.map((e) => <Riga key={e.id} icon="watch" title={`${capitalize(fmtDay(e.date))}, ${fmtTime(e.date)}`} sub={[e.venue, e.focus].filter(Boolean).join(' · ')} onClick={staff ? () => navigate(`/evento/${e.id}`) : null} />)}
-          </div>
-        </>
       )}
 
       {staff && (out.length > 0 || diffidati.length > 0 || alerts.dimenticati.length > 0 || crlSusp.length > 0) && (
@@ -353,12 +320,6 @@ export default function Dashboard() {
 
 const ESITO = { 3: ['vinta', 'green'], 1: ['pari', 'grey'], 0: ['persa', 'red'] };
 const CALLUP_SUB = { bozza: 'Bozza', da_revisionare: 'Pronta da inviare', pubblicata: 'Inviata', condivisa: 'Già sul gruppo' };
-
-/** «dom 10», su due righe: il giorno della cosa da fare. */
-const giorno = (v) => {
-  const [sett, num] = fmtShort(v).split(' ');
-  return <><small style={{ display: 'block', fontFamily: 'var(--sans)' }}>{sett}</small>{Number(num)}</>;
-};
 
 /** Quanto manca, in parole: «domani», «fra 3 giorni». */
 function manca(ms) {

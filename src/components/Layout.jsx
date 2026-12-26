@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useClub } from '../lib/db';
-import { navFor, tabsFor, moreFor, ROLES, can, sectionOf, sectionTabs, isClassicUx } from '../lib/permissions';
+import { navFor, tabsFor, moreFor, ROLES, can, sectionOf, sectionTabs, isClassicUx, isPlayerView, isTrainerView } from '../lib/permissions';
 import { TestataProvider } from '../lib/testata';
 import { Sheet, Button } from './ui';
 import Icon from './Icon';
@@ -36,6 +36,8 @@ export default function Layout({ theme, toggleTheme }) {
   const section = classic ? pathname : own || sectionOf(pathname);
   const subTabs = sectionTabs(pathname, user?.role);
   const linkClass = (to) => ({ isActive }) => ((to === '/' ? isActive : section === to) ? 'active' : undefined);
+  // La Home dello staff si presenta con la settimana; le altre pagine con il nome della società.
+  const settimana = pathname === '/' && !classic && !isPlayerView(user?.role) && !isTrainerView(user?.role);
   const inAltro = altro.some((i) => i.to === section);
 
   // Una pagina nuova si legge dall'inizio: senza, si apriva all'altezza a cui era
@@ -137,7 +139,7 @@ export default function Layout({ theme, toggleTheme }) {
           <>
             <img className="topbar__logo" src={club.logoUrl} alt="" onError={(e) => { e.currentTarget.src = '/logo.png'; }} />
             <div className="topbar__titles">
-              <div className="topbar__club">{club.clubName}</div>
+              {settimana ? <h1 className="topbar__club">La tua settimana</h1> : <div className="topbar__club">{club.clubName}</div>}
               <div className="topbar__meta">{club.teamName} · Stagione {club.season}</div>
             </div>
           </>
@@ -198,12 +200,12 @@ export default function Layout({ theme, toggleTheme }) {
       <nav className="tabbar" aria-label="Navigazione rapida">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'} className={linkClass(t.to)}>
-            <Icon name={t.icon} /><span>{t.short || t.label}</span>
+            <i className="tabbar__segno"><Icon name={t.icon} /></i><span>{t.short || t.label}</span>
           </NavLink>
         ))}
         {altro.length > 0 && (
           <button type="button" className={inAltro ? 'active' : undefined} aria-haspopup="dialog" onClick={() => setMore(true)}>
-            <Icon name="dots" /><span>Altro</span>
+            <i className="tabbar__segno"><Icon name="dots" /></i><span>Altro</span>
           </button>
         )}
       </nav>
