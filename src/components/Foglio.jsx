@@ -44,3 +44,11 @@ export function Nome({ stato = '', nota = '', notaTono = '', segno = null, levet
     </button>
   );
 }
+
+/** La maglia con la sigla del ruolo: i numeri cambiano a ogni gara, il ruolo no. */
+export const Maglia = ({ testo }) => (
+  <svg className="casacca" aria-hidden="true" width="58" height="53" viewBox="0 0 48 44">
+    <path d="M16 3 4 9l4 10 5-2v24h22V17l5 2 4-10-12-6c-2 5-14 5-16 0z" />
+    <text x="24" y="30" textAnchor="middle" fontSize={testo?.length > 2 ? 10 : 12}>{testo}</text>
+  </svg>
+);

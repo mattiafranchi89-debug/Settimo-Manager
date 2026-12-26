@@ -94,7 +94,7 @@ export default function MiaPagina() {
     <>
       <div className="pagehead">
         <div><h1>I miei numeri</h1><p>{inNome(me.fullName)} · {positionLabel(me.position)}{me.secondaryPosition ? ` · ${positionLabel(me.secondaryPosition)}` : ''}</p></div>
-        {me.injury?.active ? <Badge tone="blue">Infortunato</Badge> : i.diffidato ? <Badge tone="orange">In diffida</Badge> : null}
+        {me.injury?.active ? <Badge tone="purple">Infortunato</Badge> : i.diffidato ? <Badge tone="orange">In diffida</Badge> : null}
       </div>
 
       {nextCallup && (
@@ -247,7 +247,7 @@ function VotoMvp({ match, candidates, current, onVote }) {
           <button key={p.id} className={`prow ${current?.playerId === p.id ? 'prow--selected' : ''}`} disabled={busy}
             onClick={async () => { setBusy(true); try { await onVote(p.id); } finally { setBusy(false); } }}>
             <span className="prow__check">{current?.playerId === p.id ? '✓' : ''}</span>
-            <span className="prow__body"><span className="prow__name">{p.fullName}</span></span>
+            <span className="prow__body"><span className="prow__name">{inNome(p.fullName)}</span></span>
           </button>
         ))}
       </div>

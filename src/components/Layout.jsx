@@ -16,6 +16,7 @@ import { refreshActiveStats } from '../lib/stats';
 import { newVersionAvailable } from '../lib/version';
 import { useToast } from './ui';
 import { fmtShort, fmtTime } from '../lib/format';
+import { inNome } from '../lib/nomi';
 
 export default function Layout({ theme, toggleTheme }) {
   const { user, logout } = useAuth();
@@ -38,6 +39,7 @@ export default function Layout({ theme, toggleTheme }) {
   const linkClass = (to) => ({ isActive }) => ((to === '/' ? isActive : section === to) ? 'active' : undefined);
   // La Home dello staff si presenta con la settimana; le altre pagine con il nome della società.
   const settimana = pathname === '/' && !classic && !isPlayerView(user?.role) && !isTrainerView(user?.role);
+  const saluto = pathname === '/' && isPlayerView(user?.role) && user?.name && !user.name.includes('@') ? `Ciao ${inNome(user.name.trim().split(/\s+/)[0])}` : pathname === '/' && isPlayerView(user?.role) ? 'Home' : '';
   const inAltro = altro.some((i) => i.to === section);
 
   // Una pagina nuova si legge dall'inizio: senza, si apriva all'altezza a cui era
@@ -139,7 +141,7 @@ export default function Layout({ theme, toggleTheme }) {
           <>
             <img className="topbar__logo" src={club.logoUrl} alt="" onError={(e) => { e.currentTarget.src = '/logo.png'; }} />
             <div className="topbar__titles">
-              {settimana ? <h1 className="topbar__club">La tua settimana</h1> : <div className="topbar__club">{club.clubName}</div>}
+              {settimana || saluto ? <h1 className="topbar__club">{saluto || 'La tua settimana'}</h1> : <div className="topbar__club">{club.clubName}</div>}
               <div className="topbar__meta">{club.teamName} · Stagione {club.season}</div>
             </div>
           </>

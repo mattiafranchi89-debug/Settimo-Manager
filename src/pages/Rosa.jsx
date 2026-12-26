@@ -13,6 +13,7 @@ import { suspendedIn, manualSuspensions, COMPS, activeSuspension } from '../lib/
 import { can } from '../lib/permissions';
 import Icon, { Cartellino } from '../components/Icon';
 import { inNome } from '../lib/nomi';
+import { Maglia } from '../components/Foglio';
 
 const EMPTY = {
   fullName: '', position: 'CC', secondaryPosition: '', birthDate: '', numeroDocumento: '',
@@ -329,14 +330,6 @@ function statoDi(p, insight = {}) {
   if (p.injury?.active) return ['Infortunato', 'purple'];
   return insight.diffidaIn?.length ? ['In diffida', 'orange'] : null;
 }
-
-/** La maglia con la sigla del ruolo: i numeri cambiano a ogni gara, il ruolo no. */
-const Maglia = ({ testo }) => (
-  <svg className="casacca" aria-hidden="true" width="58" height="53" viewBox="0 0 48 44">
-    <path d="M16 3 4 9l4 10 5-2v24h22V17l5 2 4-10-12-6c-2 5-14 5-16 0z" />
-    <text x="24" y="30" textAnchor="middle" fontSize={testo?.length > 2 ? 10 : 12}>{testo}</text>
-  </svg>
-);
 
 /** Scaduto da ieri in poi: il giorno della scadenza vale ancora (come in Documenti). */
 const certExpired = (d) => d < new Date(new Date().setHours(0, 0, 0, 0));

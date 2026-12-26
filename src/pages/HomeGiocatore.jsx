@@ -18,7 +18,7 @@ const ATTESA_RETE = 8000;
 /**
  * La home di un giocatore risponde a tre domande, in quest'ordine: sono
  * convocato, dove e a che ora; quando si torna in campo; come sto andando.
- * La prima ha tutto lo spazio che serve, come un biglietto.
+ * La prima ha tutto lo spazio che serve: la risposta in grande, poi gli orari.
  */
 export default function HomeGiocatore() {
   const { user } = useAuth();
@@ -86,8 +86,6 @@ export default function HomeGiocatore() {
 
   return (
     <>
-      <h1 className="solo-lettori">Home</h1>
-
       {/* Solo ai giocatori: un dirigente in sola lettura non ha una scheda da collegare. */}
       {!pid && user?.role === 'player' && (
         <Alert level="info">
@@ -98,38 +96,39 @@ export default function HomeGiocatore() {
 
       {/* ---------- sono convocato? ---------- */}
       {nextMatch ? (
-        <section className="biglietto" aria-label="Prossima partita">
-          <div className={`biglietto__stato biglietto__stato--${stato}`} role="status">
-            {stato === 'si' && <><Icon name="check" size={28} /> Sei convocato</>}
-            {stato === 'no' && 'Non sei in lista'}
-            {stato === 'attesa' && <><Icon name="clock" /> Convocazione non ancora uscita</>}
-            {stato === 'uscita' && `Convocazione uscita: ${(callup.players || []).length} giocatori`}
-            {stato === 'controllo' && 'Controllo la convocazione…'}
+        <section aria-label="Prossima partita">
+          <div className={`esito esito--${stato}`} role="status">
+            <span className="esito__segno"><Icon name={{ si: 'check', no: 'minus' }[stato] || 'clock'} size={30} /></span>
+            <div>
+              <h2>
+                {stato === 'si' && 'Sei convocato'}
+                {stato === 'no' && 'Non sei in lista'}
+                {stato === 'attesa' && 'Convocazione non ancora uscita'}
+                {stato === 'uscita' && `Convocazione uscita: ${(callup.players || []).length} giocatori`}
+                {stato === 'controllo' && 'Controllo la convocazione…'}
+              </h2>
+              <p>{dayIso(nextMatch.date) === dayIso(now) ? `Oggi, ${fmtDay(nextMatch.date)}` : capitalize(fmtDay(nextMatch.date))}</p>
+            </div>
           </div>
-          <div className="biglietto__corpo">
-            <h2>{dayIso(nextMatch.date) === dayIso(now) ? `Oggi, ${fmtDay(nextMatch.date)}` : capitalize(fmtDay(nextMatch.date))}{stato === 'no' ? `, ${fmtTime(nextMatch.date)}` : ''}</h2>
-            <div className="biglietto__gara">{away ? `${nextMatch.opponent} – ${club.clubName}` : `${club.clubName} – ${nextMatch.opponent}`}</div>
-            <div style={{ color: 'var(--muted)' }}>{[away ? 'In trasferta' : 'In casa', nextMatch.competition, stato === 'no' && venue].filter(Boolean).join(' · ')}</div>
-            {stato !== 'no' ? (
-              <>
-                <div className="biglietto__ore">
-                  <div><span>Ritrovo</span>{(called || !pid) && nextMatch.meetingTime ? <b>{fmtTime(nextMatch.meetingTime)}</b> : <b className="biglietto__poi">{stato === 'controllo' ? '…' : called ? 'da definire' : 'con la lista'}</b>}</div>
-                  <div><span>Inizio</span><b>{fmtTime(nextMatch.date)}</b></div>
-                </div>
-                {venue && (
-                  <>
-                    <div className="biglietto__campo">
-                      <Icon name="pin" />
-                      <div><b>{venue}</b>{nextMatch.venueAddress && <span>{nextMatch.venueAddress}</span>}</div>
-                    </div>
-                    <Button as="a" block icon="map" href={mapsLink({ ...nextMatch, venue })} target="_blank" rel="noopener">Apri la mappa</Button>
-                  </>
-                )}
-              </>
-            ) : again && (
-              <p className="biglietto__nota">Ci vediamo {fmtDay(again.date)} alle {fmtTime(again.date)}{again.venue ? `, ${again.venue}` : ''}.</p>
-            )}
-            {late && !sure && <p className="biglietto__nota">Sei senza rete: potrebbe non essere l'ultima versione.</p>}
+
+          <div className="card giornata">
+            <h2>{away ? `${nextMatch.opponent} – ${club.clubName}` : `${club.clubName} – ${nextMatch.opponent}`}</h2>
+            <p>{[away ? 'In trasferta' : 'In casa', nextMatch.competition].filter(Boolean).join(', ')}</p>
+            <ol>
+              {stato !== 'no' && (
+                <li>
+                  <b>{(called || !pid) && nextMatch.meetingTime ? fmtTime(nextMatch.meetingTime) : '–'}</b><i />
+                  <span><b>Ritrovo</b>{!((called || !pid) && nextMatch.meetingTime) && <small>{stato === 'controllo' ? 'Un attimo…' : called ? 'Orario da definire' : 'L\'orario esce con la lista'}</small>}</span>
+                </li>
+              )}
+              <li className="giornata__via">
+                <b>{fmtTime(nextMatch.date)}</b><i />
+                <span><b>Fischio d'inizio</b>{venue && <small>{[venue, nextMatch.venueAddress].filter(Boolean).join(', ')}</small>}</span>
+              </li>
+            </ol>
+            {stato !== 'no' && venue && <Button as="a" block icon="pin" href={mapsLink({ ...nextMatch, venue })} target="_blank" rel="noopener">Portami al campo</Button>}
+            {stato === 'no' && again && <p className="giornata__nota">Ci vediamo {fmtDay(again.date)} alle {fmtTime(again.date)}{again.venue ? `, ${again.venue}` : ''}.</p>}
+            {late && !sure && <p className="giornata__nota">Sei senza rete: potrebbe non essere l'ultima versione.</p>}
           </div>
         </section>
       ) : (
@@ -150,7 +149,7 @@ export default function HomeGiocatore() {
       )}
 
       {/* ---------- quando si torna in campo ---------- */}
-      <h2 className="sez">{nextMatch ? 'Poi' : 'Prossimi allenamenti'}</h2>
+      <h2 className="sez">{trainings.length === 1 ? 'Prossimo allenamento' : 'Prossimi allenamenti'}</h2>
       <div className="lista">
         {trainings.map((e) => (
           <Riga key={e.id} icon="watch" title={`${capitalize(fmtDay(e.date))}, ${fmtTime(e.date)}`} sub={['Allenamento', e.venue, e.focus, e.notes].filter(Boolean).join(' · ')} />
