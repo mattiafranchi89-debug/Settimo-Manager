@@ -17,11 +17,17 @@ export default function Cammino({ club }) {
     return x && !x.empty ? x : null;
   }, [girone, club.season, club.clubName]);
   const [scelta, setScelta] = useState(null);
+  const [girata, setGirata] = useState(null);
   if (!d) return null;
 
   const { me, games: gare } = d;
   const somma = (l, f) => l.reduce((a, g) => a + f(g), 0);
-  const vista = gare[scelta ?? gare.length - 1] || gare[gare.length - 1];
+  // Un girone alla volta: con trenta giornate insieme le colonne sarebbero troppo strette per il dito.
+  const meta = d.league.total / 2;
+  const ritorno = gare.some((g) => g.round > meta);
+  const mostra = girata || (ritorno ? 'ritorno' : 'andata');
+  const viste = gare.filter((g) => (mostra === 'ritorno') === (g.round > meta));
+  const vista = viste.find((g) => g.date === scelta) || viste[viste.length - 1] || gare[gare.length - 1];
   const alto = Math.max(1, ...gare.map((g) => g.gf));
   const basso = Math.max(1, ...gare.map((g) => g.ga));
   const px = Math.min(22, 170 / (alto + basso));
@@ -38,9 +44,16 @@ export default function Cammino({ club }) {
       <section className="card gol" aria-label="I gol giornata per giornata">
         <h2>{somma(gare, (g) => g.gf)} gol fatti, {somma(gare, (g) => g.ga)} subiti</h2>
         <p className="gol__chiave"><i className="gol__k" />Fatti<i className="gol__k gol__k--s" />Subiti<span>Tocca una giornata</span></p>
-        <div className="gol__colonne" style={{ '--n': gare.length, height: (alto + basso) * px + 8 }}>
-          {gare.map((g, i) => (
-            <button key={g.date} type="button" aria-pressed={g === vista} aria-label={`Giornata ${g.round}, ${teamLabel(g.opp)}, ${g.gf} a ${g.ga}`} onClick={() => setScelta(i)}>
+        {ritorno && (
+          <div className="ps-seg" role="group" aria-label="Quale girone">
+            {[['andata', 'Andata'], ['ritorno', 'Ritorno']].map(([k, l]) => (
+              <button key={k} type="button" aria-pressed={mostra === k} className={`ps-seg__b ${mostra === k ? 'ps-seg__b--on' : ''}`} onClick={() => { setGirata(k); setScelta(null); }}>{l}</button>
+            ))}
+          </div>
+        )}
+        <div className="gol__colonne" style={{ '--n': Math.max(meta, viste.length), height: (alto + basso) * px + 8 }}>
+          {viste.map((g) => (
+            <button key={g.date} type="button" aria-pressed={g === vista} aria-label={`Giornata ${g.round}, ${teamLabel(g.opp)}, ${g.gf} a ${g.ga}`} onClick={() => setScelta(g.date)}>
               <i style={{ bottom: basso * px + 5, height: g.gf * px }} />
               <i className="gol__s" style={{ top: alto * px + 5, height: g.ga * px }} />
             </button>

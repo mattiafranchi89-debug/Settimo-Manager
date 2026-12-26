@@ -259,6 +259,7 @@ small { font-size: var(--fs-small); color: var(--muted); }
 }
 /* Nei riquadri dei numeri la tendenza («▲ meglio · prima 81%») va a capo invece di uscire a 320 px. */
 .kpi .badge { white-space: normal; border-radius: 10px; }
+.spread > .badge { white-space: normal; border-radius: 14px; }
 .badge--green { background: var(--green-bg); color: var(--green); }
 .badge--red { background: var(--red-soft); color: var(--err); }
 .badge--orange { background: var(--orange-bg); color: var(--orange); }
@@ -557,7 +558,7 @@ button.subtab { border: 0; background: none; font-family: inherit; cursor: point
 .report__band span { display: block; height: 100%; }
 .report__band--for span { background: var(--green); }
 .report__band--against span { background: var(--red); }
-.report__band em { position: absolute; right: 6px; top: 0; font-style: normal; font-size: var(--fs-tiny); line-height: 16px; }
+.report__band em { position: absolute; right: 2px; top: 2px; padding: 0 5px; border-radius: 4px; background: var(--surface); font-style: normal; font-size: var(--fs-tiny); line-height: 12px; }
 .report__prog { display: flex; flex-wrap: wrap; gap: 4px; }
 .report__step { display: flex; flex-direction: column; align-items: center; min-width: 40px; padding: 4px 2px; border-radius: 8px; font-size: var(--fs-tiny); }
 .report__step b { font-size: var(--fs-body); }
