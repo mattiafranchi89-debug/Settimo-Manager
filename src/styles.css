@@ -724,7 +724,9 @@ ul.griglia { list-style: none; margin: 0; padding: 0; }
 
 /* Scelta fra due o tre voci sotto il pollice (motivo dell'assenza). */
 .motivi { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.motivi > b { grid-column: 1 / -1; font-weight: 600; }
+.motivi__chi { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.motivi__chi b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.nome[data-scelto] { box-shadow: inset 0 0 0 2px currentColor; }
 .motivo { min-height: 48px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
 .motivo--assente[aria-pressed='true'] { background: var(--red-soft); color: var(--err); border: 2px solid var(--err); }
 .motivo--giustificato[aria-pressed='true'] { background: var(--blue-bg); color: var(--blue); border: 2px solid var(--blue); }
@@ -820,7 +822,8 @@ table.data--stretta { min-width: 0; }
 .azione b { display: block; font-size: 19px; line-height: 1.2; font-weight: 700; }
 .azione small { display: block; margin-top: 2px; color: #fff; line-height: 1.3; }
 .azione__freccia { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #D2000F; display: grid; place-items: center; }
-.azione + .lista { margin-top: 12px; }
+.azione + .lista, .azione + .azione { margin-top: 12px; }
+.primopiano { margin-top: 12px; }
 @media (min-width: 700px) { .sett, .sett ~ * { max-width: 680px; } .sett__testa { margin-top: 0; } }
 @media print { .sett__testa, .azione__freccia { display: none; } }
 

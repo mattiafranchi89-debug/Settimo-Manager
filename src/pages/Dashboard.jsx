@@ -8,6 +8,7 @@ import { Riga } from '../components/Foglio';
 import Settimana from '../components/Settimana';
 import { fmtShort, fmtTime, fmtDay, toDate, dayIso, capitalize, euro } from '../lib/format';
 import { nomeCorto, inNome } from '../lib/nomi';
+import { leggiBozza, cambiata } from '../lib/bozza';
 import { LIVE_STATUSES as PUBLISHED, callupFor } from '../lib/callup';
 import { can } from '../lib/permissions';
 import { buildInsights, squadAlerts } from '../lib/insights';
@@ -21,7 +22,8 @@ import { suspendedIn, COMPS, suspensionProposals, compBucket } from '../lib/disc
 
 const DAY = 86400000;
 // Chi sta in campo con la squadra: per loro la prima cosa è la seduta di oggi.
-// Convocazione e scheda gara le vedono con il loro stato, non come compiti.
+// La convocazione sta subito sotto, con il pulsante quando è il lavoro da fare; la
+// scheda gara la vedono con il suo stato, non come compito.
 const COACHES = ['head_coach', 'assistant_coach', 'gk_coach'];
 
 /**
@@ -211,6 +213,18 @@ export default function Dashboard() {
   const ours = role === 'sporting_director' ? gironeRow(girone, club.clubName) : null;
   const lastPlayed = pastEvents.find((e) => e.type === 'match' && e.scoreHome != null);
   const called = callup && (PUBLISHED.includes(callup.status) || can(role, 'callup.draft')) ? callup : null;
+  // Per chi allena, nella settimana della gara la convocazione sta subito sotto la
+  // seduta: più in basso finiva sotto il menu proprio il sabato. È il pulsante rosso
+  // quando manca poco e le presenze di oggi non aspettano.
+  const fraQuanto = nextMatch ? toDate(nextMatch.date).getTime() - now : Infinity;
+  const inPrimoPiano = coach && callupReady && can(role, 'callup.draft') && fraQuanto < 7 * DAY;
+  const tenuta = called && leggiBozza(`convocazione:${called.id}`);
+  const nonMandata = !!tenuta && ['da_revisionare', ...PUBLISHED].includes(called.status) && tenuta.version === (called.version || 0) && cambiata(tenuta, called);
+  const presenzeOggi = canAttend && [...pastEvents, ...upcoming].some((e) => e.type === 'training' && !e.cancelled && dayIso(e.date) === today && !(e.attendanceSummary?.total > 0));
+  const daFinire = !called || called.status === 'bozza' || nonMandata;
+  const convocazioneRossa = inPrimoPiano && daFinire && fraQuanto < 4 * DAY && !presenzeOggi;
+  const apriConvocazione = () => navigate(called ? `/convocazioni/${called.id}` : `/convocazioni/nuova?event=${nextMatch.id}`);
+  const statoConvocazione = nonMandata ? 'Modifiche non ancora mandate' : called ? CALLUP_SUB[called.status] || '' : '';
   const inLineup = (lineup?.starters || []).length;
   const matchDay = nextMatch && `${capitalize(fmtDay(nextMatch.date))}, ${fmtTime(nextMatch.date)}`;
 
@@ -241,7 +255,19 @@ export default function Dashboard() {
       )}
 
       {/* Aperta su oggi: per chi sta in campo le presenze restano a un tocco. */}
-      <Settimana events={[...pastEvents, ...upcoming]} now={nowTs} clubName={club.clubName} canAttend={canAttend} staff={staff} principale={!main} onOpen={navigate} />
+      <Settimana events={[...pastEvents, ...upcoming]} now={nowTs} clubName={club.clubName} canAttend={canAttend} staff={staff} principale={!main && !convocazioneRossa} onOpen={navigate} />
+
+      {inPrimoPiano && (convocazioneRossa ? (
+        <button type="button" className="azione primopiano" onClick={apriConvocazione}>
+          <span><b>{nonMandata ? 'Aggiorna la convocazione' : called ? 'Completa la convocazione' : 'Prepara la convocazione'}</b><small>{nextMatch.opponent}, {fmtShort(nextMatch.date)}{called ? `. ${statoConvocazione}, ${(called.players || []).length} giocatori` : ` alle ${fmtTime(nextMatch.date)}`}</small></span>
+          <span className="azione__freccia"><Icon name="dx" size={22} /></span>
+        </button>
+      ) : (
+        <div className="lista primopiano">
+          <Riga icon="clip" title="Convocazione" sub={[`${nextMatch.opponent}, ${fmtShort(nextMatch.date)}`, statoConvocazione].filter(Boolean).join(' · ')}
+            tag={called ? `${(called.players || []).length} giocatori` : 'da preparare'} tone={called && !nonMandata && PUBLISHED.includes(called.status) ? 'green' : 'orange'} onClick={apriConvocazione} />
+        </div>
+      ))}
 
       {todo.length > 0 && (
         <>
@@ -264,7 +290,7 @@ export default function Dashboard() {
               sub={[nextMatch.meetingTime && `Ritrovo ${fmtTime(nextMatch.meetingTime)}`, nextMatch.home === false && nextMatch.venue, nextMatch.competition].filter(Boolean).join(' · ')}
               onClick={staff ? () => navigate(`/evento/${nextMatch.id}`) : null} />
             {opp && <OpponentRow opp={opp} name={nextMatch.opponent} onClick={() => navigate(`/avversari?nome=${encodeURIComponent(nextMatch.opponent)}`)} />}
-            {staff && callupReady && (
+            {staff && callupReady && !inPrimoPiano && (
               <Riga icon="clip" title="Convocazione" sub={called ? CALLUP_SUB[called.status] || '' : ''}
                 tag={called ? `${(called.players || []).length} giocatori` : 'da preparare'} tone={called && PUBLISHED.includes(called.status) ? 'green' : 'orange'}
                 onClick={called ? () => navigate(`/convocazioni/${called.id}`) : can(role, 'callup.draft') ? () => navigate(`/convocazioni/nuova?event=${nextMatch.id}`) : null} />

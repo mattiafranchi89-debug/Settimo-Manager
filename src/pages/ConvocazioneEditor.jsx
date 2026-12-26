@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { doc, collection, addDoc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, getDoc, updateDoc, writeBatch, deleteField, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useCollection, useDoc, useClub, where, orderBy, limit, audit } from '../lib/db';
@@ -16,7 +16,8 @@ import {
 } from '../lib/format';
 import { nomiCorti, inNome } from '../lib/nomi';
 import { useTestata } from '../lib/testata';
-import { leggiBozza, tieniBozza, togliBozza } from '../lib/bozza';
+import { leggiBozza, tieniBozza, togliBozza, cambiata } from '../lib/bozza';
+import { settled } from '../lib/salva';
 import { deleteOne } from '../lib/remove';
 import { LIVE_STATUSES, callupFor, validateCallup, openBlocking, lastOverride, buildMessage, copyText, whatsappLink, logisticsPatch, trainingWindow, unexcusedAbsences } from '../lib/callup';
 import { ensureAttendanceSummaries, readReasons } from '../lib/trainings';
@@ -90,6 +91,7 @@ function Editor() {
   const [sheet, setSheet] = useState('');
   const [busy, setBusy] = useState(false);
   const [resumed, setResumed] = useState(false);
+  const [inCoda, setInCoda] = useState(false); // salvata sul telefono, il server non l'ha ancora confermata
   const [removing, setRemoving] = useState(false);
 
   // Aperta senza una partita («Nuova»): la prossima che non ha ancora una convocazione.
@@ -306,15 +308,28 @@ function Editor() {
     };
 
     const ref = existing ? doc(db, 'callups', existing.id) : doc(collection(db, 'callups'));
-    // Un salvataggio rifiutato (o la rete assente) va detto: altrimenti i
-    // pulsanti restano disattivati e non si capisce cosa è successo.
+    let late = '';
+    let avvisare = null;
+    // Un salvataggio rifiutato va detto: altrimenti i pulsanti restano
+    // disattivati e non si capisce cosa è successo.
     try {
-      await setDoc(ref, payload, { merge: true });
-      await addDoc(collection(db, 'callups', ref.id, 'versions'), {
+      // Lista e storico insieme: o partono tutti e due o nessuno. Senza rete restano
+      // in coda sul telefono e si va avanti, invece di lasciare «Salvo…» fermo.
+      const batch = writeBatch(db);
+      batch.set(ref, payload, { merge: true });
+      batch.set(doc(collection(db, 'callups', ref.id, 'versions')), {
         version: payload.version, status, players: selected, logistics,
         by: user.name, at: serverTimestamp(), reason: overrideReason || null,
         ...(overrideReason ? { warnings: blocking.map((w) => w.msg) } : {})
       });
+      const partita = batch.commit();
+      late = await settled(partita);
+      // L'avviso agli altri parte solo quando la lista è arrivata davvero.
+      const avvisa = () => notifyEvent('callups', ref.id, payload, existing ? 'update' : 'add');
+      if (late) {
+        setInCoda(true);
+        partita.then(() => { avvisa(); toast('La linea è tornata: convocazione partita'); }, (e) => toast(errorText(e), 'error')).finally(() => setInCoda(false));
+      } else { setInCoda(false); avvisare = avvisa; }
     } catch (e) {
       setBusy(false);
       toast(errorText(e), 'error');
@@ -323,22 +338,25 @@ function Editor() {
     // Inviata al gruppo: ritrovo e campo del messaggio diventano quelli della partita in app.
     if (status === 'condivisa' || status === 'pubblicata') {
       const patch = logisticsPatch(event, logistics);
-      if (patch) await updateDoc(doc(db, 'events', eventId), { ...patch, updatedAt: serverTimestamp() }).catch((e) => console.warn('logistica non riportata sulla partita', e));
+      const riporta = patch && updateDoc(doc(db, 'events', eventId), { ...patch, updatedAt: serverTimestamp() }).catch((e) => console.warn('logistica non riportata sulla partita', e));
+      if (!late) await riporta;
     }
     if (status !== 'bozza') {
-      await audit(user, `callup.${status}`, ref.id, {
+      const registro = audit(user, `callup.${status}`, ref.id, {
         opponent: event.opponent, count: selected.length, override: overrideReason || null
       });
+      if (!late) await registro;
     }
-    notifyEvent('callups', ref.id, payload, existing ? 'update' : 'add');
+    avvisare?.();
     togliBozza(memoria);
     setResumed(false);
     setBusy(false);
     // Gli invii dicono da sé com'è andata: due avvisi insieme coprivano il pulsante.
-    if (!sending) toast('Aggiornata in app: ricordati di avvisare il gruppo');
-    else if (status === 'bozza') toast('Bozza salvata');
+    if (late) toast(late);
+    else if (!sending) toast('Aggiornata in app: ricordati di avvisare il gruppo');
+    else if (status === 'bozza') toast(existing?.status === 'da_revisionare' ? 'Tornata in bozza: non risulta più pronta da inviare' : 'Bozza salvata');
     if (!existing) navigate(`/convocazioni/${ref.id}`, { replace: true });
-    return ref.id;
+    return late ? null : ref.id;
   };
 
   /**
@@ -396,7 +414,8 @@ function Editor() {
   const classic = isClassicUx(user?.role);
   const isHandoff = ['head_coach', 'assistant_coach'].includes(user?.role) && !classic;
   const markReady = withChecks(async (reason) => {
-    if (await persist('da_revisionare', reason)) toast(`Pronta: ${senderName} riceve una notifica per inviarla al gruppo`);
+    const giaPronta = existing?.status === 'da_revisionare';
+    if (await persist('da_revisionare', reason)) toast(giaPronta ? `Mandata di nuovo: ${senderName} riceve una notifica` : `Pronta: ${senderName} riceve una notifica per inviarla al gruppo`);
   });
   const waitingForMe = existing?.status === 'da_revisionare' && existing.readyBy !== user?.uid && can(user?.role, 'callup.share');
   const atTime = (v) => (toDate(v) ? fmtTime(v) : '');
@@ -404,6 +423,16 @@ function Editor() {
   // Convocazione già inviata e poi corretta: resta visibile ai giocatori, con la lista nuova.
   // «Salva bozza» la riportava a bozza e a loro spariva («non sono ancora uscite»).
   const updateLive = withChecks((reason) => persist(existing.status, reason, { sending: false }));
+
+  // Una lista già mandata (al dirigente o ai giocatori) e poi cambiata: gli altri
+  // hanno ancora quella di prima. Uscendo senza rimandarla lo si dice.
+  const pronta = existing?.status === 'da_revisionare';
+  const changed = (live || pronta) && !!list && cambiata({ players: list, logistics: pronta ? logistics : null }, existing);
+  const aChi = live ? 'i giocatori vedono' : isHandoff ? `${senderName} ha` : 'è pronta';
+  const uscendo = useRef('');
+  uscendo.current = changed && !busy ? `Modifiche non mandate: ${aChi} ancora la lista di prima` : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (uscendo.current) toast(uscendo.current, 'error'); }, []);
 
 
   if (loadingPlayers || loadingEvents || (id && (loadingCallup || !callupReady))) return <Loading />;
@@ -427,9 +456,11 @@ function Editor() {
   const group = { key: 'gruppo', label: club.groupLink ? 'Copia e apri il gruppo' : 'Copia il messaggio', icon: 'send', run: shareAndPublish,
     why: club.groupLink ? 'Il messaggio è copiato e il gruppo si apre: tieni premuto nel campo di testo e incolla.' : 'Incollalo nel gruppo. Con il link del gruppo in Impostazioni si apre con un tocco.' };
   const direct = directPhone && { key: 'diretto', label: `Invia a ${directName}`, icon: 'chat', run: sendAndPublish, why: `Apre la chat con ${directName}, con il messaggio già scritto.` };
-  const ready = isHandoff && !live && { key: 'pronta', label: `Pronta per ${senderName}`, icon: 'check', run: markReady, why: `Avvisa ${senderName}, che la manda al gruppo.` };
+  const ready = isHandoff && !live && { key: 'pronta', label: !pronta ? `Pronta per ${senderName}` : changed ? 'Aggiorna la lista' : 'Avvisa di nuovo', icon: pronta && !changed ? 'send' : 'check', run: markReady, why: `Avvisa ${senderName}, che la manda al gruppo.` };
   const sends = (ready ? [ready, group, direct] : club.groupLink && can(user?.role, 'callup.share') ? [group, direct] : [direct, group]).filter(Boolean);
   const main = sends[0];
+  // Già fatto e niente di cambiato: il pulsante resta, ma non chiede più di essere premuto.
+  const fatto = !changed && (live || (pronta && isHandoff));
 
   const since = (v) => (atTime(v) ? ` alle ${atTime(v)}` : '');
   const status = !existing ? null
@@ -448,9 +479,6 @@ function Editor() {
     alerts.dimenticati.length > 0 && ['info', `Si allenano con continuità ma non giocano da tempo: ${alerts.dimenticati.map((p) => inNome(p.fullName)).join(', ')}.`]
   ].filter(Boolean);
 
-  // Una lista già inviata e poi cambiata: i giocatori vedono ancora quella di prima.
-  const changed = live && (n !== (existing.players || []).length || selected.some((x) => !existing.players.includes(x)));
-
   const send = (s) => { setSheet(''); s.run(); };
   const absentCalled = absentees.filter(({ p }) => inList.has(p.id));
 
@@ -464,7 +492,9 @@ function Editor() {
           </div>
         </Alert>
       )}
-      {status && <Alert level={status[0]}>{status[1]}</Alert>}
+      {inCoda ? <Alert level="warn">Senza rete: la lista è salvata su questo telefono e non è ancora partita. Tieni aperta l'app finché non torna la linea.</Alert>
+        : changed && pronta ? <Alert level="warn">{isHandoff ? `Modifiche non ancora mandate: ${senderName} ha la lista di prima. Tocca «Aggiorna la lista».` : 'Hai cambiato la lista pronta: le modifiche non sono ancora salvate.'}</Alert>
+          : status && <Alert level={status[0]}>{status[1]}</Alert>}
       {resumed && <Alert level="info">Riprendo la lista che non avevi salvato.</Alert>}
       {!events.length && <Alert level="info">Nessuna partita in calendario. Aggiungila da Partite.</Alert>}
 
@@ -512,7 +542,7 @@ function Editor() {
 
       <p style={{ marginTop: 16 }}>{out.length ? <><b>Restano fuori {out.length}:</b> {out.map((p) => nomi[p.id]).join(', ')}</> : 'Non resta fuori nessuno.'}</p>
 
-      {changed && <Alert level="warn">Hai cambiato la lista. «Aggiorna in app» la mostra subito ai giocatori; il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</Alert>}
+      {changed && live && <Alert level="warn">Hai cambiato la lista. «Aggiorna in app» la mostra subito ai giocatori; il messaggio nel gruppo resta quello vecchio finché non lo rimandi.</Alert>}
       {checks.map((w) => (
         <Alert key={w.msg} level={w.level === 'error' ? (acknowledged.has(w.msg) ? 'warn' : 'error') : w.level}>
           {w.msg}{acknowledged.has(w.msg) ? " (già motivato dall'allenatore)" : ''}
@@ -541,15 +571,15 @@ function Editor() {
 
       <div className="azioni azioni--conta" style={{ flexWrap: 'wrap', rowGap: 4 }}>
         <div className="azioni__testo" role="status" style={{ flex: 'none' }}>
-          <b className={n > max || n < MINIMO ? 'ko' : undefined}>{n}</b>
-          <span className={n > max || n < MINIMO ? 'ko' : undefined}>{n > max ? `togline ${n - max}` : n < MINIMO ? 'troppo pochi' : live && !changed ? 'già inviata' : 'convocati'}</span>
+          <b className={n > max || n < MINIMO ? 'ko' : undefined}>{n}<span className="solo-lettori"> convocati</span></b>
+          <span className={n > max || n < MINIMO ? 'ko' : undefined}>{n > max ? `togline ${n - max}` : n < MINIMO ? 'troppo pochi' : live && !changed ? 'già inviata' : `massimo ${max}`}</span>
         </div>
-        <Button icon={main.icon} variant={live && !changed ? 'secondary' : 'primary'} disabled={busy || !event || !n} style={{ flex: '1 1 0', paddingInline: 12 }} onClick={() => send(main)}>{busy ? 'Salvo…' : main.label}</Button>
+        <Button icon={main.icon} variant={fatto ? 'secondary' : 'primary'} disabled={busy || !event || !n || (inCoda && !changed)} style={{ flex: '1 1 0', paddingInline: 12 }} onClick={() => send(main)}>{busy ? 'Salvo…' : main.label}</Button>
         <div className="azioni__altre">
           <Button size="sm" variant="ghost" disabled={!event} onClick={() => setSheet('messaggio')}>Vedi il messaggio</Button>
           {live
             ? <Button size="sm" variant="ghost" onClick={updateLive} disabled={busy || !n}>Aggiorna in app</Button>
-            : <Button size="sm" variant="ghost" onClick={() => once(() => persist('bozza'))} disabled={busy || !event}>Salva bozza</Button>}
+            : <Button size="sm" variant="ghost" onClick={() => once(() => persist('bozza'))} disabled={busy || !event}>{pronta ? 'Riportala in bozza' : 'Salva bozza'}</Button>}
         </div>
       </div>
 

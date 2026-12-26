@@ -101,7 +101,10 @@ function Foglio({ session, squad }) {
   if (absent === null) return <Loading />;
 
   const change = (next) => { setTouched(true); setAbsent(next); tieniBozza(session.id, next); };
+  // Un tocco segna assente; toccando più tardi un assente si riaprono i motivi
+  // (cambiarlo non deve passare da «presente»). Lo stesso nome toccato di nuovo subito si annulla.
   const toggle = (pid) => {
+    if (absent[pid] && last !== pid) { setLast(pid); return; }
     const next = { ...absent };
     if (next[pid]) delete next[pid]; else next[pid] = 'assente';
     setLast(next[pid] ? pid : '');
@@ -161,7 +164,7 @@ function Foglio({ session, squad }) {
               {list.map((p) => {
                 const st = absent[p.id];
                 return (
-                  <Nome key={p.id} stato={CLASSE[st]} nota={MOTIVI[st]} segno={st ? null : 'check'}
+                  <Nome key={p.id} data-scelto={!!st && last === p.id ? '' : undefined} stato={CLASSE[st]} nota={MOTIVI[st]} segno={st ? null : 'check'}
                     aria-pressed={!!st} aria-label={`${nomi[p.id]}: ${st ? MOTIVI[st].toLowerCase() : 'presente'}`} onClick={() => toggle(p.id)}>
                     {nomi[p.id]}
                   </Nome>
@@ -177,7 +180,7 @@ function Foglio({ session, squad }) {
       <div className="azioni" style={{ flexWrap: 'wrap' }}>
         {last && absent[last] && (
           <div className="motivi" role="group" aria-label={`Motivo di ${nomi[last]}`}>
-            <b>{nomi[last]}</b>
+            <div className="motivi__chi"><b>{nomi[last]}</b><Button size="sm" variant="ghost" onClick={() => toggle(last)}>È presente</Button></div>
             {Object.entries(MOTIVI).map(([k, label]) => (
               <button key={k} type="button" className={`motivo motivo--${k}`} aria-pressed={absent[last] === k}
                 onClick={() => change({ ...absent, [last]: k })}>{label}</button>
