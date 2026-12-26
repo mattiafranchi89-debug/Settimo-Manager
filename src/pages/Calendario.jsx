@@ -6,10 +6,8 @@ import { useCollection, useClub, where, orderBy } from '../lib/db';
 import { buildIcs, downloadIcs } from '../lib/ics';
 import { ourResult } from '../lib/gameStates';
 import { Button } from '../components/ui';
-import Icon from '../components/Icon';
 import SostaNatalizia from '../components/SostaNatalizia';
-import Mese from '../components/Mese';
-import { Card, Badge, Empty, Loading, Sheet } from '../components/ui';
+import { Card, Badge, Empty, Loading } from '../components/ui';
 import { fmtShort, fmtTime, toDate, capitalize, seasonStart } from '../lib/format';
 
 export default function Calendario() {
@@ -21,9 +19,8 @@ export default function Calendario() {
   const navigate = useNavigate();
   const staff = can(user?.role, 'players.read');
   const canWrite = can(user?.role, 'events.write');
-  const [aggiungi, setAggiungi] = useState(false);
-  // Sotto al mese restano gli elenchi, chiusi; la scelta resta su questo telefono.
-  const [showNext, setShowNext] = useRemembered('sm-cal-elenco', false);
+  // Le due sezioni si aprono e chiudono; la scelta resta su questo telefono.
+  const [showNext, setShowNext] = useRemembered('sm-cal-next', true);
   const [showPast, setShowPast] = useRemembered('sm-cal-past', false);
 
   const exportCalendar = (onlyMatches) => {
@@ -42,12 +39,10 @@ export default function Calendario() {
 
   if (loading) return <Loading />;
 
-  // Chi legge soltanto non ha una pagina da aprire: la riga non è un pulsante.
-  const Tag = staff ? 'button' : 'div';
   const Row = ({ e, past }) => (
-    <Tag className={`prow ${past || e.cancelled ? 'prow--past' : ''}`} {...(staff ? { type: 'button', onClick: () => navigate(`/evento/${e.id}`) } : {})}
-      style={{ ...(staff ? {} : { cursor: 'default' }), ...(e.cancelled ? { textDecoration: 'line-through' } : {}) }}>
-      <span className="prow__num"><Icon name={e.type === 'match' ? 'ball' : 'watch'} size={20} /></span>
+    <button className="prow" onClick={staff ? () => navigate(`/evento/${e.id}`) : undefined}
+      style={{ width: '100%', textAlign: 'left', cursor: staff ? 'pointer' : 'default', ...(past || e.cancelled ? { opacity: .6 } : {}), ...(e.cancelled ? { textDecoration: 'line-through' } : {}) }}>
+      <span className="prow__num">{e.type === 'match' ? '⚽' : '🏃'}</span>
       <span className="prow__body">
         <span className="prow__name">
           {e.type === 'match' ? (e.home === false ? `${e.opponent} (trasferta)` : e.opponent) : (e.focus || 'Allenamento')}
@@ -59,8 +54,8 @@ export default function Calendario() {
       </span>
       {e.type === 'match' && ourResult(e) && <Badge tone={{ 3: 'green', 1: 'grey', 0: 'red' }[ourResult(e).pts]}>{e.scoreHome}–{e.scoreAway}</Badge>}
       {e.cancelled && <Badge tone="red">Annullato</Badge>}
-      {staff && <Icon name="dx" size={20} />}
-    </Tag>
+      {staff && <span aria-hidden="true" style={{ color: 'var(--muted)', fontSize: 18, marginLeft: 4 }}>›</span>}
+    </button>
   );
 
   const Months = ({ list, past }) => list.map(([month, items]) => (
@@ -72,30 +67,35 @@ export default function Calendario() {
 
   return (
     <>
-      <Mese events={events} season={club.season} clubName={club.clubName}
-        canAttend={can(user?.role, 'attendance.write')} staff={staff} onOpen={navigate} onAdd={canWrite ? () => setAggiungi(true) : null} />
+      <div className="pagehead">
+        <div><h1>Calendario</h1><p>{events.length} eventi in stagione</p></div>
+        {canWrite && (
+          <div className="btnrow">
+            <Button size="sm" variant="secondary" onClick={() => navigate('/allenamenti')}>＋ Allenamento</Button>
+            <Button size="sm" onClick={() => navigate('/partite')}>＋ Partita</Button>
+          </div>
+        )}
+      </div>
 
       <SostaNatalizia />
+
+      <div className="chiprow" style={{ marginBottom: 4 }}>
+        {[['tutti', 'Tutto'], ['match', '⚽ Partite'], ['training', '🏃 Allenamenti']].map(([k, l]) => (
+          <button key={k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
+        ))}
+      </div>
 
       {months.length === 0 && pastCount === 0 ? (
         <Card><Empty title="Calendario vuoto">Aggiungi partite e allenamenti per vederli qui.</Empty></Card>
       ) : (
         <>
           <button className="grouphead grouphead--toggle" aria-expanded={showNext} onClick={() => setShowNext((v) => !v)}>
-            <Icon name={showNext ? 'giu' : 'dx'} size={20} /><span>In programma</span> <small>{nextCount}</small>
+            <span>{showNext ? '▾' : '▸'} In programma</span> <small>{nextCount}</small>
           </button>
-          {/* Il filtro serve agli elenchi: nel mese partite e sedute si distinguono già. */}
-          {(showNext || showPast) && (
-            <div className="chiprow">
-              {[['tutti', 'Tutto'], ['match', 'Partite'], ['training', 'Allenamenti']].map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={filter === k} className={`chip ${filter === k ? 'chip--on' : ''}`} onClick={() => setFilter(k)}>{l}</button>
-              ))}
-            </div>
-          )}
           {showNext && (months.length === 0 ? <Card><Empty title="Nessun impegno in programma" /></Card> : <Months list={months} />)}
           {pastCount > 0 && (
             <button className="grouphead grouphead--toggle" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
-              <Icon name={showPast ? 'giu' : 'dx'} size={20} /><span>Già svolti</span> <small>{pastCount}</small>
+              <span>{showPast ? '▾' : '▸'} Già svolti</span> <small>{pastCount}</small>
             </button>
           )}
           {showPast && <Months list={pastMonths} past />}
@@ -103,21 +103,9 @@ export default function Calendario() {
       )}
 
       <div className="btnrow" style={{ marginTop: 18 }}>
-        <Button icon="cal" size="sm" variant="ghost" onClick={() => exportCalendar(true)}>Partite nel calendario del telefono</Button>
+        <Button size="sm" variant="ghost" onClick={() => exportCalendar(true)}>📅 Partite nel calendario del telefono</Button>
         <Button size="sm" variant="ghost" onClick={() => exportCalendar(false)}>Tutto, allenamenti compresi</Button>
       </div>
-
-      {aggiungi && (
-        <Sheet title="Cosa vuoi aggiungere?" onClose={() => setAggiungi(false)}>
-          <div className="plist">
-            {[['/partite', 'ball', 'Una partita'], ['/allenamenti', 'watch', 'Un allenamento']].map(([to, icon, testo]) => (
-              <button key={to} type="button" className="prow" onClick={() => navigate(to)}>
-                <Icon name={icon} /><span className="prow__body"><span className="prow__name">{testo}</span></span><Icon name="dx" size={20} />
-              </button>
-            ))}
-          </div>
-        </Sheet>
-      )}
     </>
   );
 }

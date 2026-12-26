@@ -2,9 +2,7 @@ import { useMemo } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { limit, useCollection, where } from '../lib/db';
 import { Alert, Button, Card, Empty, Loading } from '../components/ui';
-import { Riga } from '../components/Foglio';
 import { capitalize, fmtDay, fmtShort } from '../lib/format';
-import { useTestata } from '../lib/testata';
 import { gareVicine, leggiCodice } from '../lib/orologio';
 
 /**
@@ -16,7 +14,6 @@ export default function Orologio() {
   const { hash } = useLocation();
   const navigate = useNavigate();
   const codice = useMemo(() => leggiCodice(hash), [hash]);
-  useTestata('Dall\'orologio', codice ? capitalize(fmtDay(`${codice.giorno}T12:00:00`)) : '', { indietro: '/partite' });
   const q = useMemo(() => [where('type', '==', 'match'), limit(150)], []);
   const { data: matches, ready, error } = useCollection('events', q, !!codice);
 
@@ -41,13 +38,17 @@ export default function Orologio() {
     <>
       {codice.prova ? <Alert level="info">È una prova: scegli una gara qualsiasi, non viene salvato niente.</Alert>
         : !oggi.length && <Alert level="warn">Quel giorno in calendario non c'è nessuna gara. Scegli tu quella giusta.</Alert>}
-      <h2 className="sez">Di quale gara sono?</h2>
+      <div className="pagehead"><div><h1>Dall'orologio</h1><p>{capitalize(fmtDay(`${codice.giorno}T12:00:00`))}: di quale gara sono?</p></div></div>
       {lista.length ? (
-        <div className="lista">
+        <div className="stack">
           {lista.map((m) => (
-            <Riga key={m.id} icon="ball" title={m.home === false ? `${m.opponent} (T)` : m.opponent}
-              sub={[capitalize(fmtShort(m.date)), m.competition, m.scoreHome != null && `${m.scoreHome}-${m.scoreAway}`].filter(Boolean).join(' · ')}
-              onClick={() => navigate(`/partite/${m.id}`, { state: stato })} />
+            <button key={m.id} className="prow" onClick={() => navigate(`/partite/${m.id}`, { state: stato })}>
+              <span className="prow__num" aria-hidden="true">⚽</span>
+              <span className="prow__body">
+                <span className="prow__name">{m.home === false ? `${m.opponent} (T)` : m.opponent}</span>
+                <span className="prow__meta"><span>{[capitalize(fmtShort(m.date)), m.competition, m.scoreHome != null && `${m.scoreHome}-${m.scoreAway}`].filter(Boolean).join(' · ')}</span></span>
+              </span>
+            </button>
           ))}
         </div>
       ) : <Card><Empty title="Calendario vuoto">Aggiungi prima la partita, poi inquadra di nuovo il codice.</Empty></Card>}

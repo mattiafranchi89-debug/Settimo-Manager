@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Card, Button, Alert, useToast } from './ui';
-import Icon from './Icon';
 import { pushStatus, enablePush, disablePush, sendTestPush, pushServerReady } from '../lib/push';
 
 const DISMISS_KEY = 'sm-push-banner-dismissed';
@@ -17,10 +16,9 @@ export const TRAINER_PUSH = 'Ricevi un avviso quando un allenamento viene aggiun
 /**
  * Attivazione delle notifiche sul telefono. `compact` è il richiamo in home,
  * che si nasconde una volta attivate o se l'utente lo chiude.
- * `text` sostituisce la descrizione di cosa arriva; `admin` aggiunge cosa
- * sistemare sul server, che agli altri non serve.
+ * `text` sostituisce la descrizione di cosa arriva.
  */
-export default function PushCard({ compact = false, staff = true, text = '', titolo = 'Attiva le notifiche', admin = false }) {
+export default function PushCard({ compact = false, staff = true, text = '' }) {
   const toast = useToast();
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -47,29 +45,24 @@ export default function PushCard({ compact = false, staff = true, text = '', tit
   if (compact) {
     if (dismissed || status === 'on' || status === 'unsupported' || status === 'denied') return null;
     return (
-      <div className="lista">
-        <div className="prow" style={{ flexWrap: 'wrap', cursor: 'default' }}>
-          <Icon name="bell" />
-          <span className="prow__body" style={{ flexBasis: '60%' }}>
-            <span className="prow__name">{titolo}</span>
-            <span className="prow__meta"><span>{status === 'ios-home' ? HINT['ios-home'] : what}</span></span>
-          </span>
-          <div className="btnrow" style={{ marginLeft: 'auto' }}>
-            <Button size="sm" variant="ghost" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignorabile */ } }}>Non ora</Button>
-            {status === 'off' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(enablePush, 'Notifiche attivate')}>Attiva</Button>}
-          </div>
+      <Alert level="info">
+        <div style={{ fontWeight: 600 }}>🔔 Attiva le notifiche sul telefono</div>
+        <div style={{ fontSize: 13.5 }}>{status === 'ios-home' ? HINT['ios-home'] : what}</div>
+        <div className="btnrow" style={{ marginTop: 8 }}>
+          {status === 'off' && <Button size="sm" disabled={busy} onClick={() => run(enablePush, 'Notifiche attivate')}>Attiva</Button>}
+          <Button size="sm" variant="ghost" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignorabile */ } }}>Non ora</Button>
         </div>
-      </div>
+      </Alert>
     );
   }
 
   return (
-    <Card title="Notifiche sul telefono">
-      <p style={{ fontSize: 'var(--fs-small)', color: 'var(--muted)', marginTop: 0 }}>{what} Vale per questo dispositivo.</p>
+    <Card title="🔔 Notifiche sul telefono">
+      <p style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 0 }}>{what} Vale per questo dispositivo.</p>
       {HINT[status] && <Alert level={status === 'denied' ? 'warn' : 'info'}>{HINT[status]}</Alert>}
       {!serverReady && status !== 'unsupported' && (
         <Alert level="warn">
-          Le notifiche non sono ancora attive{admin ? <>: in Cloudflare manca il segreto <b>VAPID_PRIVATE_KEY</b></> : ' per la squadra'}.
+          Il server delle notifiche non è ancora configurato: in Cloudflare manca il segreto <b>VAPID_PRIVATE_KEY</b>.
           {status === 'on' ? ' Questo telefono è già iscritto: le notifiche arriveranno appena il server sarà pronto.' : ''}
         </Alert>
       )}

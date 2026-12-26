@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Field, Select, Sheet } from './ui';
-import Icon, { Cartellino } from './Icon';
 import { playersByNumber } from '../lib/referto';
 import { proposteOrologio, rigaPronta } from '../lib/orologio';
 
 const TITOLO = { gol: 'Gol', sostituzione: 'Cambio', gialla: 'Ammonito', rossa: 'Espulso' };
-const Segno = ({ type }) => (type === 'gialla' || type === 'rossa' ? <Cartellino tone={type === 'rossa' ? 'red' : 'yellow'} />
-  : <Icon name={type === 'sostituzione' ? 'swap' : type === 'gol' ? 'ball' : 'shield'} size={20} />);
+const SEGNO = { gol: '⚽', gol_subito: '🥅', sostituzione: '🔁', gialla: '🟨', rossa: '🟥' };
 
 /**
  * Controllo di quello che arriva dall'orologio: ogni riga è già pronta, si apre
@@ -55,15 +53,15 @@ export default function OrologioReview({ codice, match, club, lineup, rosa, attu
       {diverso && <Alert level="warn">In scheda il risultato è {attuale.home}-{attuale.away}: se confermi diventa {score.home}-{score.away}.</Alert>}
       {mancano > 0 && !Object.keys(byNumber).length && <Alert level="warn">Manca la formazione con i numeri di maglia: compilala e inquadra di nuovo il codice, oppure scegli i nomi qui.</Alert>}
       {!items.length ? <p>Nessun evento segnato sull'orologio: si inserisce solo il risultato.</p> : (
-        <div className="lista">
+        <div className="stack">
           {items.map((x) => {
             const [a, b] = testo(x);
             const conNomi = x.type !== 'gol_subito' && !x.og;
             const aperta = conNomi && (open[x.key] || !rigaPronta(x));
             return (
               <div key={x.key} className="prow" style={{ cursor: 'default', flexWrap: 'wrap', opacity: via[x.key] ? 0.55 : 1 }}>
-                <label className="spunta"><input type="checkbox" checked={!via[x.key]} aria-label={`Inserisci: ${x.minute}′ ${a}`} onChange={(e) => setVia((v) => ({ ...v, [x.key]: !e.target.checked }))} /></label>
-                <Segno type={x.type} />
+                <label style={{ display: 'grid', placeItems: 'center', width: 44, height: 44, margin: '-8px 0 -8px -8px' }}><input type="checkbox" style={{ width: 22, height: 22, accentColor: 'var(--red)' }} checked={!via[x.key]} aria-label={`Inserisci: ${x.minute}′ ${a}`} onChange={(e) => setVia((v) => ({ ...v, [x.key]: !e.target.checked }))} /></label>
+                <span aria-hidden="true">{SEGNO[x.type]}</span>
                 <span className="prow__body">
                   <span className="prow__name">{x.minute}{x.recupero ? `+${x.recupero}` : ''}′ {a}</span>
                   {b && <span className="prow__meta"><span>{b}</span></span>}

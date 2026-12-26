@@ -5,8 +5,6 @@ import { useAuth } from '../lib/auth';
 import { useCollection, useClub, where } from '../lib/db';
 import { Card, Kpi, Badge, Empty, Loading } from '../components/ui';
 import { GROUPS, groupOf, positionLabel, sortPlayers, toDate } from '../lib/format';
-import { inNome } from '../lib/nomi';
-import { Maglia } from '../components/Foglio';
 
 /**
  * La squadra vista da un giocatore: chi c'è e come sta andando il gruppo.
@@ -73,16 +71,18 @@ export default function Squadra() {
       )}
 
       {scorers.length > 0 && (
-        <Card title="I nostri marcatori">
-          <ol className="primi__lista">
-            {scorers.map((p) => (
-              <li key={p.id}>
-                <span>{inNome(p.fullName)}{p.id === user?.playerId ? ', sei tu' : ''}</span>
-                <b>{p.stats.goals}</b>
-                <i><i style={{ width: `${(p.stats.goals / scorers[0].stats.goals) * 100}%` }} /></i>
-              </li>
+        <Card title="⚽ I nostri marcatori">
+          <div className="plist">
+            {scorers.map((p, i) => (
+              <div key={p.id} className="prow">
+                <span className="prow__num" style={i === 0 ? { background: 'var(--red)' } : undefined}>{i + 1}</span>
+                <span className="prow__body">
+                  <span className="prow__name">{p.fullName}{p.id === user?.playerId ? ' — sei tu' : ''}</span>
+                </span>
+                <Badge tone={i === 0 ? 'red' : 'grey'}>{p.stats.goals} {p.stats.goals === 1 ? 'gol' : 'gol'}</Badge>
+              </div>
             ))}
-          </ol>
+          </div>
         </Card>
       )}
 
@@ -90,23 +90,25 @@ export default function Squadra() {
         const list = sortPlayers(players.filter((p) => groupOf(p.position) === g.key));
         if (!list.length) return null;
         return (
-          <section key={g.key} aria-label={g.label}>
-            <h2 className="sez sez--conta">{g.label}<span>{list.length}</span></h2>
-            <div className="lista">
+          <div key={g.key}>
+            <div className="grouphead">{g.emoji} {g.label} <small>{list.length}</small></div>
+            <div className="plist">
               {list.map((p) => (
-                <div key={p.id} className="prow" style={{ cursor: 'default' }}>
-                  <Maglia testo={p.position} />
+                <div key={p.id} className="prow">
+                  <span className="prow__num">{p.position}</span>
                   <span className="prow__body">
-                    <span className="prow__name">{inNome(p.fullName)}{p.id === user?.playerId ? ', sei tu' : ''}</span>
+                    <span className="prow__name">
+                      {p.fullName}{p.id === user?.playerId ? ' — sei tu' : ''}
+                    </span>
                     <span className="prow__meta"><span>{positionLabel(p.position)}</span></span>
                   </span>
-                  {p.injury?.active && <Badge tone="purple">Infortunato</Badge>}
+                  {p.injury?.active && <Badge tone="blue">Infortunato</Badge>}
                   {/* Anche le automatiche (espulsione, soglia), come nel profilo di ognuno. */}
-                  {isSuspendedFor(p, null, playerInsight(p, club)) && <Badge tone="red">Squalificato</Badge>}
+                  {isSuspendedFor(p, null, playerInsight(p, club)) && <Badge tone="purple">Squalificato</Badge>}
                 </div>
               ))}
             </div>
-          </section>
+          </div>
         );
       })}
     </>
