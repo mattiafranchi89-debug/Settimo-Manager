@@ -949,3 +949,5 @@ table.data--stretta { min-width: 0; }
 .primi li b small, .primi__lista li b small { font-weight: 500; }
 .primi li > i, .primi__lista li > i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--grey-bg); overflow: hidden; }
 .primi li > i i, .primi__lista li > i i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
+/* Telefoni stretti: meno bande, così non coprono il testo. */
+@media (max-width: 374px) { .vetta svg { right: -52px; } .gol__chiave span { display: none; } }
