@@ -1524,17 +1524,3 @@ POL. BUCCINASCO                               7   6   2   1   3    9   12    -3 
 A.S.D. VIGHI 1967                             5   6   1   2   3    7   16    -9   0
 A.S.D. FATIMATRACCIA                          4   6   1   1   4    4   20   -16   0
 ```
-
-## COMUNICATO UFFICIALE N° 42 CRL (2026-10-27)
-Pagina: https://www.crlombardia.it/documenti/33706/comunicato-ufficiale-n-42
-
-### Comunicato Ufficiale Nr.42 del 27.10.2026.pdf – riga 251
-```
-                         Squadra 1              Squadra 2                                                     Impianto
- Gara Gior.                                                            Orig.       Var. Orig.
-                                                                                                   COMUNALE-CAMPO N.1 CUSAGO VIA IV
-28/10/2026   1A   SETTIMO MILANESE       VELA MESERO                               20:00
-                                                                                                   NOVEMBRE 9
-
-
-```
