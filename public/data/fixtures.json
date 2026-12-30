@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-23T05:51:06+00:00",
+  "generatedAt": "2026-12-30T06:03:56+00:00",
   "team": "SETTIMO MILANESE",
   "fixtures": [
-    {
-      "competition": "Prima Categoria",
-      "girone": "A",
-      "round": "12A",
-      "date": "2026-11-29",
-      "time": "16:30",
-      "home": true,
-      "opponent": "IRIS 1914",
-      "venue": "C.S. \"QUINTO ROMANO\" N.1(E.A.",
-      "city": "MILANO - QUINTO ROMANO",
-      "address": "VIA VITTORIO DE SICA,14",
-      "status": "V",
-      "published": "2026-11-27",
-      "source": "Programma gare dal 27 al 30 Novembre 2026 CRL",
-      "url": "https://www.crlombardia.it/news/33876/programma-gare-dal-27-al-30-novembre-2026"
-    },
     {
       "competition": "Prima Categoria",
       "girone": "A",
