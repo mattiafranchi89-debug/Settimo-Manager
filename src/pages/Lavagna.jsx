@@ -3,18 +3,23 @@ import { setDoc, deleteDoc, deleteField } from 'firebase/firestore';
 import { useSearchParams } from 'react-router-dom';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
-import { useCollection, useDoc, doc, where, orderBy, limit, serverTimestamp } from '../lib/db';
+import { useCollection, useDoc, useClub, doc, where, orderBy, limit, serverTimestamp } from '../lib/db';
 import { Card, Button, Field, Input, Select, Sheet, Alert, Empty, Loading, Textarea, Badge, useToast } from '../components/ui';
-import { fmtShort, fmtTime, capitalize, sortPlayers, toDate } from '../lib/format';
+import { fmtShort, fmtTime, capitalize, sortPlayers, seasonStart, toDate } from '../lib/format';
+import { can } from '../lib/permissions';
+import { sheetTotals } from '../lib/matchTotals';
+import { mediaSquadra, rispetto } from '../lib/gps';
 import { nomiCorti, cognomeNome } from '../lib/nomi';
 import { copyText } from '../lib/callup';
 import { scoutId } from '../lib/scouting';
-import { ALTRE_SCHEDE } from '../lib/esercizi';
+import { ALTRE_SCHEDE, STUDI } from '../lib/esercizi';
 import {
   BLOCCHI, CATEGORIE, OBIETTIVI, FUNZIONI, TIPI, STILI, CARICHI, ESITI, ESERCIZI, metaDi, situazionale, spazio, fonte, organizza,
-  lunedi, carichiSettimana, obiettivoDi, scegli, componi, ripartisci, nuovaVoce, minuti, controlla, orari, pianoB,
-  squadre, riallinea, scambia, nomiSulCampo, presentiDi
+  lunedi, carichiSettimana, obiettivoDi, scegli, componi, ripartisci, nuovaVoce, minuti, controlla, controllaSettimana, orari, pianoB,
+  squadre, riallinea, scambia, nomiSulCampo, presentiDi, treSquadre, STIMOLI, stimoli, metriATesta, SOGLIA_MINUTI,
+  apertureFisiche, COMPENSATIVI, garaPrima, gruppi, lavoroPortieri
 } from '../lib/lavagna';
+import Gps from '../components/Gps';
 import CampoEsercizio from '../components/CampoEsercizio';
 import { errorText } from './Rosa';
 import './lavagna.css';
@@ -23,14 +28,19 @@ import './lavagna.css';
 // più un documento con preferiti, esiti, stile degli avversari ed esercizi dello staff.
 const COMUNE = 'lavagna_squadra';
 const pianoId = (sid) => `${sid}_lavagna`;
-const VISTE = [['settimana', 'Settimana'], ['esercizi', 'Esercizi'], ['metodo', 'Metodo']];
+const VISTE = [['settimana', 'Settimana'], ['esercizi', 'Esercizi'], ['gps', 'GPS'], ['metodo', 'Metodo']];
 const GIORNO = 86400000;
 
 export default function Lavagna() {
   const { user } = useAuth();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const vista = VISTE.some(([k]) => k === params.get('vista')) ? params.get('vista') : 'settimana';
+  // I dati GPS stanno con il carico: li vede chi può già leggerlo.
+  const vedeGps = can(user?.role, 'load.read');
+  const viste = VISTE.filter(([k]) => k !== 'gps' || vedeGps);
+  const vista = viste.some(([k]) => k === params.get('vista')) ? params.get('vista') : 'settimana';
+  const { club } = useClub();
+  const { data: carichiGps } = useCollection('trainingLoad', useMemo(() => [where('date', '>=', seasonStart(club.season))], [club.season]), vedeGps);
 
   const da = useMemo(() => { const d = new Date(Date.now() - 13 * GIORNO); d.setHours(0, 0, 0, 0); return d; }, []);
   const { data: eventi, loading, error } = useCollection('events', useMemo(() => [where('date', '>=', da), orderBy('date'), limit(60)], [da]));
@@ -48,7 +58,11 @@ export default function Lavagna() {
   }, [sedute, settimane]);
   const sett = settimane.includes(scelta) ? scelta : corrente;
   const dellaSettimana = useMemo(() => sedute.filter((s) => lunedi(s.date) === sett), [sedute, sett]);
-  const ids = useMemo(() => dellaSettimana.map((s) => s.id).slice(0, 10), [dellaSettimana]);
+  // Anche i piani delle sedute appena prima: servono a non riproporre gli stessi esercizi.
+  const ids = useMemo(() => {
+    const k = sedute.indexOf(dellaSettimana[0]);
+    return [...sedute.slice(Math.max(0, k - 8), Math.max(0, k)), ...dellaSettimana.slice(0, 10)].map((s) => s.id);
+  }, [dellaSettimana, sedute]);
   const { data: piani, ready: pianiPronti, error: pianiErrore } = useCollection('matchFiles', useMemo(() => [where('eventId', 'in', ids.length ? ids : ['-'])], [ids]), ids.length > 0);
   const pianoDi = useMemo(() => Object.fromEntries(piani.filter((p) => p.slot === 'lavagna').map((p) => [p.eventId, p])), [piani]);
 
@@ -57,15 +71,21 @@ export default function Lavagna() {
   const fine = (toDate(dellaSettimana[dellaSettimana.length - 1]?.date)?.getTime() || 0) + 6 * GIORNO;
   const gara = gare.find((x) => toDate(x.date).getTime() > inizio && toDate(x.date).getTime() < fine) || null;
   const carichi = carichiSettimana(dellaSettimana, gare);
+  // La gara appena giocata prima di una seduta, con i minuti di ciascuno: divide l'apertura in due gruppi.
+  const prima = useMemo(() => Object.fromEntries(dellaSettimana.map((s) => [s.id, garaPrima(s, gare)])), [dellaSettimana, gare]);
+  const idGare = useMemo(() => [...new Set(Object.values(prima).filter(Boolean).map((m) => m.id))], [prima]);
+  const { data: schede } = useCollection('matchStats', useMemo(() => [where('eventId', 'in', idGare.length ? idGare : ['-'])], [idGare]), idGare.length > 0);
+  const minutiDi = useMemo(() => Object.fromEntries(schede.map((m) => [m.eventId || m.id, Object.fromEntries(Object.entries(sheetTotals(m) || {}).map(([pid, t]) => [pid, t.minutes || 0]))])), [schede]);
   const avv = gara?.opponent ? scoutId(gara.opponent) : null;
   const stile = (avv && comune?.stili?.[avv]) || 'nd';
   const durata = comune?.durata || 90;
+  const fisico = comune?.fisico !== false;
   const fav = comune?.fav || {}, esiti = comune?.esiti || {};
   const tutti = useMemo(() => [...ESERCIZI, ...Object.values(comune?.esercizi || {})], [comune?.esercizi]);
   const perId = useMemo(() => Object.fromEntries(tutti.map((d) => [d.id, d])), [tutti]);
   const trova = (id) => perId[id];
 
-  const [aperto, setAperto] = useState(null); // { id, sid, j }
+  const [aperto, setAperto] = useState(null); // { id, sid, j, chi: id dei giocatori a cui tocca }
   const [mancano, setMancano] = useState(null); // seduta
   const [modulo, setModulo] = useState(null); // esercizio dello staff da aggiungere o correggere
   const storia = useRef([]);
@@ -79,7 +99,7 @@ export default function Lavagna() {
   const scriviComune = (data) => setDoc(doc(db, 'matchFiles', COMUNE), { slot: 'lavagna-comune', kind: 'lavagna', ...data, by: user.name, byId: user.uid, at: serverTimestamp() }, { merge: true });
   const scrivi = (s, piano) => (piano
     ? setDoc(doc(db, 'matchFiles', pianoId(s.id)), {
-      eventId: s.id, slot: 'lavagna', kind: 'lavagna', obiettivo: piano.obiettivo, voci: piano.voci, mancano: piano.mancano || [],
+      eventId: s.id, slot: 'lavagna', kind: 'lavagna', obiettivo: piano.obiettivo, voci: piano.voci, mancano: piano.mancano || [], por: piano.por || null,
       by: user.name, byId: user.uid, at: serverTimestamp()
     })
     : deleteDoc(doc(db, 'matchFiles', pianoId(s.id))));
@@ -99,10 +119,12 @@ export default function Lavagna() {
     const piano = pianoDi[s.id];
     const { lista, registrate } = presentiDi(s, rosa, piano?.mancano);
     const gk = lista.filter((p) => p.position === 'POR').length;
-    return { s, piano, lista, registrate, gk, n: lista.length - gk, carico: carichi[i], obiettivo: (piano?.voci.length && piano.obiettivo) || obiettivoDi(stile, carichi[i]) };
+    const gara0 = prima[s.id];
+    return { s, piano, lista, registrate, gk, gara0, gruppi: gara0 && gruppi(lista, minutiDi[gara0.id]), n: lista.length - gk, carico: carichi[i], obiettivo: (piano?.voci.length && piano.obiettivo) || obiettivoDi(stile, carichi[i]) };
   };
   const giorni = dellaSettimana.map(info);
-  const contesto = (g, obiettivo = g.obiettivo) => ({ n: g.n, gk: g.gk, obiettivo, carico: g.carico, stile, fav, fb: esiti, tutti });
+  const recenti = new Set(piani.filter((p) => p.slot === 'lavagna' && !dellaSettimana.some((s) => s.id === p.eventId)).flatMap((p) => [...p.voci.map((v) => v.id), p.por]));
+  const contesto = (g, obiettivo = g.obiettivo) => ({ n: g.n, gk: g.gk, obiettivo, carico: g.carico, stile, fav, fb: esiti, tutti, fisico, dopoGara: !!g.gara0, recenti });
   const usatiFuori = (sid) => new Set(giorni.filter((g) => g.s.id !== sid).flatMap((g) => g.piano?.voci.map((v) => v.id) || []));
 
   const creaSettimana = () => {
@@ -112,14 +134,22 @@ export default function Lavagna() {
     const usati = new Set(giorni.filter((g) => !futuri.includes(g)).flatMap((g) => g.piano?.voci.map((v) => v.id) || []));
     salva(futuri.map((g) => {
       const obiettivo = obiettivoDi(stile, g.carico);
-      return [g.s, { obiettivo, voci: componi(contesto(g, obiettivo), durata, usati), mancano: g.piano?.mancano }];
+      const voci = componi(contesto(g, obiettivo), durata, usati), por = lavoroPortieri(g.carico, g.gk, new Set([...usati, ...recenti]));
+      usati.add(por);
+      return [g.s, { obiettivo, voci, mancano: g.piano?.mancano, por }];
     }));
     toast(futuri.length === 1 ? 'Seduta pronta' : `${futuri.length} sedute pronte`);
   };
-  const creaSeduta = (g, obiettivo = g.obiettivo) => salva([[g.s, { obiettivo, voci: componi(contesto(g, obiettivo), durata, usatiFuori(g.s.id)), mancano: g.piano?.mancano }]]);
+  const creaSeduta = (g, obiettivo = g.obiettivo) => salva([[g.s, { obiettivo, voci: componi(contesto(g, obiettivo), durata, usatiFuori(g.s.id)), mancano: g.piano?.mancano, por: lavoroPortieri(g.carico, g.gk, recenti) }]]);
   const cambiaVoci = (g, fn) => salva([[g.s, { ...g.piano, obiettivo: g.obiettivo, voci: fn(g.piano?.voci || []) }]]);
-  const cambia = (g, j) => {
+  const dopo = (lista, id) => lista[(lista.indexOf(id) + 1) % lista.length];
+  const cambia = (g, j, secondo) => {
     const v = g.piano.voci[j], chiave = `${g.s.id}-${v.b}`;
+    // La parte fisica ha le sue alternative, diverse per chi ha giocato e chi no.
+    if (v.fi) {
+      cambiaVoci(g, (voci) => voci.map((x, k) => (k !== j ? x : secondo ? { ...x, alt: dopo(COMPENSATIVI, x.alt) } : { ...x, id: dopo(apertureFisiche(g.carico, !!g.gara0), x.id) })));
+      return;
+    }
     const gia = (visti.current[chiave] ||= []);
     const inUso = [...usatiFuori(g.s.id), ...g.piano.voci.map((x) => x.id)];
     let d = scegli(v.b, contesto(g), new Set([...inUso, ...gia]));
@@ -137,6 +167,7 @@ export default function Lavagna() {
     toast(`Aggiunto a ${fmtShort(g.s.date)}`);
   };
 
+  const cambiaPortieri = (g) => salva([[g.s, { ...g.piano, por: lavoroPortieri(g.carico, g.gk, new Set([g.piano.por])) }]]);
   const squadreDi = (g, v) => {
     const d = trova(v.id);
     if (!d) return null;
@@ -148,12 +179,17 @@ export default function Lavagna() {
     const elenco = (l) => l.map((id) => nomi[id]).filter(Boolean).join(', ');
     const testo = [`*Allenamenti${gara?.opponent ? `: prepariamo ${gara.opponent}` : ''}*`, ...pronti.map((g) => {
       const h = orari(g.piano.voci, g.s.date, durata);
-      return [`\n*${capitalize(fmtShort(g.s.date))}* · ${OBIETTIVI[g.obiettivo][0]} (${g.n} più ${g.gk} portieri)`, ...g.piano.voci.map((v, j) => {
+      const portieri = g.gk > 1 && trova(g.piano.por);
+      return [`\n*${capitalize(fmtShort(g.s.date))}* · ${OBIETTIVI[g.obiettivo][0]} (${g.n} più ${g.gk} portieri)`, portieri && `\nPortieri a parte: ${portieri.t}`, ...g.piano.voci.map((v, j) => {
         const d = trova(v.id);
         if (!d) return null;
+        if (v.fi) {
+          const a = trova(v.alt), dosi = (x) => `${x.t}${x.ds ? ` (${x.ds})` : ''}`;
+          return [`\n${h[j]} *Parte fisica*, ${v.m} minuti`, ...(a ? [`Almeno ${SOGLIA_MINUTI}' in gara: ${dosi(d)}`, g.gruppi && elenco(g.gruppi.tanto), `Meno di ${SOGLIA_MINUTI}': ${dosi(a)}`, g.gruppi && elenco(g.gruppi.poco)] : [dosi(d)])].filter(Boolean).join('\n');
+        }
         const sq = squadreDi(g, v), righe = [`\n${h[j]} *${BLOCCHI[v.b]}*, ${v.m} minuti\n${d.t} (${d.f || 'campo libero'})`];
         if (sq && situazionale(d)) {
-          sq.campi.forEach((c, k) => righe.push(...[sq.campi.length > 1 && `Campo ${k + 1}`, `Arancio: ${elenco(c.o)}`, c.w.length && `Bianchi: ${elenco(c.w)}`, c.j.length && `${d.id === 'tresquadre' ? 'Gialli' : 'Jolly'}: ${elenco(c.j)}`].filter(Boolean)));
+          sq.campi.forEach((c, k) => righe.push(...[sq.campi.length > 1 && `Campo ${k + 1}`, `Arancio: ${elenco(c.o)}`, c.w.length && `Bianchi: ${elenco(c.w)}`, c.j.length && `${treSquadre(d) ? 'Gialli' : 'Jolly'}: ${elenco(c.j)}`].filter(Boolean)));
           if (sq.fuori.length) righe.push(`A rotazione: ${elenco(sq.fuori)}`);
         }
         return righe.join('\n');
@@ -171,10 +207,10 @@ export default function Lavagna() {
   return (
     <>
       <div className="pagehead">
-        <div><h1>Lavagna</h1><p>{gara?.opponent ? `Prossima gara: ${gara.opponent}, ${fmtShort(gara.date)}` : 'Sedute in quattro blocchi, con le squadre già fatte'}</p></div>
+        <div><h1>Idee per seduta</h1><p>{gara?.opponent ? `Prossima gara: ${gara.opponent}, ${fmtShort(gara.date)}` : 'Sedute in quattro blocchi, con le squadre già fatte'}</p></div>
       </div>
       <div className="chiprow" role="group" aria-label="Viste">
-        {VISTE.map(([k, l]) => <button key={k} className={`chip ${vista === k ? 'chip--on' : ''}`} aria-pressed={vista === k} onClick={() => setParams(k === 'settimana' ? {} : { vista: k }, { replace: true })}>{l}</button>)}
+        {viste.map(([k, l]) => <button key={k} className={`chip ${vista === k ? 'chip--on' : ''}`} aria-pressed={vista === k} onClick={() => setParams(k === 'settimana' ? {} : { vista: k }, { replace: true })}>{l}</button>)}
       </div>
       {(error || pianiErrore) && <Alert level="error">Lettura non riuscita: {(error || pianiErrore).code || (error || pianiErrore).message}</Alert>}
 
@@ -202,6 +238,7 @@ export default function Lavagna() {
                 }} options={[75, 90, 105].map((v) => ({ value: v, label: `${v} minuti` }))} />
               </Field>
             </div>
+            <label className="lv-spunta"><input type="checkbox" checked={fisico} onChange={(e) => scriviComune({ fisico: e.target.checked }).catch(fallito)} /><span>Apri con la parte fisica, da concordare con il preparatore</span></label>
             <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>{gara?.opponent ? STILI[stile][1] : 'Nessuna gara in calendario dopo queste sedute: gli obiettivi restano generali.'}</p>
             <div className="btnrow">
               <Button onClick={creaSettimana} disabled={!pianiPronti}>{giorni.some((g) => g.piano?.voci.length) ? 'Rifai la settimana' : 'Crea la settimana'}</Button>
@@ -210,25 +247,27 @@ export default function Lavagna() {
             </div>
           </Card>
 
+          {giorni.every((g) => g.piano?.voci.length) && controllaSettimana(giorni.map((g) => g.piano.voci), trova).map((x) => <div key={x} style={{ marginTop: 12 }}><Alert level="warn">{x}.</Alert></div>)}
           <div className="chiprow" style={{ marginTop: 12 }} role="group" aria-label="Sedute">
             {giorni.map((g) => <button key={g.s.id} className={`chip ${g === sel ? 'chip--on' : ''}`} aria-pressed={g === sel} onClick={() => setGiorno(g.s.id)}>{capitalize(fmtShort(g.s.date))}</button>)}
           </div>
-          <Seduta g={sel} durata={durata} trova={trova} esiti={esiti} pronti={pianiPronti}
+          <Seduta g={sel} durata={durata} trova={trova} esiti={esiti} pronti={pianiPronti} gps={carichiGps.find((l) => (l.eventId || l.id) === sel.s.id)?.gps}
             onMancano={() => setMancano(sel.s)} onCrea={() => creaSeduta(sel)} onObiettivo={(o) => creaSeduta(sel, o)}
-            onApri={(j) => setAperto({ id: sel.piano.voci[j].id, sid: sel.s.id, j })}
+            onApri={(j) => setAperto({ id: sel.piano.voci[j].id, sid: sel.s.id, j })} onApriFisica={(id, chi) => setAperto({ id, chi })} onPortieri={() => cambiaPortieri(sel)}
             onMinuti={(j, q) => cambiaVoci(sel, (voci) => voci.map((v, k) => (k === j ? { ...v, m: Math.max(5, Math.min(60, q > 0 ? Math.floor(v.m / 5) * 5 + 5 : Math.ceil(v.m / 5) * 5 - 5)) } : v)))}
-            onCambia={(j) => cambia(sel, j)}
+            onCambia={(j, secondo) => cambia(sel, j, secondo)}
             onSu={(j) => cambiaVoci(sel, (voci) => { const o = [...voci]; [o[j - 1], o[j]] = [o[j], o[j - 1]]; return o; })}
             onTogli={(j) => cambiaVoci(sel, (voci) => voci.filter((_, k) => k !== j))} />
         </>
       ))}
 
       {vista === 'esercizi' && <Libreria tutti={tutti} fav={fav} onApri={(id) => setAperto({ id })} onNuovo={() => setModulo({})} />}
+      {vista === 'gps' && <Gps eventi={eventi} carichi={carichiGps} rosa={rosa} user={user} scrive={can(user?.role, 'load.write')} />}
       {vista === 'metodo' && <Metodo />}
 
       {aperto && trova(aperto.id) && (
         <Scheda key={`${aperto.id}-${aperto.sid || ''}-${aperto.j ?? ''}`} d={trova(aperto.id)} g={gAperto} voce={voceAperta} sq={voceAperta ? squadreDi(gAperto, voceAperta) : null}
-          nomi={nomi} byId={byId} tutti={tutti} fav={!!fav[aperto.id]} esito={esiti[aperto.id]} giorni={giorni}
+          nomi={nomi} byId={byId} tutti={tutti} fav={!!fav[aperto.id]} esito={esiti[aperto.id]} giorni={giorni} chi={aperto.chi}
           onClose={() => setAperto(null)} onApri={(id) => setAperto({ id })}
           onSquadre={(patch) => cambiaVoci(gAperto, (voci) => voci.map((v, k) => (k === aperto.j ? patch(v) : v)))}
           onFav={() => scriviComune({ fav: { [aperto.id]: fav[aperto.id] ? deleteField() : true } }).catch(fallito)}
@@ -255,10 +294,12 @@ function intervallo(sedute) {
 
 /* ------------------------------- la seduta ------------------------------- */
 
-function Seduta({ g, durata, trova, esiti, pronti, onMancano, onCrea, onObiettivo, onApri, onMinuti, onCambia, onSu, onTogli }) {
+function Seduta({ g, durata, trova, esiti, pronti, gps, onMancano, onCrea, onObiettivo, onApri, onApriFisica, onPortieri, onMinuti, onCambia, onSu, onTogli }) {
   const voci = g.piano?.voci || [];
   const tot = minuti(voci), pausa = durata - tot;
-  const avvisi = voci.length ? controlla(voci, trova, { n: g.n, gk: g.gk, durata }) : [];
+  const avvisi = voci.length ? controlla(voci, trova, { n: g.n, gk: g.gk, durata, carico: g.carico }) : [];
+  const portieri = voci.length && g.gk > 1 ? trova(g.piano.por) : null;
+  const mm = gps && mediaSquadra(gps).mm, esito = gps && rispetto(g.carico, mm);
   const ore = orari(voci, g.s.date, durata);
   let prima = '';
   return (
@@ -273,6 +314,7 @@ function Seduta({ g, durata, trova, esiti, pronti, onMancano, onCrea, onObiettiv
           {!g.registrate && <div style={{ marginTop: 6 }}><Button size="sm" variant="secondary" onClick={onMancano}>Chi manca</Button></div>}
         </div>
       </div>
+      {mm != null && <Alert level={esito === 'giusto' ? 'ok' : 'warn'}>Misurato con il GPS: {Math.round(mm)} metri al minuto{esito === 'sotto' ? ', sotto l\'obiettivo del giorno' : esito === 'sopra' ? ', più del previsto per la vigilia' : ''}.</Alert>}
       <p style={{ color: 'var(--muted)', fontSize: 13, margin: '6px 0 12px' }}>
         {g.registrate ? 'Presenze segnate dal mister in Allenamenti.' : 'Previsti: la rosa senza infortunati e senza chi hai tolto. Quando il mister segna le presenze valgono quelle.'}
       </p>
@@ -289,24 +331,40 @@ function Seduta({ g, durata, trova, esiti, pronti, onMancano, onCrea, onObiettiv
           {avvisi.length ? (
             <Alert level="warn"><strong>Da sistemare</strong><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{avvisi.map((a) => <li key={a}>{a}</li>)}</ul></Alert>
           ) : <Alert level="ok">In regola con il metodo: quattro blocchi, almeno tre con avversari, pause sotto controllo.</Alert>}
+          <Attese voci={voci} trova={trova} n={g.n} />
+          {portieri && (
+            <div className="lv-voce" style={{ marginTop: 12 }}>
+              <div className="lv-gruppo"><b>Portieri, in parallelo</b><Button size="sm" variant="ghost" onClick={onPortieri}>Cambia</Button></div>
+              <Riga d={portieri} onClick={() => onApriFisica(portieri.id, g.lista.filter((p) => p.position === 'POR').map((p) => p.id))}><small>{portieri.f}</small></Riga>
+            </div>
+          )}
           {voci.map((v, j) => {
             const d = trova(v.id), nuovo = v.b !== prima;
             prima = v.b;
             const o = d && organizza(d, g.n, g.gk);
             return (
               <div key={`${v.id}-${j}`}>
-                {nuovo && <div className="lv-blocco"><span>{BLOCCHI[v.b]}</span><small>{ore[j]}</small></div>}
+                {nuovo && <div className="lv-blocco"><span>{v.fi ? 'Parte fisica' : BLOCCHI[v.b]}</span><small>{ore[j]}</small></div>}
                 <div className="lv-voce" style={nuovo ? { marginTop: 0 } : undefined}>
-                  {d ? (
-                    <button className="lv-apri" onClick={() => onApri(j)}>
-                      <CampoEsercizio d={d} />
-                      <span><strong>{d.t}</strong><small>{TIPI[metaDi(d).t]?.[0] || CATEGORIE[d.c]}, {d.f || 'campo libero'}</small><small className={o.no ? 'lv-no' : ''}>{o.testo}</small>{esiti[d.id] && <small>{ESITI[esiti[d.id]][1]}</small>}</span>
-                    </button>
-                  ) : <small>Esercizio non più disponibile</small>}
+                  {!d ? <small>Esercizio non più disponibile</small> : v.fi && v.alt && trova(v.alt) ? (
+                    <>
+                      {[['tanto', d, `Almeno ${SOGLIA_MINUTI}′`], ['poco', trova(v.alt), `Meno di ${SOGLIA_MINUTI}′`]].map(([k, x, chi]) => (
+                        <div key={k} className="lv-meta">
+                          <div className="lv-gruppo"><b>{chi} in gara{g.gruppi ? `: ${g.gruppi[k].length}` : ''}</b><Button size="sm" variant="ghost" onClick={() => onCambia(j, k === 'poco')}>Cambia</Button></div>
+                          <Riga d={x} onClick={() => onApriFisica(x.id, g.gruppi?.[k])}><small>{x.ds || x.f}</small></Riga>
+                        </div>
+                      ))}
+                      {!g.gruppi && <small style={{ color: 'var(--muted)' }}>I nomi compaiono quando la scheda{g.gara0?.opponent ? ` con ${g.gara0.opponent}` : ' gara'} ha i minuti.</small>}
+                    </>
+                  ) : (
+                    <Riga d={d} onClick={() => onApri(j)}>
+                      <small>{TIPI[metaDi(d).t]?.[0] || CATEGORIE[d.c]}, {d.f || 'campo libero'}</small><small className={o.no ? 'lv-no' : ''}>{o.testo}</small>{esiti[d.id] && <small>{ESITI[esiti[d.id]][1]}</small>}
+                    </Riga>
+                  )}
                   <div className="lv-comandi">
                     <Button size="sm" variant="ghost" aria-label="Meno minuti" onClick={() => onMinuti(j, -5)}>−</Button><b>{v.m}′</b>
                     <Button size="sm" variant="ghost" aria-label="Più minuti" onClick={() => onMinuti(j, 5)}>+</Button>
-                    <Button size="sm" variant="ghost" onClick={() => onCambia(j)}>Cambia</Button>
+                    {!(v.fi && v.alt) && <Button size="sm" variant="ghost" onClick={() => onCambia(j)}>Cambia</Button>}
                     {j > 0 && <Button size="sm" variant="ghost" aria-label="Sposta su" onClick={() => onSu(j)}>↑</Button>}
                     <Button size="sm" variant="ghost" onClick={() => onTogli(j)}>Togli</Button>
                   </div>
@@ -319,6 +377,22 @@ function Seduta({ g, durata, trova, esiti, pronti, onMancano, onCrea, onObiettiv
     </Card>
   );
 }
+
+const Riga = ({ d, onClick, children }) => (
+  <button className="lv-apri" onClick={onClick}><CampoEsercizio d={d} /><span><strong>{d.t}</strong>{children}</span></button>
+);
+
+/** Gli stimoli più alti della seduta per tutta la squadra: cosa ci si aspetta di leggere poi sul GPS. */
+function Attese({ voci, trova, n }) {
+  const l = voci.map((v) => trova(v.id)).filter(Boolean).map((d) => stimoli(d, n));
+  return <Stimoli s={Object.fromEntries(Object.keys(STIMOLI).map((k) => [k, Math.max(0, ...l.map((x) => x[k]))]))} />;
+}
+const LIVELLO = ['quasi niente', 'poco', 'abbastanza', 'molto'];
+const Stimoli = ({ s }) => (
+  <dl className="lv-stimoli">{Object.entries(STIMOLI).map(([k, [nome, cosa]]) => (
+    <div key={k}><dt>{nome}<small>{cosa}</small></dt><dd aria-label={LIVELLO[s[k]]}>{[1, 2, 3].map((i) => <i key={i} className={i <= s[k] ? 'on' : ''} />)}</dd></div>
+  ))}</dl>
+);
 
 function ChiManca({ g, rosa, onSalva, onClose }) {
   const [via, setVia] = useState(() => new Set(g?.piano?.mancano || []));
@@ -344,13 +418,16 @@ function ChiManca({ g, rosa, onSalva, onClose }) {
 
 /* ------------------------------- la scheda ------------------------------- */
 
-function Scheda({ d, g, voce, sq, nomi, byId, tutti, fav, esito, giorni, onClose, onApri, onSquadre, onFav, onEsito, onAggiungi, onModifica, onElimina }) {
+function Scheda({ d, g, voce, sq, nomi, byId, tutti, fav, esito, giorni, chi, onClose, onApri, onSquadre, onFav, onEsito, onAggiungi, onModifica, onElimina }) {
   const [avvio, setAvvio] = useState(0);
   const [campo, setCampo] = useState(0);
   const [primo, setPrimo] = useState(null);
   const [sicuro, setSicuro] = useState(false);
   const m = metaDi(d), ty = TIPI[m.t], [fTesto, fLink] = fonte(d);
-  const o = g && organizza(d, g.n, g.gk), pb = g && pianoB(d, g.n, tutti);
+  const o = g && organizza(d, g.n, g.gk);
+  // Metri a testa con i presenti di quel giorno, o con il minimo se non bastano.
+  const nCampo = o && !o.no ? Math.round((g.n - o.fuori) / o.campi) : d.lo, mq = metriATesta(d, nCampo), st = stimoli(d, nCampo);
+  const pb = g && pianoB(d, g.n, tutti);
   const portieri = useMemo(() => (g?.lista || []).filter((p) => p.position === 'POR').map((p) => p.id), [g]);
   const gira = portieri.length ? portieri.slice((voce?.sd || 0) % portieri.length).concat(portieri.slice(0, (voce?.sd || 0) % portieri.length)) : [];
   const c = sq?.campi[Math.min(campo, sq.campi.length - 1)];
@@ -372,7 +449,7 @@ function Scheda({ d, g, voce, sq, nomi, byId, tutti, fav, esito, giorni, onClose
       <div className="lv-scheda">
         <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{BLOCCHI[m.b]}{ty ? `, ${ty[0].toLowerCase()}` : ''}{m.f.length ? `. ${m.f.map((f) => OBIETTIVI[f][0]).join(', ')}` : ''}</p>
         <CampoEsercizio d={d} nomi={sul} avvio={avvio} grande />
-        {d.g && <p style={{ color: 'var(--muted)', fontSize: 12.5, margin: '6px 0 10px' }}>{d.id === 'tresquadre' ? 'Arancio, bianco e giallo: le tre squadre.' : 'Arancio: noi. Bianco: avversari. Giallo: jolly.'} Linea continua: palla. Tratteggio: corsa.</p>}
+        {d.g && <p style={{ color: 'var(--muted)', fontSize: 12.5, margin: '6px 0 10px' }}>{d.c === 'por' || d.c === 'fis' ? '' : treSquadre(d) ? 'Arancio, bianco e giallo: le tre squadre.' : 'Arancio: noi. Bianco: avversari. Giallo: jolly.'} Linea continua: palla. Tratteggio: corsa.</p>}
         <div className="btnrow">
           {/[>~=!]/.test(d.g || '') && <Button size="sm" onClick={() => setAvvio((v) => v + 1)}>Guarda il movimento</Button>}
           <Button size="sm" variant={fav ? 'primary' : 'ghost'} aria-pressed={fav} onClick={onFav}>{fav ? '★ Preferito' : '☆ Preferito'}</Button>
@@ -388,20 +465,23 @@ function Scheda({ d, g, voce, sq, nomi, byId, tutti, fav, esito, giorni, onClose
             {sq.campi.length > 1 && <div className="chiprow" style={{ margin: '8px 0 0' }}>{sq.campi.map((_, i) => <button key={i} className={`chip ${i === campo ? 'chip--on' : ''}`} aria-pressed={i === campo} onClick={() => setCampo(i)}>Campo {i + 1}</button>)}</div>}
             {gruppo('#FF6A1A', 'Arancio', c.o)}
             {gruppo('#fff', 'Bianchi', c.w)}
-            {gruppo('#FFD23F', d.id === 'tresquadre' ? 'Gialli' : 'Jolly', c.j)}
+            {gruppo('#FFD23F', treSquadre(d) ? 'Gialli' : 'Jolly', c.j)}
             {gruppo('var(--grey-bg)', 'A rotazione', sq.fuori)}
             {sul.filter(Boolean).length < c.o.length + c.w.length && <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 8 }}>Nel disegno c'è chi parte: gli altri della stessa squadra si alternano.</p>}
           </>
         )}
 
-        <div className="lv-dati"><div><small>Campo</small><b>{d.f || 'Libero'}</b></div><div><small>Spazio</small><b>{spazio(d)}</b></div><div><small>Intensità</small><b>{['', 'Bassa', 'Media', 'Alta'][d.i] || 'Media'}</b></div></div>
-        {o && <><h3>{capitalize(fmtShort(g.s.date))}: {g.n} presenti</h3><p style={o.no ? { color: 'var(--red)', fontWeight: 600 } : undefined}>{o.testo}{!d.own && d.c !== 'por' ? `. Funziona da ${d.lo} a ${d.hi * d.s} giocatori.` : ''}</p></>}
+        {chi?.length > 0 && <><h3>Tocca a</h3><p>{chi.map((id) => nomi[id]).filter(Boolean).join(', ')}</p></>}
+        <div className="lv-dati"><div><small>Campo</small><b>{d.f || 'Libero'}</b></div><div><small>Spazio</small><b>{spazio(d, nCampo)}{mq && d.c !== 'fis' ? `, ${mq} m² a testa` : ''}</b></div><div><small>Intensità</small><b>{['', 'Bassa', 'Media', 'Alta'][d.i] || 'Media'}</b></div></div>
+        {d.ds && <><h3>Serie e tempi</h3><p>{d.ds}</p></>}
+        {o && !chi && <><h3>{capitalize(fmtShort(g.s.date))}: {g.n} presenti</h3><p style={o.no ? { color: 'var(--red)', fontWeight: 600 } : undefined}>{o.testo}{!d.own && d.c !== 'por' ? `. Funziona da ${d.lo} a ${d.hi * d.s} giocatori.` : ''}</p></>}
         {pb && <p>Piano B con {pb.max} o meno: <button className="chip" onClick={() => onApri(pb.d.id)} style={{ whiteSpace: 'normal', textAlign: 'left' }}>{pb.d.t}</button></p>}
         {d.set && <><h3>Preparazione</h3><p>{d.set}</p></>}
         <h3>Svolgimento</h3><p style={{ whiteSpace: 'pre-line' }}>{d.how}</p>
         {d.pt?.length > 0 && <><h3>Cosa correggere</h3><ul>{d.pt.map((p) => <li key={p}>{p}</li>)}</ul></>}
         {m.n && <><h3>Funzioni da osservare</h3><ul>{[...m.n].map((k) => <li key={k}><strong>{FUNZIONI[k][0]}</strong>: {FUNZIONI[k][1]}.</li>)}</ul></>}
         {ty && <><h3>Come condurla</h3><p>{ty[1]}</p></>}
+        {d.c !== 'por' && <><h3>Cosa cercare sul GPS</h3><Stimoli s={st} />{st.rif && <p style={{ color: 'var(--muted)', fontSize: 13 }}>{st.rif} Per noi saranno valori più bassi: conta il confronto tra un esercizio e l'altro.</p>}</>}
         {d.va && <><h3>Variante, quando riesce 7 volte su 10</h3><p>{d.va}</p></>}
         <h3>Com'è andata in campo?</h3>
         <div className="btnrow">{Object.entries(ESITI).map(([k, v]) => <button key={k} className={`chip ${esito === k ? 'chip--on' : ''}`} aria-pressed={esito === k} onClick={() => onEsito(k)}>{v[0]}</button>)}</div>
@@ -425,14 +505,16 @@ const accorcia = (p, byId) => {
 
 function Libreria({ tutti, fav, onApri, onNuovo }) {
   const [q, setQ] = useState('');
-  const [blocco, setBlocco] = useState('');
+  const [tipo, setTipo] = useState('');
+  const [stimolo, setStimolo] = useState('');
+  const [quanti, setQuanti] = useState(24);
   const [ob, setOb] = useState('');
   const [n, setN] = useState('');
   const [soloFav, setSoloFav] = useState(false);
   const t = q.trim().toLowerCase();
   const lista = tutti.filter((d) => {
     const m = metaDi(d);
-    return (!blocco || m.b === blocco) && (!ob || m.f.includes(ob)) && (!n || d.lo <= +n) && (!soloFav || fav[d.id])
+    return (!tipo || d.c === tipo) && (!stimolo || stimoli(d)[stimolo] >= (stimolo === 'sprint' ? 2 : 3)) && (!ob || m.f.includes(ob)) && (!n || d.lo <= +n) && (!soloFav || fav[d.id])
       && (!t || [d.t, d.set, d.how, d.va, CATEGORIE[d.c], TIPI[m.t]?.[0], ...(d.pt || [])].join(' ').toLowerCase().includes(t));
   });
   const scelte = (vuoto, mappa) => [{ value: '', label: vuoto }, ...Object.entries(mappa).map(([value, v]) => ({ value, label: Array.isArray(v) ? v[0] : v }))];
@@ -440,8 +522,9 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
     <>
       <div className="lv-filtri">
         <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca: pressing, cross, terzino" aria-label="Cerca esercizi" />
-        <Select aria-label="Blocco" value={blocco} onChange={(e) => setBlocco(e.target.value)} options={scelte('Blocco', BLOCCHI)} />
+        <Select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)} options={scelte('Tipo', CATEGORIE)} />
         <Select aria-label="Obiettivo" value={ob} onChange={(e) => setOb(e.target.value)} options={scelte('Obiettivo', OBIETTIVI)} />
+        <Select aria-label="Stimolo per il GPS" value={stimolo} onChange={(e) => setStimolo(e.target.value)} options={scelte('Stimolo GPS', STIMOLI)} />
         <Select aria-label="Presenti" value={n} onChange={(e) => setN(e.target.value)} options={[{ value: '', label: 'Presenti' }, ...Array.from({ length: 21 }, (_, i) => ({ value: i + 4, label: `${i + 4} presenti` }))]} />
       </div>
       <div className="spread">
@@ -450,8 +533,9 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
       </div>
       {!lista.length && <Empty title="Nessun esercizio">Togli un filtro o una parola.</Empty>}
       <div className="lv-griglia">
-        {lista.map((d) => <button key={d.id} className="lv-apri" onClick={() => onApri(d.id)}><CampoEsercizio d={d} /><strong>{d.t}</strong><small>{BLOCCHI[metaDi(d).b]}, da {d.c === 'por' ? '2 portieri' : `${d.lo} giocatori`}{fav[d.id] ? ' ★' : ''}</small></button>)}
+        {lista.slice(0, quanti).map((d) => <button key={d.id} className="lv-apri" onClick={() => onApri(d.id)}><CampoEsercizio d={d} /><strong>{d.t}</strong><small>{BLOCCHI[metaDi(d).b]}, da {d.c === 'por' ? '2 portieri' : `${d.lo} giocatori`}{fav[d.id] ? ' ★' : ''}</small></button>)}
       </div>
+      {lista.length > quanti && <div className="btnrow" style={{ margin: '16px 0', justifyContent: 'center' }}><Button variant="secondary" onClick={() => setQuanti((q0) => q0 + 48)}>Mostra altri {Math.min(48, lista.length - quanti)}</Button></div>}
       <Card title="Altre schede FIFA da consultare" className="lv-altre">
         <p>Gratuite, in inglese. Se una ti convince, riportala qui con «＋ Esercizio».</p>
         <ul style={{ paddingLeft: 18, margin: 0 }}>{ALTRE_SCHEDE.map(([x, u]) => <li key={u} style={{ marginBottom: 6 }}><a href={u} target="_blank" rel="noreferrer">{x}</a></li>)}</ul>
@@ -495,13 +579,19 @@ function Metodo() {
           <div><b>Scenari</b>Vicini alla gara, con ruoli e moduli veri.</div><div><b>Partita</b>Verifica, apprendimento, divertimento.</div>
         </div>
       </Card>
-      <Card title="Un giorno medio, uno forte, uno leggero"><Elenco voci={['Giorno medio: almeno 80 metri al minuto.', 'Giorno forte: oltre 90, due sedute prima della gara.', 'Vigilia: sotto 80.']} />
-        <p style={{ marginTop: 8, color: 'var(--muted)', fontSize: 13.5 }}>Riferimenti del corso UEFA C, da dati GPS di Allievi del Milan: per noi sono un orientamento e l'app non li misura.</p></Card>
+      <Card title="Un giorno medio, uno forte, uno leggero"><Elenco voci={['Giorno medio: almeno 80 metri al minuto. Spazi medi, frenate e scatti.', 'Giorno forte: oltre 90, due sedute prima della gara. Principi in spazi stretti, poi campo ampio e sprint veri.', 'Vigilia: sotto 80. Campi corti, tempi brevi, palle inattive.']} />
+        <p style={{ marginTop: 8, color: 'var(--muted)', fontSize: 13.5 }}>Riferimenti del corso UEFA C, da dati GPS di Allievi del Milan. Dopo qualche settimana di pettorine valgono di più i nostri numeri.</p></Card>
+      <Card title="Che spazio serve"><Elenco voci={['Fino a 80 m² a testa: scelte rapide e duelli, quasi niente corsa veloce.', 'Da 80 a 150: tante frenate e accelerazioni.', 'Oltre 225: comincia la corsa veloce vera. Oltre 300: lo sprint.', 'Le transizioni a onde danno più velocità di punta di una partita, a parità di campo.', 'Le partite piccole da sole non bastano a ricreare gli sprint della gara.']} />
+        <p style={{ marginTop: 8, color: 'var(--muted)', fontSize: 13.5 }}>Si conta il campo diviso tutti quelli che giocano, portieri compresi. Studi su professionisti e giovani di alto livello.</p></Card>
+      <Card title="Parte fisica, da concordare con il preparatore"><Elenco voci={[`Dopo la gara: chi ha giocato almeno ${SOGLIA_MINUTI} minuti recupera, gli altri fanno corse lunghe e sprint. I minuti arrivano dalla scheda gara.`, 'Giorno forte: sprint da freschi, poi nordic e adduttori.', 'Settimane senza gara alle spalle: forza, pacchetto A o B.', 'Vigilia: otto minuti e tre allunghi.', 'Resistenza (sprint ripetuti, Aeroporto, 4 × 4): al massimo un lavoro a settimana, meglio in preparazione o nella sosta.', 'Chi ha fastidi o rientra da un infortunio segue il preparatore, non la scheda.']} /></Card>
+      <Card title="Cosa guardare sul GPS"><Elenco voci={['Metri al minuto: quanto è stata densa la seduta.', 'Corsa veloce e sprint: chi ne ha fatta poca in settimana rischia di trovarla solo in gara.', 'Velocità massima: ognuno torna vicino alla propria ogni settimana, mai il giorno prima della gara.', 'Accelerazioni e decelerazioni: il costo nascosto degli spazi stretti.', 'Numeri e RPE si leggono insieme: l\'uno non sostituisce l\'altro.', 'Le soglie di corsa veloce e sprint cambiano da marca a marca: sceglietele una volta e non toccatele più.']} />
+        <p style={{ marginTop: 8, color: 'var(--muted)', fontSize: 13.5 }}>Sono dati personali dei ragazzi: prima servono informativa e consenso. In gara il dispositivo va autorizzato dall'organizzatore.</p></Card>
       <Card title="Prima di entrare in campo"><Elenco voci={['Scrivi perché proponi quell\'esercizio e quale comportamento vuoi vedere.', 'Disegnalo con i nomi dei giocatori, le rotazioni e le pause.', 'Prepara un piano B per chi manca all\'ultimo.', 'Campi, palloni e casacche pronti in anticipo.', 'Ogni collaboratore sa cosa fa e quando.']} /></Card>
       <Card title="Mentre si gioca"><Elenco voci={['Stai fuori dal campo, da dove vedi tutti.', 'Correggi sul gioco. Ferma tutti solo se il concetto è nuovo.', 'Correggi l\'azione, mai la persona.', 'Poni il problema e lascia che trovino la soluzione.', 'L\'obiettivo deve ripresentarsi spesso, altrimenti l\'esercizio non serve.']} /></Card>
       <Card title="La difficoltà giusta è 7 su 10"><Elenco voci={['Riesce sempre: passa alla variante.', 'Riesce 6 o 7 volte su 10: tienilo e ripetilo.', 'Non riesce quasi mai: aggiungi un jolly o togli un vincolo.', 'Meglio variare un esercizio conosciuto che cambiarlo del tutto.']} /></Card>
       <Card title="Il possesso è un mezzo"><Elenco voci={['I giochi di posizione allenano le scelte, ma da soli portano a un possesso fine a sé stesso.', 'I possessi finalizzati aggiungono una meta, i lavori a settori collegano una fase all\'altra.', 'Senza avversari si ripassa soltanto.', 'Alterna spazi stretti e spazi ampi.']} /></Card>
       <Card title="Funzioni, non solo ruoli"><h3>Quando abbiamo palla</h3><Elenco voci={f('AFIE')} /><h3 style={{ marginTop: 12 }}>Quando non l'abbiamo</h3><Elenco voci={f('PMQV')} /></Card>
+      <Card title="Studi usati per spazi e carichi"><ul style={{ margin: 0, paddingLeft: 20 }}>{STUDI.map(([t, u]) => <li key={u} style={{ marginBottom: 6 }}><a href={u} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></Card>
     </>
   );
 }

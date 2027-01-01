@@ -128,11 +128,13 @@ export default function CaricoSheet({ session, user, onClose }) {
         if (note) x.note = note;
         if (Object.keys(x).length) players[e.pid] = x;
       });
-      await setDoc(doc(db, 'trainingLoad', session.id), {
+      const dati = {
         eventId: session.id, date: toDate(session.date), seasonId: club.season || '',
         minutes: validMinutes(sessionMin) ? sessionMin : null, players,
         updatedBy: user.uid, updatedByName: user.name || '', updatedAt: serverTimestamp()
-      });
+      };
+      // Solo questi campi: nello stesso documento possono esserci i dati GPS della seduta.
+      await setDoc(doc(db, 'trainingLoad', session.id), dati, { mergeFields: Object.keys(dati) });
       toast(`Carico salvato: ${votes.length} voti su ${present.length} presenti`);
       audit(user, 'load.save', session.id, { voti: votes.length, presenti: present.length }).catch((e) => console.warn('registro non aggiornato', e));
       setBusy(false);

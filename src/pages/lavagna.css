@@ -1,4 +1,4 @@
-/* Lavagna: solo ciò che manca nei componenti comuni. */
+/* Idee per seduta: solo ciò che manca nei componenti comuni. */
 .lv-campo { display: block; width: 100%; border-radius: var(--r-sm); background: #1F7547; }
 .lv-nome { font: 600 2.9px var(--sans); fill: #fff; paint-order: stroke; stroke: #0B2C1A; stroke-width: .8px; stroke-linejoin: round; }
 .lv-settimana { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 10px; }
@@ -20,7 +20,7 @@
 .lv-griglia { display: grid; gap: 18px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); margin-top: 12px; }
 .lv-griglia .lv-apri { display: block; }
 .lv-griglia .lv-campo { margin-bottom: 8px; }
-.lv-filtri { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
+.lv-filtri { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px; }
 .lv-filtri > :first-child { grid-column: 1 / -1; }
 .lv-dati { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .lv-dati small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -32,12 +32,23 @@
 .lv-squadra i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0B2C1A; flex: none; }
 .lv-squadra div { display: flex; flex-wrap: wrap; gap: 6px; }
 .lv-squadra .chip { min-height: 40px; }
-.lv-stazione { border-top: 1px solid var(--line-soft); padding-top: 10px; margin-top: 12px; }
+.lv-gruppo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+.lv-meta + .lv-meta { border-top: 1px solid var(--line-soft); margin-top: 10px; padding-top: 6px; }
+.lv-spunta { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 12px; font-size: 14.5px; cursor: pointer; }
+.lv-spunta input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--green); }
+.lv-stimoli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 12px 0 4px; }
+.lv-stimoli > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lv-stimoli dt { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.lv-stimoli dt small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.lv-stimoli dd { display: flex; gap: 3px; margin: 0; flex: none; }
+.lv-stimoli i { width: 9px; height: 16px; border-radius: 2px; background: var(--line-soft); }
+.lv-stimoli i.on { background: var(--green); }
 .lv-quattro { display: grid; gap: 3px; margin: 10px 0 0; }
 .lv-quattro div { background: #17603B; color: #fff; padding: 12px 14px; }
 .lv-quattro b { display: block; font-family: var(--display); font-size: 20px; }
 @media (min-width: 760px) {
   .lv-quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .lv-filtri { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .lv-stimoli { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lv-filtri { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
   .lv-filtri > :first-child { grid-column: auto; }
 }

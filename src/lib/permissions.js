@@ -43,7 +43,7 @@ const MATRIX = {
 
   'events.write': ['admin', 'head_coach', 'assistant_coach', 'team_manager'],
   'attendance.write': ['admin', 'head_coach', 'assistant_coach', 'gk_coach'],
-  // Lavagna (esercizi e squadre della seduta): documenti in matchFiles, che legge e
+  // Idee per seduta (esercizi e squadre della seduta): documenti in matchFiles, che legge e
   // scrive lo staff (isStaff in firestore.rules). I giocatori non la vedono.
   'training.plan': TEAM_ROLES,
 
@@ -183,7 +183,7 @@ const NAV_CLASSIC = [
   { to: '/', label: 'Dashboard', icon: '🏠', all: true },
   { to: '/rosa', label: 'Rosa', icon: '👥', perm: 'players.read' },
   { to: '/allenamenti', label: 'Allenamenti', icon: '🏃', all: true },
-  { to: '/lavagna', label: 'Lavagna', icon: '🧲', perm: 'training.plan' },
+  { to: '/lavagna', label: 'Idee per seduta', icon: '🧲', perm: 'training.plan' },
   { to: '/convocazioni', label: 'Convocazioni', icon: '📋', all: true },
   { to: '/partite', label: 'Partite', icon: '⚽', all: true },
   { to: '/calendario', label: 'Calendario', icon: '📅', all: true },
@@ -225,7 +225,7 @@ export const SECTIONS = {
     { to: '/calendario', label: 'Agenda', all: true },
     { to: '/partite', label: 'Partite', perm: 'players.read' },
     { to: '/allenamenti', label: 'Allenamenti', perm: 'players.read' },
-    { to: '/lavagna', label: 'Lavagna', perm: 'training.plan' },
+    { to: '/lavagna', label: 'Idee per seduta', perm: 'training.plan' },
     { to: '/convocazioni', label: 'Convocazioni', perm: 'players.read' }
   ],
   // Tutte le statistiche in un posto: dei giocatori, della squadra, il report da condividere.

@@ -1,6 +1,7 @@
-// La Lavagna: sedute in quattro blocchi (attivazione, principi, scenari,
-// partita) secondo gli appunti del corso UEFA C. Funzioni pure, senza Firestore
-// né React: si provano da sole.
+// Idee per seduta: allenamenti in quattro blocchi (attivazione, principi,
+// scenari, partita) secondo gli appunti del corso UEFA C, con la parte fisica in
+// apertura e gli stimoli da cercare con il GPS. Funzioni pure, senza Firestore né
+// React: si provano da sole. Nel codice e nei dati salvati il nome resta «lavagna».
 
 import { RIGHE, METODO } from './esercizi';
 import { POSITIONS, toDate } from './format';
@@ -71,9 +72,10 @@ export const ESERCIZI = RIGHE.trim().split('\n').map((r) => {
   const a = r.split('|');
   return {
     id: a[0], t: a[1], c: a[2], lo: +a[3], hi: +a[4], s: +a[5], i: +a[6], gk: +a[7], f: a[8], m: +a[9], y: a[10].split(','),
-    src: a[11], set: a[12], how: a[13], pt: a[14].split(';'), va: a[15], k: a[16], g: a[17]
+    src: a[11], set: a[12], how: a[13], pt: a[14].split(';'), va: a[15], k: a[16], g: a[17], ds: a[18] || ''
   };
 });
+const PER_ID = Object.fromEntries(ESERCIZI.map((d) => [d.id, d]));
 const CAT_BLOCCO = { att: 'A', pos: 'P', cos: 'P', pre: 'P', dif: 'P', tra: 'P', fin: 'P', pi: 'X', par: 'G', fis: 'X', por: 'X' };
 const CAT_OBIETTIVO = { pos: 'ric', cos: 'svi', pre: 'np', dif: 'np', tra: 'tr', fin: 'fin' };
 
@@ -82,28 +84,86 @@ export const metaDi = (d) => META[d.id] || { b: d.b || CAT_BLOCCO[d.c] || 'P', t
 /** Con avversari e scelte da fare: il metodo ne chiede almeno tre blocchi su quattro. */
 export const situazionale = (d) => { const m = metaDi(d); return m.t ? !['mo', 'tn', 'ta', 'ab'].includes(m.t) : 'PSG'.includes(m.b); };
 
-/** Stretto, medio o ampio: metri quadri a testa, o il nome del campo se mancano le misure. */
-export function spazio(d) {
+// Le misure scritte a parole, in metri quadri (campo da 100 × 60).
+const SUPERFICI = [[/campo intero/, 6000], [/tre quarti/, 4500], [/due terzi/, 4000], [/metà campo allargata|oltre metà/, 3600],
+  [/trequarti offensiva/, 1800], [/area di rigore/, 660], [/corsi[ae]/, 1200], [/metà campo/, 3000]];
+/** Metri quadri a testa, portieri compresi, con `n` giocatori (o il minimo dell'esercizio); null se il campo non dice nulla. */
+export function metriATesta(d, n = d.lo) {
   const f = d.f || '';
-  if (/^quadrato/.test(f)) return 'Stretto';
-  const a = /(\d+)×(\d+)/.exec(f);
-  if (!a) return /metà|quarti|terzi|intero|proporzione/.test(f) ? 'Ampio' : 'Medio';
-  const q = (a[1] * a[2]) / Math.max(2, d.lo + d.gk);
-  return q < 50 ? 'Stretto' : q > 110 ? 'Ampio' : 'Medio';
+  const nota = SUPERFICI.find(([re]) => re.test(f)), largo = /larg[oa] (\d+)/.exec(f), lunga = /^(\d+) m per tutta/.exec(f);
+  const misure = [...f.matchAll(/(\d+)×(\d+)/g)].map((m) => m[1] * m[2]);
+  let area = null;
+  if (lunga) area = lunga[1] * 60;
+  else if (largo) area = 50 * largo[1];
+  else if (misure.length && !(nota && f.search(nota[0]) === 0 && /quadrato/.test(f))) {
+    area = /^campi /.test(f) ? misure.reduce((x, y) => x + y, 0) : misure[0] * (/^due (metà|rettangoli|quadrati|zone)/.test(f) ? 2 : 1);
+  } else area = nota?.[1] ?? null;
+  return area ? Math.round(area / Math.max(2, Math.max(d.lo, Math.min(n, d.hi)) + d.gk)) : null;
+}
+/** Stretto fino a 80 m² a testa, ampio da 150: le soglie con cui negli studi cambiano corsa veloce e sprint. */
+export function spazio(d, n) {
+  if (/proporzione/.test(d.f || '')) return 'Ampio';
+  const q = metriATesta(d, n);
+  return q == null ? 'Medio' : q <= 80 ? 'Stretto' : q >= 150 ? 'Ampio' : 'Medio';
+}
+
+/* ---------------- stimoli, da confrontare con il GPS ---------------- */
+
+export const STIMOLI = {
+  ritmo: ['Ritmo', 'metri al minuto'], veloce: ['Corsa veloce', 'oltre 20 km/h'],
+  sprint: ['Sprint', 'oltre 25 km/h'], freni: ['Frenate e scatti', 'accelerazioni e decelerazioni']
+};
+const FISICI = {
+  velnordic: [1, 1, 3, 3], compensa: [2, 3, 3, 2], recupera: [1, 0, 0, 0], richiamo: [1, 1, 1, 1], sprint: [1, 2, 2, 3], lanciata: [1, 3, 3, 2],
+  curvi: [1, 2, 2, 2], frenate: [1, 0, 1, 3], balzi: [0, 0, 0, 2], palla10: [1, 1, 1, 3], rsadritto: [2, 3, 3, 3], rsanavetta: [2, 2, 1, 3],
+  aeroporto20: [3, 2, 1, 1], aeroporto10: [3, 2, 1, 1], quattro4: [3, 0, 0, 0], stazioni: [2, 1, 1, 2], intermittente: [3, 1, 0, 2],
+  undici: [1, 1, 1, 1], undicib: [1, 1, 1, 1]
+};
+// Cosa danno in media i formati: due studi su professionisti (README, «Idee per seduta»).
+const FORMATI = {
+  ampio: [[3, 3, 2, 2], 'Nei professionisti, oltre 200 m² a testa: 111-140 metri al minuto, circa 6 al minuto di corsa veloce.'],
+  mezzo: [[3, 2, 1, 3], 'Nei professionisti, tra 150 e 200 m² a testa: poco più di 100 metri al minuto, circa 3 al minuto di corsa veloce, molte accelerazioni.'],
+  ridotto: [[2, 1, 0, 3], 'Nei professionisti, tra 80 e 150 m² a testa: circa 105 metri al minuto, 2 al minuto di corsa veloce, tante frenate e quasi nessuno sprint.'],
+  possesso: [[2, 0, 0, 2], 'Nei professionisti, sotto gli 80 m² a testa: 77-108 metri al minuto ma quasi niente corsa veloce.']
+};
+/** Cosa stimola un esercizio, da 0 a 3, e il riferimento misurato. Sono attese: le conferma il GPS. */
+export function stimoli(d, n) {
+  const k = ['ritmo', 'veloce', 'sprint', 'freni'];
+  const fuori = (v, rif = '') => ({ ...Object.fromEntries(k.map((x, i) => [x, Math.max(0, Math.min(3, v[i]))])), rif });
+  if (FISICI[d.id]) return fuori(FISICI[d.id]);
+  const m = metaDi(d);
+  if (d.c === 'por' || d.c === 'pi') return fuori([0, 0, 0, 1]);
+  if (['mo', 'tn', 'ta', 'ab'].includes(m.t)) return fuori([1, 0, 0, d.i > 2 ? 2 : 1]);
+  const q = metriATesta(d, n) ?? 110;
+  const onda = d.c === 'tra' && q >= 80;
+  if (m.t === 'du') return fuori([1, q >= 80 ? 1 : 0, 0, 3], 'Duelli: pochi metri, tante frenate e ripartenze.');
+  const [v, rif] = FORMATI[q >= 200 ? 'ampio' : q >= 150 ? 'mezzo' : q > 80 ? 'ridotto' : 'possesso'];
+  const piano = d.i === 1 ? 1 : 0;
+  return fuori([v[0] - piano, v[1] - piano + (onda && v[1] < 3 ? 1 : 0), v[2] - piano + (onda ? 1 : 0), v[3] - piano],
+    onda ? `${rif} Le transizioni danno ancora più corsa veloce e velocità di punta.` : rif);
 }
 
 const TESI = 'https://figc.dev/media/65261/castorina_versione-sito.pdf';
+const FONTI = {
+  U: ['Dagli appunti del corso UEFA C. Misure e tempi che mancavano sono aggiunti'],
+  C: ['Tratto dalla tesi UEFA Pro di Gianpaolo Castorina sul 4-3-1-2, Settore Tecnico FIGC', TESI],
+  E: ['Basato sul programma FIFA 11+', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3717809'],
+  K: ['Esercitazione classica, di uso comune: senza una fonte unica'],
+  S: ['Ideata per il nostro 4-3-1-2: da provare e correggere sul campo'],
+  T1: ['Misure, serie e tempi da una tesi UEFA Pro 2015/16, Settore Tecnico FIGC', 'https://files.figc.it/version/c:ZmI4NjlmNWItOTRhZS00:NThhMDQyYmUtODc0OS00/15122016184447.pdf'],
+  T2: ['Tratto dalla tesi UEFA Pro di Vincenzo Italiano, Settore Tecnico FIGC', 'https://www.figc.it/media/124923/vincenzo-italiano_tesi.pdf'],
+  T3: ['Tratto da una tesi UEFA Pro sull\'allenamento per principi, Settore Tecnico FIGC', 'https://www.figc.it/media/1780/tesi_allenamento_principi_14231.pdf'],
+  S1: ['Formato misurato con il GPS su professionisti. Regole e disegno sono nostri', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10110967/']
+};
 /** [testo, link] della fonte. */
 export function fonte(d) {
   if (d.own) return d.u ? ['La fonte indicata dallo staff', d.u] : ['Aggiunto dallo staff'];
-  switch (d.src) {
-    case 'U': return ['Dagli appunti del corso UEFA C. Misure e tempi che mancavano sono aggiunti'];
-    case 'C': return ['Tratto dalla tesi UEFA Pro di Gianpaolo Castorina sul 4-3-1-2, Settore Tecnico FIGC', TESI];
-    case 'E': return ['Basato sul programma FIFA 11+', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3717809'];
-    case 'K': return ['Esercitazione classica, di uso comune: senza una fonte unica'];
-    case 'S': return ['Ideata per il nostro 4-3-1-2: da provare e correggere sul campo'];
-    default: return [d.src?.includes('fifa') ? 'Basato su una scheda FIFA Training Centre' : 'Basato su un\'esercitazione di Alessio Dionisi, da Zona Calcio', d.src];
-  }
+  if (FONTI[d.src]) return FONTI[d.src];
+  const [nome, link] = (d.src || '').slice(1).split('@');
+  if (d.src?.startsWith('=')) return [`Basato su: ${nome}`, link];
+  // Schede riscritte dal Generatore seduta dello staff: la pagina citata non è stata riletta.
+  if (d.src?.startsWith('~')) return [nome ? `Dal Generatore seduta dello staff, che cita ${nome}: da confrontare con l'originale` : 'Dal Generatore seduta dello staff', link];
+  return [d.src?.includes('fifa') ? 'Basato su una scheda FIFA Training Centre' : 'Basato su un\'esercitazione di Alessio Dionisi, da Zona Calcio', d.src];
 }
 
 /* ---------------- numeri ---------------- */
@@ -112,6 +172,7 @@ export function fonte(d) {
 export function organizza(d, n, gk) {
   if (d.c === 'por') return gk < 2 ? { no: true, testo: 'Servono almeno 2 portieri', campi: 0, fuori: 0 } : { testo: `${gk} portieri, in parallelo alla squadra`, campi: 1, fuori: 0 };
   if (n < d.lo) return { no: true, testo: `Servono almeno ${d.lo} giocatori`, campi: 0, fuori: 0 };
+  if (d.c === 'fis') return { testo: `Tutti insieme, ${n} giocatori`, campi: 1, fuori: 0 };
   const campi = Math.max(1, Math.min(d.s, Math.floor(n / d.lo)));
   const fuori = Math.max(0, n - d.hi * campi);
   const per = Math.floor((n - fuori) / campi), resto = (n - fuori) % campi;
@@ -150,44 +211,102 @@ export const obiettivoDi = (stile, carico) => (STILI[stile] || STILI.nd)[2][CARI
 
 /* ---------------- composizione della seduta ---------------- */
 
+/** Giorno forte: principi stretti, poi campo ampio per la corsa veloce. Giorno medio: spazi medi, per frenate e scatti. Vigilia: niente campo lungo. */
+const spazi = (b, carico, sp) => {
+  if (!'PSG'.includes(b)) return 0;
+  if (carico === 'forte') return b === 'P' ? (sp === 'Ampio' ? -1 : 1) : sp === 'Ampio' ? 4 : -2;
+  if (carico === 'medio') return sp === 'Medio' ? 1.5 : 0;
+  return sp !== 'Ampio' ? 1 : b === 'G' ? -3 : -1;
+};
 /** Il migliore fra gli esercizi adatti a un blocco, con un po' di caso per non ripetersi. */
 export function scegli(b, ctx, usati = new Set()) {
-  const { n, gk = 0, obiettivo, carico, stile, fav = {}, fb = {}, tutti, rnd = Math.random } = ctx;
+  const { n, gk = 0, obiettivo, carico, stile, fav = {}, fb = {}, tutti, fisico, recenti, rnd = Math.random } = ctx;
   const C = CARICHI[carico];
   const voto = (d) => {
     const m = metaDi(d);
-    return (m.f.includes(obiettivo) ? (b === 'A' ? 1.5 : 6) : 0) + (d.y?.includes(stile) ? 2.5 : 0) + (fav[d.id] ? 2 : 0)
+    return (m.f.includes(obiettivo) ? (b === 'A' ? 1.5 : 6) : 0) + (d.y?.includes(stile) ? 2.5 : 0) + (fav[d.id] ? 2 : 0) - (recenti?.has(d.id) ? 3 : 0)
       + ({ g: 2, f: 1, d: -3 }[fb[d.id]] || 0) - Math.abs(d.i - C.ideale) * 1.2 - Math.max(0, n - d.hi * d.s) * 0.25
-      // La forza sta a inizio seduta: l'11+ apre i giorni medio e forte, mai la vigilia.
+      // La forza sta a inizio seduta: senza la parte fisica, l'11+ apre i giorni medio e forte.
       + (d.id === 'undici' ? (carico === 'leggero' ? -9 : 9) : 0) + (d.id === 'undicib' ? -9 : 0)
-      - (d.gk > gk ? 1 : 0) + rnd() * 2;
+      + spazi(b, carico, spazio(d, n)) - (d.gk > gk ? 1 : 0) + rnd() * 2;
   };
   const cerca = (bl) => tutti
     .filter((d) => metaDi(d).b === bl && d.lo <= n && d.i <= C.max && !usati.has(d.id) && d.c !== 'por'
-      && (bl === 'A' || bl === 'X' || situazionale(d)) && (!(bl === 'X' && carico === 'leggero') || d.c === 'pi'))
+      && (bl === 'A' || bl === 'X' || situazionale(d)) && (!(bl === 'X' && carico === 'leggero') || d.c === 'pi')
+      && (bl !== 'A' || d.c !== 'fis') && !(fisico && d.id.startsWith('undici')))
     .map((d) => [d, voto(d)]).sort((x, y) => y[1] - x[1])[0]?.[0] || null;
   return cerca(b) || (b === 'S' ? cerca('P') : b === 'P' ? cerca('S') : null);
 }
 
-/** Minuti: 12% di pause, 10 minuti alle palle inattive, il resto diviso fra i blocchi. */
+/* ---------------- parte fisica e portieri ---------------- */
+
+/** Da quanti minuti in gara, nell'ultima partita, si fa recupero invece del lavoro compensativo. Valore di lavoro. */
+export const SOGLIA_MINUTI = 60;
+/** Lavori di resistenza: al massimo uno a settimana, mai in automatico. */
+export const RESISTENZA = ['intermittente', 'rsadritto', 'rsanavetta', 'aeroporto20', 'aeroporto10', 'quattro4', 'stazioni'];
+/** Le alternative per l'apertura, in ordine. `dopoGara`: una partita nei tre giorni prima. */
+export function apertureFisiche(carico, dopoGara) {
+  if (carico === 'leggero') return ['richiamo', 'mobilita', 'elastici', 'undicib'];
+  if (dopoGara) return ['recupera', 'mobilita', 'undici'];
+  return carico === 'forte' ? ['velnordic', 'lanciata', 'curvi', 'frenate', 'undici'] : ['forzaa', 'forzab', 'frenate', 'balzi', 'undici'];
+}
+export const COMPENSATIVI = ['compensa', 'forzaa', 'forzab', 'rsanavetta', 'rsadritto'];
+/** La partita giocata nei tre giorni scarsi prima della seduta, se c'è. */
+export function garaPrima(seduta, gare = []) {
+  const t = toDate(seduta.date).getTime();
+  return gare.filter((g) => { const x = t - toDate(g.date).getTime(); return x > 0 && x < 2.8 * 86400000; }).sort((a, b) => toDate(b.date) - toDate(a.date))[0] || null;
+}
+/** Chi ha giocato almeno un'ora e chi meno, portieri esclusi; null finché i minuti di quella gara non ci sono. */
+export function gruppi(lista, minutiGara) {
+  if (!minutiGara || !Object.values(minutiGara).some((m) => m > 0)) return null;
+  const mov = lista.filter((p) => p.position !== 'POR');
+  const tanto = (p) => (minutiGara[p.id] || 0) >= SOGLIA_MINUTI;
+  return { tanto: mov.filter(tanto).map((p) => p.id), poco: mov.filter((p) => !tanto(p)).map((p) => p.id) };
+}
+/** La voce della parte fisica: con una gara alle spalle porta anche `alt`, il lavoro di chi ha giocato poco. */
+export function voceFisica(carico, dopoGara, usati = new Set()) {
+  const id = apertureFisiche(carico, dopoGara).find((x) => !usati.has(x)) || apertureFisiche(carico, dopoGara)[0];
+  return { ...nuovaVoce(id, 'A'), fi: true, ...(dopoGara && carico !== 'leggero' ? { alt: COMPENSATIVI[0] } : {}) };
+}
+/** L'esercizio dei portieri, in parallelo alla parte fisica e ai principi. */
+export function lavoroPortieri(carico, gk, usati = new Set(), rnd = Math.random) {
+  if (gk < 2) return null;
+  const tutti = ESERCIZI.filter((d) => d.c === 'por' && d.i <= CARICHI[carico].max);
+  const liberi = tutti.filter((d) => !usati.has(d.id));
+  const lista = liberi.length ? liberi : tutti;
+  return lista[Math.floor(rnd() * lista.length)]?.id || null;
+}
+
+/**
+ * Minuti: 12% di pause, la parte fisica con i suoi (al massimo 15 nelle sedute da
+ * 75), 10 alle palle inattive e al riscaldamento con la palla che la segue, il
+ * resto diviso fra i blocchi.
+ */
 export function ripartisci(voci, durata) {
-  const eff = Math.round(durata * 0.88);
-  const extra = voci.filter((v) => v.b === 'X').length;
-  const k = voci.length - extra;
-  if (!k) return voci.map((v) => ({ ...v, m: 10 }));
-  const tot = eff - 10 * extra, base = Math.floor(tot / k);
+  const eff = Math.round(durata * 0.88), fisica = voci.some((v) => v.fi);
+  const fissi = voci.map((v) => (v.fi ? Math.min(PER_ID[v.id]?.m || 15, durata < 90 ? 15 : 20) : v.b === 'X' || (fisica && v.b === 'A') ? 10 : 0));
+  const k = fissi.filter((m) => !m).length;
+  if (!k) return voci.map((v, i) => ({ ...v, m: fissi[i] }));
+  const tot = eff - fissi.reduce((a, b) => a + b, 0), base = Math.floor(tot / k);
   let avanzo = tot - base * k;
-  const out = voci.map((v) => ({ ...v, m: v.b === 'X' ? 10 : base }));
-  for (let j = out.length - 1; j >= 0 && avanzo > 0; j--) if (out[j].b !== 'X') { out[j].m++; avanzo--; }
+  const out = voci.map((v, i) => ({ ...v, m: fissi[i] || base }));
+  for (let j = out.length - 1; j >= 0 && avanzo > 0; j--) if (!fissi[j]) { out[j].m++; avanzo--; }
   return out;
 }
 
 const seme = () => Math.floor(Math.random() * 1e6);
 export const nuovaVoce = (id, b, m = 0) => ({ id, b, m, sd: seme() });
 
+/** La seduta: `ctx.fisico` la apre con la parte fisica, `ctx.dopoGara` la divide in due gruppi. */
 export function componi(ctx, durata, usati = new Set()) {
-  const voci = [];
-  for (const b of ctx.carico === 'leggero' ? ['A', 'P', 'S', 'G', 'X'] : ['A', 'P', 'S', 'G']) {
+  const voci = [], leggero = ctx.carico === 'leggero';
+  if (ctx.fisico) {
+    const v = voceFisica(ctx.carico, ctx.dopoGara, usati);
+    usati.add(v.id); voci.push(v);
+  }
+  // Con la parte fisica il blocco di attivazione c'è già; alla vigilia è breve e resta posto per la palla.
+  const blocchi = [...(!ctx.fisico || (leggero && durata >= 90) ? ['A'] : []), 'P', 'S', 'G', ...(leggero ? ['X'] : [])];
+  for (const b of blocchi) {
     const d = scegli(b, ctx, usati);
     if (!d) continue;
     if (d.id !== 'undici') usati.add(d.id);
@@ -199,7 +318,7 @@ export function componi(ctx, durata, usati = new Set()) {
 export const minuti = (voci) => voci.reduce((a, v) => a + v.m, 0);
 
 /** Cosa non torna rispetto al metodo; vuoto se la seduta è in regola. */
-export function controlla(voci, trova, { n, gk, durata }) {
+export function controlla(voci, trova, { n, gk, durata, carico }) {
   const o = [];
   const ds = voci.map((v) => trova(v.id)).filter(Boolean);
   const manca = ['A', 'P', 'S', 'G'].filter((b) => !voci.some((v) => v.b === b));
@@ -213,7 +332,25 @@ export function controlla(voci, trova, { n, gk, durata }) {
   else if (q < 0.07) o.push('Poco margine per acqua, cambi e spiegazioni');
   const no = ds.filter((d) => organizza(d, n, gk).no);
   if (no.length) o.push(`Con questi presenti non si può fare: ${no.map((d) => d.t).join(', ')}`);
-  if (ds.length > 2 && !ds.some((d) => situazionale(d) && spazio(d) === 'Ampio')) o.push('Solo spazi ridotti: inserisci un esercizio in campo ampio');
+  const st = ds.map((d) => stimoli(d, n));
+  if (ds.length > 2 && carico === 'forte' && !st.some((x) => x.veloce >= 2)) o.push('Giorno forte senza corsa veloce: serve un esercizio in campo ampio o la velocità lanciata');
+  else if (ds.length > 2 && carico !== 'leggero' && ds.filter(situazionale).every((d) => spazio(d, n) === 'Stretto')) o.push('Solo spazi stretti: inserisci un esercizio in campo più ampio');
+  if (carico === 'leggero') {
+    const no2 = ds.filter((d) => RESISTENZA.includes(d.id) || ['forzaa', 'forzab', 'compensa', 'lanciata', 'velnordic'].includes(d.id));
+    if (no2.length) o.push(`Troppo vicino alla gara per: ${no2.map((d) => d.t).join(', ')}`);
+  }
+  return o;
+}
+
+/** Cosa manca alla settimana intera: lo sprint vero una volta, la resistenza non più di una. */
+export function controllaSettimana(sedute, trova) {
+  const ids = sedute.flatMap((voci) => voci.flatMap((v) => [v.id, v.alt]).filter(Boolean));
+  if (!ids.length) return [];
+  const o = [];
+  if (ids.filter((id) => RESISTENZA.includes(id)).length > 1) o.push('Più di un lavoro di resistenza in settimana: tienine uno solo');
+  // Il compensativo è solo per chi ha giocato poco: lo sprint deve esserci per tutti.
+  const perTutti = sedute.flatMap((voci) => voci.map((v) => trova(v.id)).filter(Boolean));
+  if (sedute.length > 1 && !perTutti.some((d) => stimoli(d).sprint >= 2)) o.push('Nessuno sprint vicino al massimo in settimana: aggiungi la velocità lanciata nel giorno forte');
   return o;
 }
 
@@ -228,7 +365,7 @@ export function orari(voci, inizio, durata) {
 /** Alternativa se all'ultimo ne mancano tanti. */
 export function pianoB(d, n, tutti) {
   const m = metaDi(d);
-  if (!'PSGA'.includes(m.b)) return null;
+  if (!'PSGA'.includes(m.b) || d.c === 'fis') return null;
   const max = Math.max(4, Math.min(n - 5, d.lo - 1));
   const tema = (x) => metaDi(x).f.some((f) => m.f.includes(f));
   const d2 = tutti.filter((x) => x.id !== d.id && x.lo <= max && x.c !== 'por'
@@ -269,6 +406,9 @@ const ordina = (ps, ordine) => [...ps].sort((a, b) => ordine.indexOf(a.position)
 // Chi costruisce o difende è la linea vera con i centrocampisti, gli attaccanti
 // fanno gli avversari; chi attacca o pressa parte da punte e trequartista.
 const DI_LINEA = new Set(['c6', 'crossdif', 'profondita', 'secondepalle', 'c2']);
+/** Tre squadre invece di due più i jolly. */
+const TRE = new Set(['tresquadre', 'g6', 'g16']);
+export const treSquadre = (d) => TRE.has(d.id);
 const PARI = new Set(['tresquadre', 'onda32', 'uduelli', 'duedue', 'unouno', 'vantaggio', 'u1010', 'libera', 'c5']);
 function preferenza(d) {
   if (PARI.has(d.id) || metaDi(d).t === 'pt') return null;
@@ -303,7 +443,7 @@ export function numeri(d, n) {
   const q = { o: 0, w: 0, j: 0 };
   segni(d).forEach((s) => { if (s.c in q) q[s.c]++; });
   if (!q.w) return { o: n, w: 0, j: 0 };
-  if (d.id === 'tresquadre') { const a = Math.ceil(n / 3), b = Math.ceil((n - a) / 2); return { o: a, w: b, j: n - a - b }; }
+  if (treSquadre(d)) { const a = Math.ceil(n / 3), b = Math.ceil((n - a) / 2); return { o: a, w: b, j: n - a - b }; }
   if (q.o === q.w || PARI.has(d.id) || metaDi(d).t === 'pt') {
     const j0 = Math.min(q.j, Math.max(0, n - 2)), lato = Math.floor((n - j0) / 2);
     return { o: lato, w: lato, j: n - 2 * lato };
@@ -337,7 +477,7 @@ export function squadre(d, presenti, sd = 0) {
       if (!q.w) return { o: ps.map((p) => p.id), w: [], j: [] };
       let resto = ps;
       let jolly = [];
-      if (q.j && d.id !== 'tresquadre') { jolly = ordina(resto, JOLLY).slice(0, q.j); resto = resto.filter((p) => !jolly.includes(p)); }
+      if (q.j && !treSquadre(d)) { jolly = ordina(resto, JOLLY).slice(0, q.j); resto = resto.filter((p) => !jolly.includes(p)); }
       let a, b;
       if (pref) [a, b] = perRuolo(resto, pref, q.o);
       else {
@@ -345,11 +485,11 @@ export function squadre(d, presenti, sd = 0) {
         a = []; b = [];
         const terza = [];
         resto.forEach((p, i) => {
-          const giro = d.id === 'tresquadre' ? [a, b, terza][i % 3] : (i % 4 === 0 || i % 4 === 3) ? a : b;
+          const giro = treSquadre(d) ? [a, b, terza][i % 3] : (i % 4 === 0 || i % 4 === 3) ? a : b;
           const posto = giro === a && a.length >= q.o ? (b.length < q.w ? b : terza) : giro === b && b.length >= q.w ? (a.length < q.o ? a : terza) : giro;
           posto.push(p);
         });
-        if (d.id === 'tresquadre') jolly = terza;
+        if (treSquadre(d)) jolly = terza;
       }
       return { o: a.map((p) => p.id), w: b.map((p) => p.id), j: jolly.map((p) => p.id) };
     })
@@ -378,6 +518,8 @@ export function scambia(tm, a, b) {
 }
 
 // Posto ideale di un ruolo: quanto è avanzato e da che lato (0 sinistra, 1 destra).
+// Dove il disegno va al contrario della sua categoria: 1 se la nostra porta è a sinistra, -1 se è a destra.
+const VERSO = { m26: 1, m13: -1, corndif: -1 };
 const IDEALE = { DC: [0, 0.5], TD: [0.15, 1], TS: [0.15, 0], CC: [0.5, 0.5], ES: [0.6, 0.5], TRQ: [0.75, 0.5], ATT: [1, 0.5] };
 
 /**
@@ -392,6 +534,7 @@ export function nomiSulCampo(d, campo, portieri, byId) {
   let vo = 1, vw = -1;
   if (d.c === 'dif') { vo = -1; vw = 1; }
   if (d.c === 'pre' && !H) { vo = -1; vw = 1; }
+  if (VERSO[d.id]) { vo = VERSO[d.id]; vw = -vo; }
   // Contro chi si chiude i terzini danno ampiezza: stanno alti, non in linea.
   const alti = d.c !== 'pre' && preferenza(d) === DAVANTI;
   const metti = (c, ids, verso) => {

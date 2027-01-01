@@ -114,7 +114,7 @@ export default function Allenamenti() {
       <div className="pagehead">
         <div><h1>Allenamenti</h1><p>{upcoming.filter((s) => !s.cancelled).length} sedute in programma</p></div>
         <div className="btnrow">
-          {can(user?.role, 'training.plan') && isClassicUx(user?.role) && <Button size="sm" variant="secondary" onClick={() => navigate('/lavagna')}>🧲 Lavagna</Button>}
+          {can(user?.role, 'training.plan') && isClassicUx(user?.role) && <Button size="sm" variant="secondary" onClick={() => navigate('/lavagna')}>🧲 Idee per seduta</Button>}
           {canWrite && <Button size="sm" variant="secondary" onClick={() => navigate('/importa?tipo=allenamenti')}>⬆ Importa</Button>}
           {canWrite && <Button size="sm" variant="secondary" onClick={() => setGenerating(true)}>🗓 Genera</Button>}
           {canWrite && <Button size="sm" onClick={() => setCreating(true)}>＋ Seduta</Button>}

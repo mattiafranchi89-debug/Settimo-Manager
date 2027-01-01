@@ -42,8 +42,8 @@ La matrice dei permessi vive in un solo file (`permissions.js`) e le regole Fire
 | `availabilityTokens/{token}` | link pubblico | `playerId`, `eventId`, `expiresAt`, `revoked`, `response` |
 | `attendance/{eventId}_{playerId}` | presenza allenamento | `status`: lo staff e il giocatore interessato |
 | `attendance/motivi_{eventId}` | riepilogo di seduta | motivi delle assenze di tutta la rosa: solo staff. Su `events.attendanceSummary` resta «presente/assente» |
-| `matchFiles/{eventId}_lavagna` | piano della seduta (Lavagna) | `slot: lavagna`, obiettivo, esercizi con minuti e squadre, chi manca: solo staff. Se ne va con la seduta |
-| `matchFiles/lavagna_squadra` | dati comuni della Lavagna | stile degli avversari, durata, preferiti, esiti, esercizi aggiunti dallo staff: solo staff |
+| `matchFiles/{eventId}_lavagna` | piano della seduta («Idee per seduta») | `slot: lavagna`, obiettivo, esercizi con minuti e squadre, parte fisica (`fi`, `alt`), lavoro dei portieri (`por`), chi manca: solo staff. Se ne va con la seduta |
+| `matchFiles/lavagna_squadra` | dati comuni di «Idee per seduta» | stile degli avversari, durata, parte fisica sì/no, preferiti, esiti, esercizi aggiunti dallo staff: solo staff |
 | `callups/{id}` | convocazione | `players[]`, `logistics`, `message`, `status`, `version` |
 | `callups/{id}/versions/{v}` | storico | append-only: chi, quando, cosa è cambiato, **motivazione e avvisi forzati**: solo staff |
 | `lineups/{eventId}` | formazione | `module`, `slots`, `captain`, panchina: staff e direttore sportivo |
@@ -410,11 +410,15 @@ rifiuta le richieste automatiche, e si lavora sul testo copiato.
 
 ---
 
-## Lavagna
+## Idee per seduta
 
-`/lavagna` (permesso `training.plan`, lo staff senza il preparatore atletico) compone le sedute in quattro blocchi secondo gli appunti del corso UEFA C: attivazione, principi, scenari, partita, con il 12% di pause e almeno tre blocchi con avversari.
+`/lavagna` (permesso `training.plan`, lo staff senza il preparatore atletico) compone le sedute in quattro blocchi secondo gli appunti del corso UEFA C: attivazione, principi, scenari, partita, con il 12% di pause e almeno tre blocchi con avversari. Indirizzo, file e documenti conservano il primo nome, «lavagna».
 
-- **Dati:** legge sedute e gare da `events`, la rosa da `players`, le presenze da `events.attendanceSummary`. Scrive solo in `matchFiles`, che le regole riservano già allo staff: non serve ripubblicare `firestore.rules`. Non scrive mai presenze e non manda notifiche.
+- **Dati:** legge sedute e gare da `events`, la rosa da `players`, le presenze da `events.attendanceSummary`, i minuti dell'ultima gara da `matchStats`. I piani stanno in `matchFiles`, che le regole riservano già allo staff. Non scrive mai presenze, non manda notifiche e non serve ripubblicare `firestore.rules`.
 - **Presenti:** se il mister ha segnato le presenze valgono quelle; prima, la rosa attiva senza infortunati e senza chi è stato tolto con «Chi manca».
-- **Codice:** `src/lib/esercizi.js` (libreria), `src/lib/lavagna.js` (composizione, controlli, squadre: funzioni pure), `src/components/CampoEsercizio.jsx` (disegno), `src/pages/Lavagna.jsx`.
+- **Parte fisica:** apre la seduta (voce `fi`, si spegne con la spunta). Entro 2,8 giorni da una gara si divide in due: recupero per chi ha giocato almeno 60 minuti, compensativo (`alt`) per gli altri. I lavori di resistenza non escono mai da soli. Soglie e scelte sono valori di lavoro, da concordare con il preparatore.
+- **Spazi e stimoli:** `metriATesta` divide il campo per chi gioca; `stimoli` dà da 0 a 3 ritmo, corsa veloce, sprint, frenate attesi. I valori vengono da studi su professionisti e giovani di alto livello (`STUDI` in `esercizi.js`), non da misure nostre.
+- **GPS:** file `.csv` o `.xlsx` del programma delle pettorine, qualunque marca: `src/lib/gps.js` riconosce le colonne dal titolo (correggibili a mano), converte km, m/s e numeri all'italiana, abbina i nomi e ricorda gli abbinamenti. Si salva in `trainingLoad/{eventId}.gps`, accanto all'RPE: leggono amministratore, mister e preparatore, scrivono amministratore e preparatore, solo con le presenze registrate. Il preparatore lo trova in `/carico`. Il modulo dell'RPE e l'importazione dello storico scrivono solo i propri campi, per non cancellarlo. Le gare non ci sono: le regole accettano `trainingLoad` solo con le presenze.
+- **Fonti:** ogni scheda cita la sua. Testi e disegni sono nostri; quelle arrivate dal Generatore seduta dello staff dicono che l'originale va riletto.
+- **Codice:** `src/lib/esercizi.js` (libreria), `src/lib/lavagna.js` (composizione, controlli, squadre: funzioni pure), `src/lib/gps.js`, `src/components/CampoEsercizio.jsx` (disegno), `src/components/Gps.jsx`, `src/pages/Lavagna.jsx`.
 - **Squadre:** numeri nelle proporzioni del disegno, ruoli veri dove servono. Il seme `sd` di ogni voce le rende uguali su tutti i telefoni; dopo uno scambio a mano si salvano in `sq`.

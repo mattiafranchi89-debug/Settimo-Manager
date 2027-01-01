@@ -57,11 +57,15 @@ export default function CaricoStorico({ sessions, loads, names, user, club, onCl
       for (let i = 0; i < ready.length; i += STORICO_CHUNK) {
         const part = ready.slice(i, i + STORICO_CHUNK);
         const batch = writeBatch(db);
-        part.forEach((p) => batch.set(doc(db, 'trainingLoad', p.session.id), {
-          eventId: p.session.id, date: toDate(p.session.date), seasonId: club.season || '',
-          minutes: p.doc.minutes, players: p.doc.players,
-          updatedBy: user.uid, updatedByName: user.name || '', updatedAt: serverTimestamp()
-        }));
+        part.forEach((p) => {
+          const dati = {
+            eventId: p.session.id, date: toDate(p.session.date), seasonId: club.season || '',
+            minutes: p.doc.minutes, players: p.doc.players,
+            updatedBy: user.uid, updatedByName: user.name || '', updatedAt: serverTimestamp()
+          };
+          // Solo questi campi: i dati GPS della seduta, se ci sono, restano.
+          batch.set(doc(db, 'trainingLoad', p.session.id), dati, { mergeFields: Object.keys(dati) });
+        });
         await batch.commit();
         saved += part.length;
       }

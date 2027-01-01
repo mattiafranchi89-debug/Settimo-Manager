@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { useCollection, useClub, where, orderBy, limit, audit } from '../lib/db';
 import { Card, Button, Select, Badge, Alert, Empty, Loading, Kpi } from '../components/ui';
@@ -11,6 +11,9 @@ import { ensureAttendanceSummaries, useReasons, withReasons } from '../lib/train
 import { registerRows, sessionStats, weekStats, playerWeek, weekRange, loadable, exportSheets } from '../lib/srpe';
 import { downloadXlsx } from '../lib/xlsx';
 import { errorText } from './Rosa';
+
+// Con la sezione arriva anche la libreria degli esercizi: si carica solo se la si apre.
+const Gps = lazy(() => import('../components/Gps'));
 
 const DAY = 86400000;
 const num = (v, d = 0) => (v == null ? '–' : v.toLocaleString('it-IT', { maximumFractionDigits: d }));
@@ -50,6 +53,7 @@ export default function Carico() {
   const [pick, setPick] = useState(null);
   const [editing, setEditing] = useState(null);
   const [history, setHistory] = useState(false);
+  const [gps, setGps] = useState(false);
   const week = weeks.find((w) => w.week === pick) || weeks[weeks.length - 1];
   const first = useMemo(() => sessions.filter((s) => !s.cancelled).map((s) => dayIso(s.date)).filter(Boolean).sort()[0], [sessions]);
 
@@ -207,6 +211,9 @@ export default function Carico() {
           </p>
         </>
       )}
+
+      <div className="btnrow" style={{ margin: '14px 0 10px' }}><Button variant="secondary" aria-expanded={gps} onClick={() => setGps((v) => !v)}>{gps ? 'Chiudi i dati GPS' : 'Dati delle pettorine GPS'}</Button></div>
+      {gps && <Suspense fallback={<Loading />}><Gps eventi={events} carichi={loads} rosa={players.filter((p) => p.active !== false)} user={user} scrive={canWrite} /></Suspense>}
 
       {history && <CaricoStorico sessions={sessions} loads={loads} names={names} user={user} club={club} onClose={() => setHistory(false)} />}
       {editing && <CaricoSheet session={sessions.find((s) => s.id === editing.id) || editing} user={user} onClose={() => setEditing(null)} />}

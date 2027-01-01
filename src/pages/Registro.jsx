@@ -29,6 +29,7 @@ const ACTIONS = {
   'training.delete': ['Allenamento eliminato', 'red'],
   'load.save': ['Carico RPE salvato', 'blue'],
   'load.import': ['Carico RPE importato', 'blue'],
+  'gps.save': ['Dati GPS salvati', 'blue'],
   'load.export': ['Carico RPE esportato', 'grey'],
   'injury.open': ['Infortunio segnato', 'purple'],
   'injury.close': ['Rientro dall\'infortunio', 'green'],
