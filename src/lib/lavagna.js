@@ -170,7 +170,7 @@ export function fonte(d) {
 
 /** Campi in parallelo e quanti ruotano fuori, con `n` giocatori di movimento e `gk` portieri. */
 export function organizza(d, n, gk) {
-  if (d.c === 'por') return gk < 2 ? { no: true, testo: 'Servono almeno 2 portieri', campi: 0, fuori: 0 } : { testo: `${gk} portieri, in parallelo alla squadra`, campi: 1, fuori: 0 };
+  if (d.c === 'por') return gk < 1 ? { no: true, testo: 'Serve almeno un portiere', campi: 0, fuori: 0 } : { testo: gk === 1 ? 'Un portiere: palloni e tiri li serve chi lo allena' : `${gk} portieri, in parallelo alla squadra`, campi: 1, fuori: 0 };
   if (n < d.lo) return { no: true, testo: `Servono almeno ${d.lo} giocatori`, campi: 0, fuori: 0 };
   if (d.c === 'fis') return { testo: `Tutti insieme, ${n} giocatori`, campi: 1, fuori: 0 };
   const campi = Math.max(1, Math.min(d.s, Math.floor(n / d.lo)));
@@ -179,6 +179,7 @@ export function organizza(d, n, gk) {
   let testo = campi > 1 ? `${campi} campi da ${per}${resto ? `-${per + 1}` : ''}` : `Un campo, ${n - fuori} in gioco`;
   if (fuori) testo += `, ${fuori} a rotazione`;
   if (gk < d.gk) testo += gk ? '. Manca un portiere: una porticina al suo posto' : '. Senza portieri: usa le porticine';
+  else if (d.gk && gk > d.gk * campi) testo += `. ${gk - d.gk * campi === 1 ? 'Un portiere' : `${gk - d.gk * campi} portieri`} a rotazione`;
   return { testo, campi, fuori };
 }
 
@@ -225,10 +226,10 @@ export function scegli(b, ctx, usati = new Set()) {
   const voto = (d) => {
     const m = metaDi(d);
     return (m.f.includes(obiettivo) ? (b === 'A' ? 1.5 : 6) : 0) + (d.y?.includes(stile) ? 2.5 : 0) + (fav[d.id] ? 2 : 0) - (recenti?.has(d.id) ? 3 : 0)
-      + ({ g: 2, f: 1, d: -3 }[fb[d.id]] || 0) - Math.abs(d.i - C.ideale) * 1.2 - Math.max(0, n - d.hi * d.s) * 0.25
+      + ({ g: 2, f: 1, d: -3 }[fb[d.id]] || 0) - Math.abs(d.i - C.ideale) * 1.2 - Math.max(0, n - d.hi * d.s) * 0.6
       // La forza sta a inizio seduta: senza la parte fisica, l'11+ apre i giorni medio e forte.
       + (d.id === 'undici' ? (carico === 'leggero' ? -9 : 9) : 0) + (d.id === 'undicib' ? -9 : 0)
-      + spazi(b, carico, spazio(d, n)) - (d.gk > gk ? 1 : 0) + rnd() * 2;
+      + spazi(b, carico, spazio(d, n)) - Math.max(0, d.gk - gk) * 1.5 + rnd() * 2;
   };
   const cerca = (bl) => tutti
     .filter((d) => metaDi(d).b === bl && d.lo <= n && d.i <= C.max && !usati.has(d.id) && d.c !== 'por'
@@ -270,7 +271,7 @@ export function voceFisica(carico, dopoGara, usati = new Set()) {
 }
 /** L'esercizio dei portieri, in parallelo alla parte fisica e ai principi. */
 export function lavoroPortieri(carico, gk, usati = new Set(), rnd = Math.random) {
-  if (gk < 2) return null;
+  if (gk < 1) return null;
   const tutti = ESERCIZI.filter((d) => d.c === 'por' && d.i <= CARICHI[carico].max);
   const liberi = tutti.filter((d) => !usati.has(d.id));
   const lista = liberi.length ? liberi : tutti;
@@ -334,7 +335,7 @@ export function controlla(voci, trova, { n, gk, durata, carico }) {
   if (no.length) o.push(`Con questi presenti non si può fare: ${no.map((d) => d.t).join(', ')}`);
   const st = ds.map((d) => stimoli(d, n));
   if (ds.length > 2 && carico === 'forte' && !st.some((x) => x.veloce >= 2)) o.push('Giorno forte senza corsa veloce: serve un esercizio in campo ampio o la velocità lanciata');
-  else if (ds.length > 2 && carico !== 'leggero' && ds.filter(situazionale).every((d) => spazio(d, n) === 'Stretto')) o.push('Solo spazi stretti: inserisci un esercizio in campo più ampio');
+  else if (ds.length > 2 && n > 11 && carico !== 'leggero' && ds.filter(situazionale).every((d) => spazio(d, n) === 'Stretto')) o.push('Solo spazi stretti: inserisci un esercizio in campo più ampio');
   if (carico === 'leggero') {
     const no2 = ds.filter((d) => RESISTENZA.includes(d.id) || ['forzaa', 'forzab', 'compensa', 'lanciata', 'velnordic'].includes(d.id));
     if (no2.length) o.push(`Troppo vicino alla gara per: ${no2.map((d) => d.t).join(', ')}`);
@@ -379,6 +380,111 @@ export function pianoB(d, n, tutti) {
 const num = (t) => t.slice(1).split(',').map(Number);
 export const segni = (d) => (d.g || '').split(' ').filter(Boolean).map((t) => ({ c: t[0], n: num(t) }));
 export const pedine = (d) => segni(d).filter((s) => 'owjp'.includes(s.c));
+
+/* ---------------- numeri, materiale e tempi di una scheda ---------------- */
+
+/** Chi gioca contro chi con `n` di movimento e `gk` portieri: { campi: [{ o, w, j }], fuori }, o null se non si può fare. */
+export function formazioni(d, n, gk) {
+  const org = organizza(d, n, gk);
+  if (org.no || d.c === 'por') return null;
+  const dentro = n - org.fuori;
+  const campi = Array.from({ length: org.campi }, (_, i) => numeri(d, Math.floor(dentro / org.campi) + (i < dentro % org.campi ? 1 : 0)));
+  return { campi, fuori: org.fuori };
+}
+// Esercizi a file: chi gioca per volta. Gli altri aspettano il turno, non allargano le squadre.
+const A_FILE = {
+  unouno: '1 contro 1', duedue: '2 contro 2', onda32: '3 contro 2', dueuno: '2 contro 1, più un difensore che rientra', uduelli: '1 contro 1', u21: '2 contro 1', u212: '2 contro 1 in ogni zona',
+  utaglio: '1 contro 1, più chi passa', unoportiere: '1 contro 1, più chi passa', g2: '1 contro 1', f13: '3 contro 3', gp5: '4 contro 3', m10: '1 contro 1, più chi crossa', m23: '3 contro 2',
+  f14: '5 contro 3, poi 5 contro 5', catena: '4 contro 4', reazione: '1 contro 1'
+};
+export const aFile = (d) => d.id in A_FILE;
+const quanti = (q, uno, tanti) => `${q} ${q === 1 ? uno : tanti}`;
+/** Una formazione in parole: «5 arancio contro 5 bianchi, più 3 jolly gialli». */
+export function aParole(d, { o, w, j }) {
+  if (treSquadre(d)) return `${o} arancio, ${w} bianchi e ${j} gialli`;
+  if (!w) return `${o} insieme`;
+  return `${quanti(o, 'arancio', 'arancio')} contro ${quanti(w, 'bianco', 'bianchi')}${j ? `, più ${quanti(j, 'jolly giallo', 'jolly gialli')}` : ''}`;
+}
+/** Le righe da leggere allo staff: un campo per riga, campi uguali insieme, chi ruota, cosa fanno i portieri. */
+export function righeNumeri(d, n, gk) {
+  const org = organizza(d, n, gk);
+  if (org.no || d.c === 'por' || d.c === 'fis') return [org.testo];
+  const f = formazioni(d, n, gk), conta = new Map(), out = [];
+  const disegno = pedine(d).filter((p) => p.c === 'o').length;
+  f.campi.forEach((c) => {
+    const q = c.o + c.w + c.j;
+    const t = aFile(d) || (!c.w && f.campi.length > 1) ? `da ${q}` : aParole(d, c);
+    conta.set(t, (conta.get(t) || 0) + 1);
+  });
+  const solo = f.campi.length === 1;
+  conta.forEach((q, t) => out.push(t.startsWith('da ') ? (solo ? `Un campo, ${t.slice(3)} giocatori` : `${quanti(q, 'campo', 'campi')} ${t}`) : solo ? t : `${quanti(q, 'campo', 'campi')}: ${t}`));
+  if (aFile(d)) out.push(`In gioco per volta: ${A_FILE[d.id]}. Gli altri in fila, pronti a entrare`);
+  else if (['ta', 'ab'].includes(metaDi(d).t) && !f.campi[0].w && f.campi[0].o > disegno + 1) out.push(`${disegno} per volta nei posti del disegno, gli altri in fila`);
+  if (f.fuori) out.push(`${f.fuori} a rotazione: ${f.fuori === 1 ? 'entra' : 'entrano'} ${d.i === 3 ? 'a ogni ripresa' : 'ogni 2-3 minuti'}`);
+  const serve = d.gk * f.campi.length;
+  if (!d.gk) { if (gk) out.push(gk === 1 ? 'Il portiere lavora a parte, oppure fa da appoggio' : `I ${gk} portieri lavorano a parte, oppure fanno da appoggio`); }
+  else if (!gk) out.push('Senza portieri: porticine al posto delle porte');
+  else if (gk < d.gk) out.push('Un solo portiere: dall\'altra parte una porticina');
+  else out.push(`${quanti(d.gk, 'portiere', 'portieri')}${solo ? ' in porta' : ' per campo'}${gk > serve ? `, ${gk - serve} a rotazione` : gk < serve ? '; dove manca, una porticina' : ''}`);
+  return out;
+}
+
+/** Il materiale da preparare, contato dal disegno e dai numeri del giorno. */
+export function materiale(d, n, gk) {
+  const c = {};
+  segni(d).forEach((s) => { c[s.c] = (c[s.c] || 0) + 1; });
+  const f = formazioni(d, n, gk), campi = f?.campi.length || 1, out = [];
+  const palla = ['>', '=', '!'].some((x) => c[x]);
+  if (palla) out.push(d.c === 'att' || d.c === 'fis' ? 'Palloni: uno ogni due giocatori' : `Palloni: almeno ${campi > 1 ? `5 per campo` : 8}, tutto attorno`);
+  const somma = (k) => (f ? f.campi.reduce((a, x) => a + x[k], 0) : 0);
+  if (aFile(d) && f) { const q = n - f.fuori; out.push(`Casacche: ${Math.ceil(q / 2)} di un colore, ${Math.floor(q / 2)} di un altro`); } else if (somma('w')) out.push(`Casacche: ${somma('o')} di un colore, ${somma('w')} di un altro${somma('j') ? `, ${somma('j')} di un terzo per ${treSquadre(d) ? 'l\'ultima squadra' : 'i jolly'}` : ''}`);
+  const porte = d.k === 'B' || d.k === 'F' ? 2 : d.k === 'H' && (c.p || c['!']) ? 1 : 0;
+  if (porte && d.c !== 'fis') out.push(`Porte: ${porte * campi}${porte * campi > 2 ? ', anche mobili o fatte di paletti' : ''}`);
+  if (c.g) out.push(`Porticine: ${c.g * campi}, anche fatte con due coni`);
+  if (c.m) out.push(`Sagome: ${c.m * campi}, o paletti`);
+  const coni = ((c.c || 0) + (d.k === 'R' || d.k === 'B' ? 4 : 0) + (c.z || 0) * 2) * campi;
+  if (coni) out.push(`Coni: circa ${coni}`);
+  if (/elastic/i.test(`${d.t} ${d.set}`)) out.push('Elastici corti: uno a testa');
+  return out;
+}
+
+/** Come dividere gli `m` minuti a disposizione. Le dosi delle tesi e degli studi sono più lunghe di un blocco: si citano a parte. */
+export function riprese(d, m) {
+  const t = metaDi(d).t, intera = /^(T|S)\d/.test(d.src || '') || d.id === 'gp5';
+  if (d.ds && !intera) return d.ds;
+  const nota = d.ds ? ` Nella fonte, a seduta intera: ${d.ds}.` : '';
+  if (['mo', 'ab', 'tn', 'ta'].includes(t)) {
+    if (m <= 12) return `${m} minuti, con un cambio di lato o di compito a metà.`;
+    const q = Math.round(m / 6);
+    return `${q} blocchi da ${Math.floor((m - q + 1) / q)}', 1' per bere e cambiare compito.`;
+  }
+  if (t === 'du') return `Duelli brevi e almeno il triplo di recupero, in gruppi da 4 minuti con 1 di pausa.${nota}`;
+  const [lavoro, pausa] = d.i === 3 ? [3, 1.5] : d.i === 2 ? [5, 1.5] : [7, 1];
+  const q = Math.max(1, Math.round((m + pausa) / (lavoro + pausa)));
+  const l = Math.max(2, Math.round(((m + pausa) / q - pausa) * 2) / 2);
+  const min = (x) => `${Math.floor(x)}'${x % 1 ? '30"' : ''}`;
+  return (q === 1 ? `Un solo tempo da ${min(l)}.` : `${q} riprese da ${min(l)}, recupero ${min(pausa)}.`) + nota;
+}
+
+/** La scheda completa come testo, da mandare allo staff. `sp`: la spiegazione, se c'è. */
+export function testoScheda(d, sp, { n, gk, m, squadre: nomi = [] }) {
+  const elenco = (l) => l.map((x) => `- ${x}`).join('\n');
+  return [
+    `*${d.t}*\n${[d.f || 'campo libero', `${m} minuti`].join(', ')}`,
+    sp && `*A cosa serve*\n${sp.serve}`,
+    `*Con ${n} giocatori di movimento e ${quanti(gk, 'portiere', 'portieri')}*\n${elenco(righeNumeri(d, n, gk))}`,
+    nomi.length && `*Squadre*\n${nomi.join('\n')}`,
+    `*Materiale*\n${elenco(materiale(d, n, gk))}`,
+    !sp && d.set && `*Preparazione*\n${d.set}`,
+    `*Svolgimento*\n${sp ? sp.passi.map((x, i) => `${i + 1}. ${x}`).join('\n') : d.how}`,
+    sp && `*Regole e punti*\n${sp.regole}`,
+    `*Serie e tempi*\n${riprese(d, m)}`,
+    sp ? `*Errori da correggere*\n${elenco(sp.errori.map(([a, b]) => `${a}: ${b}`))}` : d.pt?.length && `*Cosa correggere*\n${elenco(d.pt)}`,
+    sp && `*Cosa dire*\n${sp.frasi.join(', ')}`,
+    sp && `*Più facile*\n${sp.facile}`,
+    d.va && `*Variante*\n${d.va}`
+  ].filter(Boolean).join('\n\n');
+}
 
 /* ---------------- squadre con i nomi ---------------- */
 
