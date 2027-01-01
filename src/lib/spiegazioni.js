@@ -2333,6 +2333,713 @@ E Si tira forte e fuori > conta lo specchio della porta: fuori non vale come tir
 D «Tocca a te»
 - Tocchi liberi.
 C Dietro una porta, a contare i tiri.
+#de1
+S Allena tutti e due i momenti della transizione insieme: chi ruba deve uscire in fretta, chi perde deve riprenderla subito.
+1 Tre squadre di tre colori in un campo 40×30. Arancio e gialli giocano insieme, i bianchi difendono in quattro.
+1 Gli otto si allargano e muovono palla con pochi tocchi, usando tutto il campo.
+1 I quattro bianchi restano vicini tra loro. Uno attacca la palla, due chiudono i passaggi vicini, uno copre dietro.
+1 Recupero: i bianchi cercano subito una delle quattro porticine. Gli otto hanno pochi secondi per riprendere palla.
+1 Se la palla esce ne metti in gioco un'altra, senza pausa. Dopo 90 secondi difende un'altra squadra.
+R Un gol in porticina vale un punto. Vince la squadra che segna di più nei suoi turni in difesa.
+E I quattro inseguono la palla in fila > si muovono insieme, a tre o quattro metri l'uno dall'altro.
+E Dopo il recupero si spazza via > il primo passaggio deve andare a un compagno o in porta.
+D «Insieme»
+D «Rubala e vai»
+- Difendono in cinque.
+C Fuori, con i palloni: il ritmo dipende da quanto sei veloce a rimetterli.
+#de2
+S Insegna agli esterni a partire prima degli altri: nel momento del tiro avversario la ripartenza è già cominciata.
+1 Due bianchi con la palla a venticinque metri dalla nostra porta, contro due difensori arancio e il portiere.
+1 Due esterni arancio aspettano sulle fasce, all'altezza dell'area, già con il corpo rivolto in avanti.
+1 I bianchi vanno al tiro. Nello stesso istante gli esterni scattano verso l'altra porta.
+1 Il portiere prende la palla e serve subito un esterno. Se la palla è fuori ne dai tu un'altra al portiere.
+1 Quattro arancio attaccano due bianchi che rientrano di corsa. Dopo il tiro si ricomincia con quattro giocatori nuovi.
+R Otto secondi per concludere. Gol un punto, da una parte e dall'altra.
+E Gli esterni aspettano di vedere chi ha la palla > devono partire sul tiro: se sbagliano si torna indietro.
+E Tutti e quattro corrono verso il centro > due restano larghi fino alla trequarti.
+D «Sul tiro!»
+- Un solo bianco rientra a difendere.
+C Dietro la porta, con i palloni per il portiere.
+#de3
+S Abitua a cercare subito il passaggio lungo dopo il recupero e ad accompagnarlo con più uomini.
+1 Campo 40×35 con due porte. Le due squadre giocano quattro contro quattro, disposte a rombo.
+1 Dietro la linea di fondo, ai lati della porta che attaccate, aspettano due vostri compagni.
+1 Chi recupera alza la testa e serve in profondità uno dei due appoggi.
+1 L'appoggio rimette di prima: indietro per chi arriva da dietro, oppure sulla corsa di chi taglia.
+1 Chi ha fatto il passaggio lungo sale e attacca l'area. Si conclude. Ogni tre minuti gli appoggi entrano.
+R Gol un punto, gol su palla dell'appoggio due. Gli appoggi a un tocco e non si possono pressare.
+E Dopo il passaggio lungo si resta a guardare > chi passa deve essere il primo a correre.
+E L'appoggio viene servito quando è coperto > se la linea è chiusa si passa dal vertice alto del rombo.
+D «Lunga e accompagna»
+- Appoggi a due tocchi.
+C Di lato, all'altezza del vertice basso.
+#de4
+S Possesso e pressing con un cambio di campo continuo. Chi perde palla deve correre venti metri e pressare subito.
+1 Due rettangoli 30×25 uno accanto all'altro. Due squadre da otto.
+1 Nel primo campo gli otto arancio tengono palla contro cinque bianchi. Gli altri tre bianchi aspettano nel secondo.
+1 I cinque bianchi pressano insieme per rubare.
+1 Recupero: palla ai tre compagni nell'altro campo, e i cinque li raggiungono di corsa.
+1 Cinque arancio li seguono per pressare, tre restano nel primo campo ad aspettare. Si riparte a ruoli invertiti.
+R Dieci passaggi un punto. Cambio di campo riuscito, con tre passaggi di là, due punti.
+E I tre che aspettano sono fermi e in linea > uno vicino, uno largo, uno lontano.
+E Gli arancio rientrano uno alla volta > i cinque partono insieme, decisi prima della ripresa.
+D «Di là!»
+D «Chi resta? Chi va?»
+- Sei soli arancio nel primo campo e tocchi liberi.
+C Sul confine tra i due campi. È molto faticoso: riprese brevi.
+#de5
+S Dà un riferimento sicuro alla ripartenza: la punta tiene palla mentre gli altri arrivano.
+1 Campo di poco più di metà campo. Noi siamo in otto, con la linea a quattro, tre centrocampisti e una punta.
+1 I bianchi partono con la palla e attaccano le nostre tre porticine.
+1 Noi stiamo stretti. La punta non rientra: si tiene in vista tra i due centrali bianchi.
+1 Recupero: palla forte sui piedi della punta. Tre compagni partono insieme, uno al centro e due ai lati.
+1 La punta sceglie lo scarico: al centro per chi è fronte alla porta, oppure sull'esterno che corre.
+1 Se la punta è coperta si gioca corto e si sposta la palla dove non c'è pressione.
+R Gol in porta due punti, gol nelle porticine uno. Dopo un gol dei bianchi dai subito un pallone a noi.
+E La palla alla punta è alta e lenta > rasoterra e forte: deve poterla proteggere.
+E Partono in corsa tutti e sette > i due centrali e il mediano restano in copertura.
+D «Cerca la punta»
+- Un solo centrale bianco vicino alla punta.
+C Dietro la nostra linea difensiva.
+#de6
+S Dà a tutta la squadra lo stesso confine per cominciare a pressare. Evita che ognuno parta quando vuole.
+1 Due squadre nei moduli della domenica. Segna con i coni una fascia di venti metri che parte dalla metà campo.
+1 Gli avversari costruiscono dal portiere. Prima della fascia li accompagniamo senza affondare.
+1 Quando la palla entra nella fascia scatta l'aggressione: il più vicino va sulla palla, un secondo raddoppia.
+1 Gli altri chiudono i passaggi corti e la difesa sale fino a metà campo.
+1 Recupero: passaggio in avanti tra le linee o sulla corsa, e si va al tiro. Poi si ricomincia dal loro portiere.
+R Gol dopo recupero nella zona due punti, altri gol uno. Con numeri diversi si gioca fino a undici contro undici.
+E Alla linea di metà campo si aspetta ancora > il confine è chiaro: dentro la zona si va.
+E Il raddoppio lascia libero il passaggio all'indietro in mezzo > il terzo uomo copre quello.
+D «Dentro la zona, si va»
+- Zona larga trenta metri.
+C Allineato alla fascia, con la voce pronta nelle prime azioni.
+#de7
+S La reazione alla palla persa ripetuta decine di volte: chi sbaglia deve correre e pressare, non fermarsi.
+1 Due quadrati 12×12 separati da due metri. Quattro arancio e due bianchi nel primo, due bianchi nel secondo.
+1 Gli arancio tengono palla con pochi tocchi.
+1 I due bianchi lavorano in coppia: uno sulla palla, l'altro sul passaggio più facile.
+1 Recupero: palla ai compagni nell'altro quadrato, e i due bianchi li raggiungono.
+1 I due arancio più vicini entrano subito di là a pressare. Gli altri due aspettano nel primo quadrato.
+R Sei passaggi di fila un punto. Riprese da due minuti, con almeno altrettanto recupero.
+E Chi insegue si mette a distanza > deve arrivare addosso, altrimenti il passaggio dopo è già partito.
+E I due pressano la stessa linea > uno sulla palla, l'altro tra i due passaggi vicini.
+D «Addosso!»
+- Cinque contro due, con quadrati di 14 metri.
+C Tra i due quadrati, con una palla di riserva.
+#de8
+S Mettere ordine in pochi secondi davanti a una ripartenza, partendo da una posizione qualsiasi.
+1 Tre squadre da sei in un campo lungo settanta metri e largo quanto l'area. Due porte con i portieri.
+1 Gli arancio attaccano i bianchi. I gialli aspettano dietro gli arancio, vicino alla porta opposta.
+1 I bianchi recuperano: gli arancio escono subito dal campo, di lato.
+1 I gialli scattano in avanti. I primi due ritardano chi ha la palla, gli altri quattro si sistemano dietro.
+1 I bianchi fanno quattro passaggi nella loro metà e poi attaccano. Quando i gialli recuperano, tocca a loro attaccare gli arancio.
+R I quattro passaggi danno tempo a chi deve difendere. Gol un punto.
+E Tutti e sei corrono sulla palla > due ritardano, quattro si mettono in linea.
+E Gli arancio escono passando in mezzo al gioco > fuori di lato, il prima possibile.
+D «Ritarda»
+D «In ordine»
+- Sei passaggi obbligatori invece di quattro.
+C A metà campo, dove si incrociano le tre squadre.
+#de9
+S Creare caos controllato: la squadra impara a reagire sempre, anche quando la situazione cambia all'improvviso.
+1 Campo di trenta metri, largo quanto l'area, sei contro sei con i portieri.
+1 Metti in gioco il primo pallone. Chi lo riceve cerca il tiro, gli altri pressano subito.
+1 Quando vuoi, chiama «nuovo!» e lancia un altro pallone in un punto diverso. Il primo non conta più.
+1 Tutti si girano: i più vicini aggrediscono, gli altri accorciano attorno.
+1 Dopo due minuti pausa vera, poi si riparte.
+R Gol un punto, recupero entro tre secondi dal pallone nuovo un punto.
+E Chi è lontano si ferma perché non tocca a lui > ogni pallone nuovo muove tutti e dodici.
+E Si arriva in corsa e si viene saltati > ultimi passi corti, fianco verso l'avversario.
+D «Nuovo!»
+- Un pallone nuovo ogni quindici secondi invece che ogni otto.
+C A metà del lato lungo, con almeno dodici palloni.
+#de10
+S Passare dal disordine al pressing organizzato in tre secondi. È ciò che serve dopo una palla inattiva o una palla persa.
+1 Campo da area ad area, largo quanto l'area. Nove contro nove con i portieri.
+1 La nostra squadra corre piano dentro il cerchio di centrocampo, mescolata.
+1 Appena il portiere avversario mette in gioco la palla si scatta: punte sui centrali, trequartista sul play, mezzali sui terzini.
+1 La difesa sale o scende fino a fare una linea, e usa il fuorigioco.
+1 Si gioca fino al gol o alla palla fuori. Poi si torna nel cerchio, oppure si invertono i ruoli.
+R Recupero entro otto secondi due punti, gol uno. Sei azioni a squadra.
+E Si scatta verso la palla e non verso il proprio compito > prima della prova ognuno dice dove andrà.
+E La difesa resta nel cerchio a guardare > è la prima a muoversi, perché deve fare la linea.
+D «Ognuno al suo posto, di corsa»
+- Gli avversari partono con tre tocchi obbligatori.
+C Accanto al cerchio.
+#de11
+S Tenere palla sotto pressione e cambiare gioco usando l'ampiezza. I neutrali a un tocco obbligano tutti a pensare prima.
+1 Campo 40×30. Arancio contro bianchi dentro, i gialli tutti attorno.
+1 Chi ha la palla può appoggiarsi a qualunque giallo. Il giallo gioca di prima e non può passare a un altro giallo.
+1 L'obiettivo è partire dal giallo di un lato corto e arrivare a quello del lato opposto.
+1 Quando la pressione è forte si usa un giallo laterale per uscire e cambiare fronte.
+1 Dopo cinque minuti i gialli entrano e un'altra squadra va fuori.
+R Da lato corto a lato corto un punto. Chi recupera deve prima uscire dalla zona affollata.
+E Si usano sempre i gialli più vicini > un punto si fa solo attraversando tutto il campo.
+E Dopo il recupero nessuno si smarca > due compagni si mettono subito alle spalle di chi pressa.
+D «Prima guarda»
+- Gialli a due tocchi.
+C Dietro un lato corto.
+#de12
+S Allenare la riaggressione senza aspettare che l'errore arrivi da solo: lo si provoca, così si ripete tante volte.
+1 Campo 50×35, due porte. Gli arancio muovono palla nella propria metà.
+1 Dopo quattro o cinque passaggi, uno gioca apposta su un bianco nella metà avversaria.
+1 Nello stesso istante tutti e cinque salgono: il più vicino va sulla palla, due ai lati, due dietro.
+1 I bianchi cercano di uscire e attaccano la porta degli arancio.
+1 Palla recuperata, tiro immediato. Poi si scambiano i ruoli.
+R Recupero entro sette secondi un punto, gol dopo il recupero due. Fuorigioco a metà campo.
+E Il passaggio sbagliato è troppo facile per i bianchi > deve arrivare su un uomo già vicino alla pressione.
+E Salgono in tre e due restano > si muovono in cinque, come un blocco.
+D «Regalata... ora!»
+- Quattro bianchi.
+C Dietro gli arancio, per vedere se salgono insieme.
+#de13
+S Uscire da una pressione in inferiorità: il bersaglio è chiaro, serve il coraggio di cercarlo presto.
+1 Campo da area ad area con una fascia di otto metri a metà. Due arancio stanno nella fascia.
+1 Il nostro portiere gioca corto. Otto arancio sono pressati da dieci bianchi.
+1 Nessuno può marcare i due nella fascia. Bisogna trovarli con pochi passaggi, l'ultimo di prima.
+1 Appena uno dei due riceve, tutti possono entrare dappertutto: si attacca la porta opposta.
+1 I bianchi rientrano di corsa. Se invece rubano prima, tirano subito.
+R Uscita riuscita un punto, gol due. Gol dei bianchi dopo recupero due.
+E Si cercano i due solo quando si è già chiusi > il primo sguardo, appena si riceve, è alla fascia.
+E Dopo l'uscita la squadra resta bassa > i terzini partono mentre la palla viaggia.
+D «Ponte!»
+- Otto bianchi in pressione.
+C All'altezza della fascia centrale.
+#de14
+S Accendere la testa prima delle gambe. Chi gioca deve ascoltare, guardare due palloni e decidere in un attimo.
+1 Campo 35×20, due porticine. Tre squadre mescolate, due palloni riconoscibili.
+1 Nella prima fase ci si passa tutti e due i palloni senza badare al colore della maglia.
+1 Chiami per esempio «giallo... bianchi!»: conta solo il pallone giallo e i bianchi devono rubarlo.
+1 Le altre due squadre lo difendono insieme. Dopo sei passaggi possono tirare in una porticina.
+1 Se i bianchi rubano, tirano subito. Finita l'azione si torna alla fase di passaggi liberi.
+R Gol un punto. Chi perde palla ha un solo tentativo di riaggressione.
+E All'inizio nessuno capisce più niente > un solo pallone per i primi due minuti.
+E Chi è chiamato parte in ritardo > dai punti anche alla prima squadra che arriva sulla palla.
+D «Ascolta»
+- Due squadre e un solo pallone.
+C Dentro il campo, così la voce arriva a tutti.
+#de15
+S Collegare il recupero basso alla conclusione passando dalle fasce, mentre un avversario prova a tagliare il ponte.
+1 Campo 70×35 a cavallo della metà, due porte. Ogni squadra ha tre difensori e tre uomini più avanti.
+1 Due bianchi attaccano la nostra porta contro tre arancio.
+1 Recupero: la palla va a uno dei due arancio larghi, che ha due tocchi e non può essere attaccato.
+1 Il bianco «guardiano» vicino alla metà campo cerca di intercettare il passaggio. Se viene superato rientra.
+1 I tre difensori bianchi aspettano nella loro metà: escono solo quando la palla ci arriva.
+1 Si attacca in sei contro sei. Tutti rientrano finché l'azione non finisce con un tiro.
+R Gol un punto. Dopo il tiro riparte l'altra squadra nello stesso modo.
+E L'uomo largo entra troppo presto > resta largo se è libero, entra solo se viene chiuso.
+E Il passaggio al largo è prevedibile > alternare con la punta centrale.
+D «Largo o dentro?»
+- Senza il guardiano.
+C Sulla metà campo, accanto al guardiano.
+#no1
+S Riconoscere la superiorità in ogni formato, dal duello alla partita. Il ritmo sale da solo.
+1 Una squadra su ogni lato corto. Entrano due arancio e un bianco: gli arancio tengono palla.
+1 Ogni volta che la palla è persa o ogni venti secondi entra un giocatore della squadra in inferiorità.
+1 La superiorità passa così da una parte all'altra: 2 contro 1, 2 contro 3, 4 contro 3 e così via.
+1 Chi ruba palla la gioca subito a un compagno nuovo che sta entrando.
+1 Arrivati al numero massimo si gioca due minuti, poi si ricomincia.
+R Chi è in superiorità due tocchi, chi è in inferiorità tocchi liberi. Otto passaggi un punto.
+E Chi entra si avvicina alla palla > deve entrare dove c'è spazio, lontano.
+E Chi è in meno rinuncia > può vincere: due recuperi di fila valgono un punto.
+D «Chi è libero?»
+- Superiorità sempre di due uomini.
+C Dove entrano i giocatori: decidi tu quando parte il seguente.
+#no2
+S Giocare di prima sotto pressione in pochissimo spazio, e pressare in tre contro tanti.
+1 Segna una linea che divide l'area in due zone. Sette o più per squadra, ognuna nella sua zona.
+1 La palla è degli arancio. Tre bianchi entrano nella zona arancio a pressare.
+1 Gli arancio giocano a un tocco e contano i passaggi ad alta voce.
+1 Se i tre rubano possono uscire da qualunque lato e andare a segnare, oppure portare palla nella propria zona.
+1 Ora la palla è dei bianchi, e tre arancio vanno a pressare di là. I tre cambiano a ogni turno.
+R Dieci passaggi un punto, gol dopo il recupero due.
+E Chi non ha palla resta fermo > a un tocco ci si salva solo se due compagni sono già smarcati.
+E I tre corrono a turno > uno porta la palla verso il lato, gli altri due chiudono lì.
+D «Prima di ricevere!»
+- Due tocchi.
+C Sulla linea tra le due zone.
+#no3
+S Mentalità da pressing: non serve sempre vincere la palla, basta che l'altro sbagli.
+1 Campo 30×20. Cinque bianchi in possesso contro quattro arancio.
+1 I quattro partono insieme. Il primo toglie tempo a chi ha la palla, gli altri tre tolgono i passaggi corti.
+1 Ogni passaggio fuori, controllo sbagliato o palla persa conta come errore provocato.
+1 Metti subito in gioco un altro pallone, sempre ai bianchi.
+1 Finita la ripresa i quattro recuperano e pressa un altro gruppo.
+R Conta tu gli errori ad alta voce. Vince il gruppo che ne provoca di più nello stesso tempo.
+E Si pressa bene per trenta secondi e poi si rallenta > riprese più corte, ma sempre al massimo.
+E Il primo arriva troppo forte e viene saltato > frena a due metri e chiude un lato.
+D «Errore! Uno... due...»
+- Campo 25×18.
+C Sul lato lungo, con dieci palloni ai piedi.
+#no4
+S Pressare in inferiorità usando la linea laterale come un difensore in più.
+1 Campo 35×15. Gli otto bianchi sono disposti sul bordo, i quattro arancio in mezzo.
+1 Gli arancio si muovono a coppie: la prima preme, la seconda copre dietro.
+1 Si lascia giocare verso un lato e lì si chiude, perché la linea toglie spazio.
+1 Recupero: si passa o si porta la palla oltre una delle due linee corte.
+1 Dopo tre minuti entrano quattro giocatori nuovi.
+R Linea superata un punto per i quattro. Quindici passaggi un punto per gli otto.
+E Le due coppie sono sulla stessa riga > la seconda sta quattro metri dietro.
+E Si corre dietro a ogni passaggio > si aspetta quello laterale e si parte lì.
+D «Sul lato!»
+- Sette bianchi contro cinque.
+C A metà del lato lungo.
+#no5
+S Alternare gioco corto e lungo con una regola semplice. Aiuta a saltare la pressione senza lanciare a caso.
+1 Campo 50×40, sei arancio ben distribuiti, tre bianchi che pressano.
+1 Si comincia con passaggi corti di prima per attirare i tre.
+1 Chi ha bisogno di controllare, cioè due tocchi, deve poi giocare lungo verso un compagno lontano.
+1 Dopo tre passaggi corti di fila il quarto deve essere lungo.
+1 Chi riceve il lungo appoggia di prima e si ricomincia dall'altra parte.
+R Un passaggio lungo riuscito vale un punto. I tre in mezzo cambiano ogni due o tre minuti.
+E Tutti si avvicinano per giocare corto > almeno due restano a trenta metri.
+E Il lungo è un pallone alto e lento > teso, sui piedi o sul petto.
+D «Corto, corto... lungo!»
+- Due soli bianchi.
+C Dietro uno dei giocatori lontani.
+#no6
+S Tecnica, sensibilità e buon umore senza carico per le gambe. Ottimo due giorni dopo la gara o alla vigilia.
+1 Campi 12×6 con una panca o un nastro in mezzo. Coppie o terzetti.
+1 Si batte da fondo campo con il piede, la palla deve cadere di là.
+1 Nel proprio campo la palla può rimbalzare una volta. Ogni giocatore la tocca una volta sola di fila.
+1 Entro tre tocchi di squadra va rimandata.
+1 Chi vince la partita sale di un campo, chi perde scende.
+R Undici punti, due set su tre. Vale ogni parte del corpo tranne le mani.
+E Si rimanda subito di prima > usare i tre tocchi: controllo, alzata, conclusione.
+E Partite troppo lunghe > cinque minuti a orologio.
+D «Mia!»
+- Due rimbalzi.
+C Gira tra i campi e arbitra con il sorriso.
+#no7
+S Tanti cross e tante conclusioni in una situazione quasi reale, con superiorità garantita a chi attacca.
+1 Campo 65×50 con due corsie che arrivano fino all'area. Quattro giocatori per squadra al centro, due in corsia.
+1 Chi attacca usa i due uomini in corsia, che nessuno può contrastare. Al centro restano quattro contro quattro.
+1 Si muove palla in mezzo per attirare, poi si apre in corsia.
+1 L'esterno va sul fondo e crossa. In area arrivano in tre: primo palo, dischetto, secondo palo.
+1 Palla persa: gli uomini di corsia avversari ripartono subito. Chi attaccava rientra.
+R Gol su cross due punti, altri gol uno.
+E Si crossa appena si riceve > un tocco in avanti per guardare chi arriva.
+E In area si resta fermi ad aspettare > partire quando l'esterno alza la testa.
+D «Arriva tardi, arriva forte»
+- Cinque contro tre in area.
+C Dietro una porta.
+#no8
+S Premia il dribbling e il coraggio. Chi ha l'uomo in più deve invece giocare semplice e veloce.
+1 Campo 50×40 con i portieri. Cinque arancio contro sette bianchi.
+1 Gli arancio possono toccare la palla quante volte vogliono e devono cercare l'uno contro uno.
+1 I bianchi hanno due tocchi: muovono palla per trovare l'uomo libero.
+1 Quando gli arancio perdono palla si stringono davanti all'area e ripartono in velocità.
+1 A ogni ripresa cambiano i cinque.
+R Gol arancio due punti, gol bianchi uno.
+E I cinque passano sempre > senza saltare l'uomo non si crea niente: invitali a provarci.
+E I sette rallentano perché sono di più > due tocchi veri, senza sconti.
+D «Puntalo!»
+- Cinque contro sei.
+C Di lato, dalla parte in cui attaccano i cinque.
+#no9
+S Collegare il recupero o la costruzione con un passaggio che salta subito una linea.
+1 Campo 60×40, due porte. Nella propria metà si gioca a due tocchi.
+1 Chi ha palla cerca presto un compagno oltre la metà campo.
+1 Sul primo passaggio che la supera non vale il fuorigioco: la punta può partire anche alle spalle dei difensori.
+1 Gli altri accompagnano di corsa: almeno due uomini in appoggio.
+1 Oltre la metà i tocchi sono liberi. Dopo il gol riparte il portiere.
+R Gol un punto, gol entro tre passaggi dal superamento della metà due.
+E Il lancio parte senza guardare > prima lo sguardo, poi il primo tocco in avanti.
+E La punta resta sola > chi passa deve superare la metà campo entro tre secondi.
+D «In avanti, poi tutti»
+- Tre tocchi nella propria metà.
+C Sulla linea di metà campo.
+#no10
+S Competizione e intensità senza dover spronare nessuno. Dopo pochi giri ognuno gioca contro chi è al suo livello.
+1 Prepara quattro-sei campi 20×10 con due porticine. Il campo uno è quello dei migliori.
+1 Le coppie partono a caso. Al fischio tutte le partite cominciano insieme.
+1 Due minuti di gioco, poi si legge il risultato.
+1 Chi ha vinto sale di un campo, chi ha perso scende. In caso di pareggio passa chi ha segnato per ultimo.
+1 Un minuto per spostarsi e respirare, poi si riparte.
+R Gol solo dalla metà avversaria. Rimesse con i piedi.
+E Le coppie forti si riposano > nel primo campo restano solo se vincono ancora.
+E Uno dei due difende sempre > cambiate compito a ogni partita.
+D «Si sale o si scende»
+- Partite da novanta secondi.
+C In mezzo ai campi con il cronometro. Massimo otto partite.
+#no11
+S Un'infinità di tiri in poco spazio, e l'abitudine ad attaccare la respinta.
+1 Campo 33×25 con due porte vere e i portieri. La linea di metà è visibile.
+1 I tre nella propria metà si passano la palla per liberare il tiro, contro un solo avversario che disturba.
+1 Il compagno davanti si muove vicino alla porta: devia, fa sponda, va sulla respinta.
+1 Il portiere che para rimette subito ai suoi tre difensori.
+1 Ogni due minuti cambia l'uomo davanti.
+R Nessuno cambia metà. Gol un punto.
+E Si fanno troppi passaggi prima di tirare > massimo cinque.
+E L'uomo davanti resta fermo sulla palla > si muove di lato per liberare la traiettoria del tiro.
+D «Tira!»
+- Tiro solo dopo lo scarico dell'uomo davanti.
+C Di fianco a una porta, con i palloni.
+#no12
+S Far vedere a tutti quanto serve l'ampiezza: con due porte lontane, chi gioca solo in mezzo non segna.
+1 Metà campo di traverso, circa 60×35. Due porticine larghe due metri su ogni lato da attaccare.
+1 Si attacca verso una porticina. Gli avversari scivolano per chiuderla.
+1 La palla torna indietro e cambia lato velocemente verso l'altra porticina.
+1 L'uomo largo dalla parte opposta è già pronto a entrare.
+1 Chi difende si muove in blocco e decide insieme quale porticina lasciare.
+R Gol un punto. Si segna solo dalla metà avversaria. Senza fuorigioco.
+E Tutti seguono la palla > uno per squadra ha il compito di restare dalla parte opposta.
+E Il cambio di lato passa dal portatore più pressato > si torna all'uomo dietro, che vede tutto.
+D «E dall'altra parte?»
+- Porticine larghe tre metri.
+C Su un angolo.
+#no13
+S Difendere in inferiorità e poi uscire con personalità, palla al piede, invece di rinviare.
+1 Metà campo con una porta. A metà campo segna tre passaggi: sette metri ai lati, tre metri al centro.
+1 Sei bianchi attaccano la linea a quattro con il mediano davanti.
+1 La linea resta stretta. Si concede il passaggio laterale e si chiude quello in mezzo.
+1 Recupero: chi ha la palla guarda davanti e, se c'è spazio, conduce.
+1 I compagni corrono per portare via gli avversari. Si fa punto attraversando un passaggio con la palla al piede.
+R Passaggio laterale un punto, centrale due. Gol dei bianchi un punto. Nove-dieci azioni a gruppo.
+E Chi conduce alza la testa troppo tardi > primo tocco lungo, poi sguardo.
+E Tutti guardano il compagno che conduce > due si allargano, uno resta come appoggio.
+D «Portala fuori»
+- Cinque attaccanti.
+C Dietro la linea difensiva.
+#no14
+S Transizioni in spazio piccolo: dopo ogni recupero cambia tutto, ma la porta è sempre la stessa.
+1 Mezzo campo davanti all'area, una porta. Quattro contro quattro.
+1 Gli arancio attaccano. Se i bianchi recuperano, devono uscire dall'area con la palla.
+1 Basta che la palla e almeno un uomo siano fuori dall'area: da quel momento attaccano loro.
+1 Chi ha perso palla deve scegliere in un attimo: riaggredire in area o rientrare a difendere la porta.
+1 Dopo il gol riparte il portiere, servendo la squadra che ha subito.
+R Gol un punto. Se si tira senza essere usciti il gol non vale.
+E Si prova a uscire dal centro affollato > la strada è di lato.
+E Dopo il recupero tutti escono insieme > uno resta in area come riferimento.
+D «Fuori e dentro»
+- Un jolly fuori area con chi ha palla.
+C Al limite dell'area, di lato.
+#no15
+S Velocità che nasce dalla reazione a un avversario, come in partita, e non da un fischio.
+1 Quattro coni a ventaglio, lontani cinque metri uno dall'altro, a dieci metri dalla partenza.
+1 Chi guida si muove sul posto, fa una finta e scatta verso un cono.
+1 Il compagno è un metro dietro: reagisce e cerca di toccarlo prima del cono.
+1 Si torna camminando. Ogni due prove ci si scambia il ruolo.
+1 Dopo quattro prove a testa, due minuti di pausa.
+R Un punto a chi guida se arriva al cono senza essere toccato. Mai più di otto prove.
+E Chi insegue guarda i piedi e abbocca alla finta > lo sguardo è sul bacino.
+E Recupero troppo breve > se la velocità cala, pausa più lunga o si chiude.
+D «Reagisci»
+- Due soli coni.
+C Di fianco alla partenza. Da concordare con il preparatore.
+#no16
+S Frenata, cambio di direzione e lettura dell'avversario, senza contrasti e senza palla.
+1 Due porticine ai lati, a venti-venticinque metri dalla partenza. Il difensore sta in mezzo, qualche metro prima.
+1 L'attaccante corre verso una porticina per attirare il difensore.
+1 Rallenta con tre passi corti, cambia direzione e accelera verso l'altra.
+1 Il difensore si muove di lato e cerca il tocco.
+1 Ritorno camminando, poi ci si scambia il ruolo a metà delle prove.
+R Passaggio riuscito un punto, tocco un punto al difensore.
+E Il cambio di direzione è largo > più basso e con la gamba esterna che spinge forte.
+E Si va sempre prima a destra > obbliga ad alternare il primo lato.
+D «Basso e via»
+- Porticine larghe cinque metri.
+C Dietro il difensore. Da concordare con il preparatore.
+#no17
+S Forza esplosiva nel rialzarsi e nei primi passi. Dura poco e sveglia la squadra.
+1 Linee a dieci metri una dall'altra. Metà gruppo a terra, metà in piedi sulla linea opposta.
+1 Cambia la posizione di partenza: a pancia in giù, sulla schiena, seduti, in ginocchio.
+1 Al segnale ci si rialza e si scatta fino alla linea opposta.
+1 Quando arriva, il compagno si mette a terra e parte a sua volta.
+1 Recupero camminando sul posto.
+R Da sei a otto prove a testa. Il primo passo deve essere in avanti, non di lato.
+E Ci si rialza del tutto e poi si corre > si parte già inclinati.
+E Terreno bagnato e scivoloso > partenze solo da seduti o in ginocchio.
+D «Su e via»
+- Cinque metri.
+C Di lato alla linea di partenza.
+#no18
+S Resistenza con cambi di ritmo, facile da controllare: il cronometro dice se il ritmo è quello giusto.
+1 Gruppi con una velocità simile. La distanza cambia da gruppo a gruppo, il tempo no.
+1 Partenza: circa 80% del massimo fino a metà campo, poi corsa leggera fino ai coni.
+1 Si deve arrivare esattamente al ventesimo secondo. Si gira e si riparte.
+1 Si continua per quattro minuti, cioè dodici tratti.
+1 Due minuti camminando, poi un'altra serie.
+R Chi arriva in anticipo ha corso troppo forte la prima parte. Due o tre serie.
+E Il gruppo si stacca > accorcia la distanza a chi è più indietro, non il tempo.
+E Lo si mette vicino alla gara > solo in preparazione, nella sosta o per chi ha giocato poco.
+D «Diciotto, diciannove, venti»
+- Settanta metri.
+C A metà campo, chiama i secondi. Al massimo una volta a settimana.
+#no19
+S Tecnica di base e piccoli scatti insieme: scalda bene in poco spazio, e piace.
+1 Le coppie si mettono su due linee, a cinque metri. Un pallone a coppia.
+1 Chi lancia serve la palla con le mani. L'altro la rimanda dieci volte di interno.
+1 Poi cinque scatti fino alla linea centrale e ritorno.
+1 Si ripete con il collo, con la coscia e il collo, con il petto, di testa.
+1 Finito il giro ci si scambia il ruolo.
+R Dieci tocchi per tecnica. La palla non deve cadere: se cade si continua, senza contare da capo.
+E Si rimanda da fermi > piccoli passi tra un tocco e l'altro.
+E Troppi colpi di testa > cinque bastano, con palla lanciata piano.
+D «Sui piedi, leggeri»
+- Un rimbalzo prima del tocco.
+C Cammini in mezzo alle due linee.
+#dk1
+S Possesso che somiglia alla gara: i posti sul bordo sono portiere, centrali, esterni e punta, i jolly sono il centrocampo.
+1 Campo 50×30. I sei arancio stanno attorno, i tre jolly in mezzo, i sei bianchi pressano da dentro.
+1 Chi sta dietro avvia. I jolly si muovono per farsi trovare tra due avversari.
+1 Si gioca verso la punta sul lato corto opposto, poi si torna indietro e si cambia lato.
+1 Se i bianchi recuperano, corrono loro sul bordo mentre gli arancio li pressano subito.
+1 I jolly restano sempre con chi ha la palla.
+R Otto passaggi un punto. Due o tre tocchi secondo il livello.
+E Chi è sul bordo sta fermo > si muove di qualche metro lungo la linea per aprire il passaggio.
+E I jolly sono in fila > triangolo, a tre altezze diverse.
+D «Largo, subito»
+- Tocchi liberi.
+C Dietro il lato corto da cui si avvia.
+#dk2
+S Ragionare sul rischio: quanti uomini mandare avanti, sapendo che tre avversari non tornano.
+1 Campo 60×40, linea di metà visibile. Ogni squadra ha tre difensori e tre attaccanti, più il portiere.
+1 Gli attaccanti restano nella metà avversaria, anche quando gli altri hanno palla.
+1 I difensori possono salire palla al piede per creare superiorità.
+1 Se la palla è persa, i tre avversari alti ripartono contro chi è rimasto dietro.
+1 Ogni squadra decide la propria strategia nella pausa e la cambia se non funziona.
+R Gol un punto. Un avversario saltato prima del gol aggiunge un punto.
+E Nessun difensore sale per paura > uno alla volta, sempre: gli altri due coprono.
+E I tre davanti stanno fermi > si muovono per attirare i difensori e liberare la strada.
+D «Chi sale? Chi resta?»
+- Un difensore in più per squadra.
+C Sulla linea di metà campo.
+#dk3
+S Scatto breve dopo una finta: serve a staccare il marcatore negli ultimi metri.
+1 Partenza, porta di coni larga due metri a metà strada e arrivo a quindici metri.
+1 Il primo guarda avanti. Il compagno gli sta davanti, di spalle alla porta, come un difensore.
+1 Il primo finta da una parte, passa dall'altra e sprinta attraverso la porta.
+1 Il difensore si gira e cerca di arrivare prima all'ultimo cono.
+1 Si torna camminando e ci si scambia il ruolo.
+R Quattro prove a testa. Un punto a chi arriva primo.
+E La finta è solo con le spalle > si sposta anche il piede, poi si riparte forte.
+E Si rallenta prima dell'arrivo > il traguardo è due metri oltre il cono.
+D «Finta e via»
+- Dieci metri invece di quindici.
+C All'arrivo. Da concordare con il preparatore.
+#nl1
+S La costruzione ridotta all'osso: quattro uomini, due avversari, tante ripetizioni con i ruoli veri.
+1 Campo 40×25 davanti alla porta. I due centrali, i due centrocampisti, il portiere. Contro di loro una punta e un centrocampista.
+1 Il portiere serve un centrale. La punta va in pressione.
+1 Se la punta chiude il passaggio dentro, il centrale gioca sull'altro centrale, che ha campo davanti.
+1 Il centrale libero conduce finché un avversario esce, poi passa al centrocampista lasciato solo.
+1 Si segna in una porticina. Gli stessi giocatori ripartono tre volte di fila, poi si cambia.
+R Un gol un punto. Se i due rubano segnano nella porta vera. In una fase successiva è vietato tornare dal portiere.
+E I centrocampisti vengono tutti e due incontro > uno si allontana per portare via il marcatore.
+E Si spiega troppo > ferma una volta, due consigli al massimo, poi si gioca.
+D «Dove è l'uomo in più?»
+- Una sola punta a disturbare.
+C Dietro il portiere, poi a lato dei centrali.
+#nl2
+S Mette a memoria un'uscita pulita prima di provarla contro avversari veri.
+1 Ognuno nel suo ruolo davanti alla porta: due centrali, mediano, mezzala, punta. In fondo due porticine.
+1 Prima fase. La mezzala si allontana, il mediano viene tra i centrali. Un centrale passa al mediano e riceve di ritorno nello spazio, poi segna in porticina.
+1 Seconda fase. Il centrale cerca la punta, che scarica. L'altro centrale o il mediano arriva e segna.
+1 Terza fase. Entra un avversario tra i centrali, poi uno tra i centrocampisti. Possono rubare e segnare.
+1 Tre o quattro minuti per fase, alternando destra e sinistra.
+R Tutto rasoterra. Nella terza fase si conta: gol dei centrali contro recuperi degli avversari.
+E Il centrale parte dopo lo scarico > deve muoversi quando il mediano sta ricevendo.
+E Le distanze sono troppo corte > tra centrale e punta almeno trenta metri.
+D «Uno va, uno viene»
+- Solo la prima fase, con calma.
+C Accanto al mediano.
+#es1
+S Un torello in cui non si può stare fermi: dopo il passaggio lungo si cambia casa.
+1 Quadrato 14×14, due giocatori a ogni angolo, due bianchi in mezzo.
+1 Si gioca a un tocco, con il compagno vicino o con gli angoli di fianco.
+1 Se la palla va all'angolo opposto, chi ha passato e chi ha ricevuto si scambiano il posto con i loro compagni.
+1 Mentre le coppie corrono, gli altri quattro tengono viva la palla.
+1 Chi sbaglia entra al posto del bianco che è dentro da più tempo.
+R Venti passaggi di fila un punto.
+E Dopo il cambio le coppie arrivano in ritardo > si parte mentre la palla è ancora in viaggio.
+E Si evita la diagonale per non correre > senza diagonale il punto non vale.
+D «Passa e cambia»
+- Due tocchi.
+C Fuori da un angolo.
+#es2
+S Torello, rapidità di piedi e attenzione nello stesso momento. Scalda tutta la squadra insieme.
+1 Due quadrati 12×12. Sette arancio e due bianchi in ognuno. In mezzo una scaletta a terra e una fila di coni.
+1 Si gioca a un tocco in tutti e due i quadrati.
+1 Chi ha passato la palla lascia il quadrato, fa la scaletta o lo slalom ed entra nell'altro.
+1 I numeri cambiano di continuo: ogni tanto si è in cinque, ogni tanto in nove.
+1 Chi perde palla va in mezzo, chi l'ha rubata esce.
+R Quindici passaggi un punto per il quadrato.
+E Tutti corrono via e il torello resta vuoto > parte solo chi ha appena giocato.
+E Scaletta fatta guardando i piedi > un'occhiata alla palla prima di entrare.
+D «Gioca e vai»
+- Due tocchi e corsa dritta senza scaletta.
+C In mezzo ai due quadrati, accanto alla scaletta.
+#es3
+S Dal piccolo al grande in un secondo: chi ruba impara ad aprire il gioco, chi perde a chiuderlo.
+1 Dentro un quadrato 18×18 segnane uno più piccolo. Dentro quattro arancio contro due bianchi.
+1 Gli arancio giocano a due tocchi.
+1 I due bianchi rubano e cercano subito un compagno fuori.
+1 Da quel momento vale tutto lo spazio: sei bianchi tengono palla contro i quattro arancio.
+1 Gli arancio pressano insieme. Quando la riprendono si torna nel quadrato piccolo.
+R Dieci passaggi un punto, in tutte e due le situazioni.
+E Dopo il recupero si resta nel quadrato piccolo > il primo passaggio deve uscire.
+E I quattro arancio rincorrono uno alla volta > in coppia, una davanti e una dietro.
+D «Apri!»
+- Tre bianchi dentro, tre fuori.
+C Su un lato del quadrato grande.
+#es4
+S Unire pazienza e profondità: si tiene palla per trovare il momento del passaggio dietro la linea.
+1 Campo di circa 40×30 con una fascia di otto metri in fondo. I due jolly giocano con chi ha palla.
+1 La squadra muove palla con calma. I jolly restano in zone diverse per dare sempre due appoggi.
+1 Dal decimo passaggio una punta può correre nella fascia.
+1 Il passaggio parte quando la corsa è già iniziata. La punta riceve e il punto è fatto.
+1 Se nessuno si smarca bene si continua fino a venti passaggi.
+R Ricezione nella fascia un punto, venti passaggi un punto. Nella fascia entra solo chi riceve.
+E La punta aspetta nella fascia > ci arriva con la palla, non prima.
+E Dopo dieci passaggi tutti pensano solo alla profondità > se è chiusa si ricomincia dall'altra parte.
+D «Dieci... cerca la corsa»
+- Otto passaggi e quattordici.
+C All'altezza dell'ultima linea bianca.
+#es5
+S Allenare la corsa dietro la linea con spazi veri: è anche l'esercizio giusto per la corsa veloce.
+1 Campo lungo novanta metri e largo quarantacinque. Dieci arancio nel nostro modulo, nove bianchi e il portiere.
+1 Si riparte sempre dai nostri difensori. La linea bianca sale per restare corta.
+1 Mediano e mezzali muovono palla per far uscire un difensore.
+1 Una punta viene incontro, l'altra o una mezzala taglia dietro la linea. Il passaggio va nello spazio.
+1 Si conclude in porta. Se i bianchi rubano attaccano una delle tre porticine.
+R Gol da palla ricevuta nello spazio un punto. Gol dei bianchi in porticina un punto. Fuorigioco valido.
+E Si corre dietro quando la palla è coperta > la corsa parte se chi ha palla è libero e guarda.
+E Attaccano tutti e le porticine restano vuote > due centrali e il mediano coprono.
+D «Viene, va, palla!»
+- Otto bianchi.
+C Allineato ai difensori bianchi, per il fuorigioco.
+#es6
+S Obbliga a pensare in tre: uno passa, uno appoggia, uno arriva. È il modo più semplice per liberare un tiro.
+1 Campo 44×40, due porte. I quattro jolly stanno ai lati delle porte e giocano con chi attacca.
+1 Si costruisce normalmente fino alla metà avversaria.
+1 Passaggio a un jolly vicino alla porta. Nello stesso momento un altro compagno attacca l'area.
+1 Il jolly gioca di prima per lui. Tiro.
+1 Dopo il gol riparte il portiere. Ogni tre o quattro minuti i jolly entrano.
+R Gol solo dopo jolly e terzo uomo. Un punto.
+E Chi passa al jolly chiede la palla indietro > deve muoversi per portare via un difensore.
+E Il terzo uomo arriva dopo la palla > parte quando il passaggio va verso il jolly.
+D «Chi è il terzo?»
+- Il gol dopo il terzo uomo vale due, gli altri uno.
+C Dietro una porta.
+#es7
+S Duelli, seconde palle e tiri in rapida sequenza. Somiglia a una mischia in area che non finisce mai.
+1 Campo 40×20 davanti a una porta con il portiere. Tre arancio contro tre bianchi, cinque jolly fuori.
+1 Chiami un numero da uno a cinque. Quel jolly lancia o passa la palla dentro.
+1 Le due squadre se la contendono. Chi la prende cerca subito il tiro e può usare i jolly.
+1 Gol, parata o palla fuori: chiami subito un altro numero.
+1 Dopo cinque palloni pausa, poi i jolly entrano.
+R Gol un punto. I jolly a un tocco. Cinque palloni fanno una serie.
+E I sei si ammassano dove arriva la palla > uno per squadra resta vicino alla porta.
+E Pausa troppo corta > dopo una serie almeno un minuto e mezzo.
+D «Tre!»
+- Il jolly passa a una squadra decisa prima.
+C Al limite dell'area, così tutti ti sentono.
+#es8
+S Trovare il tiro muovendo palla e cambiando lato, contro una difesa che deve dividersi.
+1 Campo 46×26. La porta è al centro: si può segnare da tutte e due le parti, il portiere si gira verso la palla.
+1 Arancio nella metà sinistra, gialli nella destra. I bianchi difendono: quattro dove c'è la palla, due dall'altra parte.
+1 Chi ha palla muove a due tocchi per trovare un tiro pulito.
+1 Se è chiuso, passa all'altra squadra oltre la porta: ora si attacca di là e i difensori devono spostarsi.
+1 Dopo sei palloni cambia la squadra che difende.
+R Gol un punto per tutte e due le squadre che attaccano. Recupero dei bianchi un punto.
+E I difensori corrono tutti dall'altra parte > quattro e due, sempre: chi è più lontano resta.
+E Si cambia lato senza aver attirato nessuno > almeno tre passaggi prima.
+D «Gira il portiere»
+- Tre soli difensori dove c'è la palla.
+C Accanto alla porta centrale, a distanza di sicurezza dai tiri.
+#es9
+S Trasformare la riaggressione in un'abitudine: il campo diviso rende chiaro a chi tocca.
+1 Campo 60×50 diviso in quattro. Due squadre nei moduli della domenica.
+1 Si gioca normalmente. Con la palla la squadra si allarga.
+1 Palla persa: chi è nello stesso quadrante la attacca subito, almeno in tre.
+1 Gli altri non corrono sulla palla. Stringono verso il centro e coprono la porta.
+1 Se la palla esce dal quadrante ci si rimette in ordine.
+R Palla ripresa nello stesso quadrante un punto, gol uno.
+E Attaccano la palla anche i lontani > chi non è nel quadrante resta a coprire.
+E Con la palla la squadra è già troppo corta > senza ampiezza la riaggressione non serve.
+D «È il mio quadrante?»
+- Campo diviso solo in due metà.
+C Fuori, conta tu i punti ad alta voce.
+#co1
+S Difendere con un piano: si osserva l'avversario, si sceglie dove è più fragile e lo si porta lì.
+1 Ultimo terzo di campo diviso in tre corridoi. Cinque bianchi imitano l'attacco di domenica.
+1 Prima di ogni azione i difensori parlano trenta secondi e scelgono il corridoio dove rubare.
+1 Durante l'azione chiudono gli altri due e lasciano sembrare libero quello scelto.
+1 Quando la palla arriva lì, aggrediscono in due.
+1 Recuperata palla, si esce con un passaggio in una delle due porticine.
+R Recupero nel corridoio scelto cinque punti, altrove uno. Gol dei bianchi tre.
+E Si scopre subito la trappola > si resta vicini alla posizione normale fino all'ultimo.
+E Aggredisce uno solo > il secondo parte quando il primo ha chiuso un lato.
+D «Dove li portiamo?»
+- Quattro attaccanti.
+C Ascolta il loro accordo, senza suggerire.
+#co2
+S Dare consapevolezza al dribbling: si parte con un'idea e si verifica se funziona.
+1 Campo 25×18 davanti a una porta. File da tre o quattro al massimo.
+1 L'attaccante viene da te e dice piano la sua scelta: finta e fuori, interno e tiro, cambio di passo.
+1 Parte palla al piede contro il difensore.
+1 Il difensore frena, chiude un lato e cerca di rubare.
+1 Dopo il tiro o il recupero ci si scambia il ruolo e cambia l'avversario.
+R Gol con il piano dichiarato cinque punti, gol diverso due, recupero del difensore tre.
+E Dicono un piano e ne fanno un altro > va bene, purché sappiano dire perché.
+E Scelgono sempre la stessa finta > ogni piano si può usare due volte sole.
+D «Qual è la tua idea?»
+- Difensore che parte più lontano.
+C Accanto alla partenza dell'attaccante.
+#fr1
+S Passaggio che salta una linea e, dall'altra parte, linea che impara a chiudere i varchi muovendosi insieme.
+1 Campo 30×20 diviso in quattro strisce uguali. Le squadre si alternano, tre uomini per striscia.
+1 Gli arancio della prima striscia muovono palla in tre per spostare i bianchi davanti a loro.
+1 Appena c'è un varco, passaggio rasoterra ai compagni della terza striscia.
+1 I bianchi si muovono in linea per chiudere. Se intercettano, tirano subito in una porticina, anche con l'aiuto di un jolly.
+1 Chi ha perso palla può difendere solo nella propria striscia.
+R Passaggio riuscito da striscia a striscia un punto. Gol dopo recupero un punto, due se passa da un jolly.
+E Il passaggio parte prima che la linea si sia spostata > almeno due tocchi laterali prima.
+E I tre bianchi lasciano il buco al centro > distanza di tre metri, il centrale comanda.
+D «Muovi, muovi, passa»
+- Due bianchi per striscia.
+C Sul lato, all'altezza della seconda striscia.
+#fr2
+S Recuperare nel traffico e uscire in un attimo con uomini già pronti a correre.
+1 Campo 70×40 con due porte e al centro una zona 30×16 in tre parti.
+1 I bianchi, tre da un lato e quattro dall'altro, si passano la palla attraverso la parte centrale.
+1 Tre arancio stanno in mezzo e tagliano i passaggi, altri due pressano dentro le parti bianche.
+1 I quattro arancio fuori camminano in linea con l'ultimo uomo bianco, pronti a partire.
+1 Recupero: primo passaggio a uno dei quattro, e si va in porta. I bianchi ora possono uscire e difendere.
+R Otto passaggi dei bianchi un punto, gol in ripartenza due. Poi si cambiano i quattro fuori.
+E Dopo il recupero si cerca il compagno vicino > il primo sguardo è fuori dalla zona.
+E I quattro partono troppo presto e vanno in fuorigioco > si parte sul primo tocco di chi ha rubato.
+D «Fuori!»
+- Sei bianchi.
+C Accanto alla zona centrale.
+#fr3
+S Dà alla difesa un obiettivo misurabile, come in gara: non conta il gol subito per caso, contano le occasioni concesse.
+1 Due squadre schierate. Una attacca sempre, l'altra difende a metà campo e riparte.
+1 Chi difende può concedere al massimo due occasioni dentro l'area in sei minuti. Le conti tu ad alta voce.
+1 Se perde palla nella metà avversaria ha cinque secondi per riprenderla.
+1 Passati i cinque secondi, tutti tornano nel blocco a metà campo.
+1 Alla fine della ripresa i giocatori spiegano le occasioni concesse. Poi si cambiano i ruoli.
+R Obiettivo raggiunto tre punti a chi difende. Gol un punto per tutti.
+E Si difende sempre più bassi per paura > il blocco resta a metà campo finché la palla è davanti.
+E Dopo i cinque secondi qualcuno insiste da solo > una voce sola dice «dentro».
+D «Ne avete concessa una»
+- Tre occasioni invece di due.
+C Dietro la porta che viene attaccata.
+#pt1
+S Unire possesso e tiro: la superiorità serve a preparare la conclusione, non a tenere palla e basta.
+1 Campo 30×20 davanti a una porta. Cinque arancio contro tre bianchi e il portiere.
+1 Decidi il numero di passaggi: cinque per cominciare.
+1 Gli arancio li completano muovendosi dopo ogni passaggio, poi cercano subito il tiro.
+1 I tre bianchi pressano. Se rubano, portano palla in conduzione oltre la linea opposta.
+1 Dopo il punto si riparte dagli arancio. Ogni tre minuti cambiano i tre.
+R Gol dopo i passaggi un punto, linea superata in conduzione un punto ai bianchi.
+E Finiti i passaggi si rallenta per pensare al tiro > l'ultimo passaggio è già l'assist.
+E I cinque stanno tutti larghi > uno resta sempre in mezzo ai tre.
+D «Cinque... tira!»
+- Tre passaggi.
+C Accanto alla linea che difendono gli arancio.
 `;
 
 const CAMPI = { S: 'serve', 1: 'passi', R: 'regole', E: 'errori', D: 'frasi', '-': 'facile', C: 'dove' };

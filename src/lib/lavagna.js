@@ -117,7 +117,8 @@ const FISICI = {
   velnordic: [1, 1, 3, 3], compensa: [2, 3, 3, 2], recupera: [1, 0, 0, 0], richiamo: [1, 1, 1, 1], sprint: [1, 2, 2, 3], lanciata: [1, 3, 3, 2],
   curvi: [1, 2, 2, 2], frenate: [1, 0, 1, 3], balzi: [0, 0, 0, 2], palla10: [1, 1, 1, 3], rsadritto: [2, 3, 3, 3], rsanavetta: [2, 2, 1, 3],
   aeroporto20: [3, 2, 1, 1], aeroporto10: [3, 2, 1, 1], quattro4: [3, 0, 0, 0], stazioni: [2, 1, 1, 2], intermittente: [3, 1, 0, 2],
-  undici: [1, 1, 1, 1], undicib: [1, 1, 1, 1]
+  undici: [1, 1, 1, 1], undicib: [1, 1, 1, 1],
+  no15: [1, 1, 1, 3], no16: [1, 0, 1, 3], no17: [1, 0, 1, 2], no18: [3, 2, 1, 1], dk3: [1, 1, 1, 3]
 };
 // Cosa danno in media i formati: due studi su professionisti (README, «Idee per seduta»).
 const FORMATI = {
@@ -153,6 +154,19 @@ const FONTI = {
   T1: ['Misure, serie e tempi da una tesi UEFA Pro 2015/16, Settore Tecnico FIGC', 'https://files.figc.it/version/c:ZmI4NjlmNWItOTRhZS00:NThhMDQyYmUtODc0OS00/15122016184447.pdf'],
   T2: ['Tratto dalla tesi UEFA Pro di Vincenzo Italiano, Settore Tecnico FIGC', 'https://www.figc.it/media/124923/vincenzo-italiano_tesi.pdf'],
   T3: ['Tratto da una tesi UEFA Pro sull\'allenamento per principi, Settore Tecnico FIGC', 'https://www.figc.it/media/1780/tesi_allenamento_principi_14231.pdf'],
+  DE1: ['Tradotto e adattato dal tedesco: Schaefer, congresso degli allenatori tedeschi 2011. Dove mancavano, misure e tempi sono nostri', 'https://www.bdfl.de/images/ITK/2011/06_Schaefer.pdf'],
+  DE2: ['Tradotto e adattato dal tedesco: Peter Hyballa, congresso degli allenatori tedeschi 2011. Dove mancavano, misure e tempi sono nostri', 'https://www.bdfl.de/images/ITK/2011/12_Hyballa.pdf'],
+  DE3: ['Tradotto e adattato dal tedesco: Christoph Daum e Gunnar Gerisch, congresso degli allenatori tedeschi 2016. Dove mancavano, misure e tempi sono nostri', 'https://www.bdfl.de/images/ITK/2016/Dokumentation/daum_gerisch_end.pdf'],
+  DE4: ['Tradotto e adattato dal tedesco: Kegel, congresso degli allenatori tedeschi 2018. Dove mancavano, misure e tempi sono nostri', 'https://www.bdfl.de/images/ITK/2018/Kegel_2018.pdf'],
+  NO1: ['Tradotto e adattato dal norvegese: esercizi di Knut Torbjørn Eggen. Dove mancavano, misure e tempi sono nostri', 'https://www.orklafk.no/assets/Felles/Sport/Eggens-Trenerskole/2011/EggenKnutTorbjornTreningsovelser.pdf'],
+  NO2: ['Tradotto e adattato dal norvegese: raccolta della scuola allenatori Eggen, 2010. Dove mancavano, misure e tempi sono nostri', 'https://www.orklafk.no/assets/Felles/Sport/Eggens-Trenerskole/2011/Ovelsesbank2010.pdf'],
+  DK1: ['Tradotto e adattato dal danese: programma U19 della federazione danese, DBU Sjælland. Dove mancavano, misure e tempi sono nostri', 'https://dbusjaelland.dk/media/16778/u19a-traeningsprogram-uge-25.pdf'],
+  NL1: ['Tradotto e adattato dall\'olandese: Voetbalmethode, rivista De Voetbaltrainer. Dove mancavano, misure e tempi sono nostri', 'https://www.voetbaltrainer.nl/wp-content/uploads/2016/01/Voetbalmethode-eBook-deel-3-fundamentele-oefenvormen.pdf'],
+  ES1: ['Tradotto e adattato dallo spagnolo: raccolta LevelUp, pubblicata dall\'istituto universitario argentino IUYMCA. Dove mancavano, misure e tempi sono nostri', 'https://iuymca.edu.ar/wp-content/uploads/2022/06/300-ejercicios-LEVELUP_compressed.pdf'],
+  CO1: ['Tradotto e adattato dallo spagnolo: manuale delle categorie giovanili CONMEBOL. Dove mancavano, misure e tempi sono nostri', 'https://www.conmebol.com/wp-content/uploads/2022/01/Manual-Juvenil-Esp.pdf'],
+  FR1: ['Tradotto e adattato dal francese: scheda del FIFA Training Centre. Dove mancavano, misure e tempi sono nostri', 'https://www.fifatrainingcentre.com/media/native/test/FIFA_Session_Plan_Jennings_FRA.pdf'],
+  FR2: ['Tradotto e adattato dal francese: seduta di un corso della federazione francese, distretto del Puy-de-Dôme. Dove mancavano, misure e tempi sono nostri', 'https://foot63.fff.fr/wp-content/uploads/sites/111/2022/11/S%C3%A9ance-U18-DES-Soppposer-%C3%A0-la-progression-nov-2022.pdf'],
+  PT1: ['Tradotto e adattato dal portoghese: documento nell\'archivio dell\'Università della Beira Interior. Dove mancavano, misure e tempi sono nostri', 'https://ubibliorum.ubi.pt/bitstreams/b979f80b-d909-407c-b4ae-4b5cd13c7793/download'],
   S1: ['Formato misurato con il GPS su professionisti. Regole e disegno sono nostri', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10110967/']
 };
 /** [testo, link] della fonte. */
@@ -164,6 +178,15 @@ export function fonte(d) {
   // Schede riscritte dal Generatore seduta dello staff: la pagina citata non è stata riletta.
   if (d.src?.startsWith('~')) return [nome ? `Dal Generatore seduta dello staff, che cita ${nome}: da confrontare con l'originale` : 'Dal Generatore seduta dello staff', link];
   return [d.src?.includes('fifa') ? 'Basato su una scheda FIFA Training Centre' : 'Basato su un\'esercitazione di Alessio Dionisi, da Zona Calcio', d.src];
+}
+
+/** Le scuole da cui arriva un esercizio; vuoto per quelli classici, ideati da noi o aggiunti dallo staff. */
+export const SCUOLE = { DE: 'Germania', NO: 'Norvegia', DK: 'Danimarca', NL: 'Olanda', ES: 'Spagna e Sudamerica', FR: 'Francia', PT: 'Portogallo', FI: 'FIFA', IT: 'Italia' };
+export function scuola(d) {
+  const s = d.src || '';
+  const k = /^([A-Z]{2})\d$/.exec(s)?.[1];
+  if (k) return s === 'FR1' ? 'FI' : k === 'CO' ? 'ES' : k;
+  return /^(U|C|T\d)$/.test(s) || /zonacalcio|zona-calcio/i.test(s) ? 'IT' : /fifa/i.test(s) ? 'FI' : '';
 }
 
 /* ---------------- numeri ---------------- */
@@ -216,7 +239,7 @@ export const obiettivoDi = (stile, carico) => (STILI[stile] || STILI.nd)[2][CARI
 const spazi = (b, carico, sp) => {
   if (!'PSG'.includes(b)) return 0;
   if (carico === 'forte') return b === 'P' ? (sp === 'Ampio' ? -1 : 1) : sp === 'Ampio' ? 4 : -2;
-  if (carico === 'medio') return sp === 'Medio' ? 1.5 : 0;
+  if (carico === 'medio') return sp === 'Medio' ? 1.5 : sp === 'Stretto' && b === 'G' ? -3 : 0;
   return sp !== 'Ampio' ? 1 : b === 'G' ? -3 : -1;
 };
 /** Il migliore fra gli esercizi adatti a un blocco, con un po' di caso per non ripetersi. */
@@ -244,12 +267,12 @@ export function scegli(b, ctx, usati = new Set()) {
 /** Da quanti minuti in gara, nell'ultima partita, si fa recupero invece del lavoro compensativo. Valore di lavoro. */
 export const SOGLIA_MINUTI = 60;
 /** Lavori di resistenza: al massimo uno a settimana, mai in automatico. */
-export const RESISTENZA = ['intermittente', 'rsadritto', 'rsanavetta', 'aeroporto20', 'aeroporto10', 'quattro4', 'stazioni'];
+export const RESISTENZA = ['intermittente', 'rsadritto', 'rsanavetta', 'aeroporto20', 'aeroporto10', 'quattro4', 'stazioni', 'no18'];
 /** Le alternative per l'apertura, in ordine. `dopoGara`: una partita nei tre giorni prima. */
 export function apertureFisiche(carico, dopoGara) {
   if (carico === 'leggero') return ['richiamo', 'mobilita', 'elastici', 'undicib'];
   if (dopoGara) return ['recupera', 'mobilita', 'undici'];
-  return carico === 'forte' ? ['velnordic', 'lanciata', 'curvi', 'frenate', 'undici'] : ['forzaa', 'forzab', 'frenate', 'balzi', 'undici'];
+  return carico === 'forte' ? ['velnordic', 'lanciata', 'curvi', 'frenate', 'no15', 'dk3', 'undici'] : ['forzaa', 'forzab', 'frenate', 'balzi', 'undici'];
 }
 export const COMPENSATIVI = ['compensa', 'forzaa', 'forzab', 'rsanavetta', 'rsadritto'];
 /** La partita giocata nei tre giorni scarsi prima della seduta, se c'è. */
@@ -395,7 +418,7 @@ export function formazioni(d, n, gk) {
 const A_FILE = {
   unouno: '1 contro 1', duedue: '2 contro 2', onda32: '3 contro 2', dueuno: '2 contro 1, più un difensore che rientra', uduelli: '1 contro 1', u21: '2 contro 1', u212: '2 contro 1 in ogni zona',
   utaglio: '1 contro 1, più chi passa', unoportiere: '1 contro 1, più chi passa', g2: '1 contro 1', f13: '3 contro 3', gp5: '4 contro 3', m10: '1 contro 1, più chi crossa', m23: '3 contro 2',
-  f14: '5 contro 3, poi 5 contro 5', catena: '4 contro 4', reazione: '1 contro 1'
+  f14: '5 contro 3, poi 5 contro 5', catena: '4 contro 4', reazione: '1 contro 1', de2: '2 contro 2, poi 4 contro 2', co2: '1 contro 1'
 };
 export const aFile = (d) => d.id in A_FILE;
 const quanti = (q, uno, tanti) => `${q} ${q === 1 ? uno : tanti}`;
@@ -450,9 +473,9 @@ export function materiale(d, n, gk) {
 
 /** Come dividere gli `m` minuti a disposizione. Le dosi delle tesi e degli studi sono più lunghe di un blocco: si citano a parte. */
 export function riprese(d, m) {
-  const t = metaDi(d).t, intera = /^(T|S)\d/.test(d.src || '') || d.id === 'gp5';
+  const t = metaDi(d).t, intera = d.c !== 'fis' && (/^(T|S|NO|DE|DK)\d/.test(d.src || '') || d.id === 'gp5');
   if (d.ds && !intera) return d.ds;
-  const nota = d.ds ? ` Nella fonte, a seduta intera: ${d.ds}.` : '';
+  const nota = d.ds ? ` Nella fonte: ${d.ds}.` : '';
   if (['mo', 'ab', 'tn', 'ta'].includes(t)) {
     if (m <= 12) return `${m} minuti, con un cambio di lato o di compito a metà.`;
     const q = Math.round(m / 6);
@@ -513,11 +536,11 @@ const ordina = (ps, ordine) => [...ps].sort((a, b) => ordine.indexOf(a.position)
 // fanno gli avversari; chi attacca o pressa parte da punte e trequartista.
 const DI_LINEA = new Set(['c6', 'crossdif', 'profondita', 'secondepalle', 'c2']);
 /** Tre squadre invece di due più i jolly. */
-const TRE = new Set(['tresquadre', 'g6', 'g16']);
+const TRE = new Set(['tresquadre', 'g6', 'g16', 'de1', 'de8', 'de14', 'es8']);
 export const treSquadre = (d) => TRE.has(d.id);
-const PARI = new Set(['tresquadre', 'onda32', 'uduelli', 'duedue', 'unouno', 'vantaggio', 'u1010', 'libera', 'c5']);
+const PARI = new Set(['tresquadre', 'onda32', 'uduelli', 'duedue', 'unouno', 'vantaggio', 'u1010', 'libera', 'c5', 'de7', 'de9', 'no1', 'no2']);
 function preferenza(d) {
-  if (PARI.has(d.id) || metaDi(d).t === 'pt') return null;
+  if (PARI.has(d.id) || TRE.has(d.id) || metaDi(d).t === 'pt') return null;
   if (d.id === 'bloccobasso' || d.c === 'fin' || d.c === 'pre') return DAVANTI;
   if (DI_LINEA.has(d.id)) return LINEA;
   if (d.c === 'cos' || d.c === 'dif') return DIETRO;
@@ -625,7 +648,7 @@ export function scambia(tm, a, b) {
 
 // Posto ideale di un ruolo: quanto è avanzato e da che lato (0 sinistra, 1 destra).
 // Dove il disegno va al contrario della sua categoria: 1 se la nostra porta è a sinistra, -1 se è a destra.
-const VERSO = { m26: 1, m13: -1, corndif: -1 };
+const VERSO = { m26: 1, m13: -1, corndif: -1, de6: 1, de8: 1, de10: 1, de12: 1 };
 const IDEALE = { DC: [0, 0.5], TD: [0.15, 1], TS: [0.15, 0], CC: [0.5, 0.5], ES: [0.6, 0.5], TRQ: [0.75, 0.5], ATT: [1, 0.5] };
 
 /**

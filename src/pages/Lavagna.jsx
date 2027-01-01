@@ -17,7 +17,7 @@ import {
   BLOCCHI, CATEGORIE, OBIETTIVI, FUNZIONI, TIPI, STILI, CARICHI, ESITI, ESERCIZI, metaDi, situazionale, spazio, fonte, organizza,
   lunedi, carichiSettimana, obiettivoDi, scegli, componi, ripartisci, nuovaVoce, minuti, controlla, controllaSettimana, orari, pianoB,
   squadre, riallinea, scambia, nomiSulCampo, presentiDi, treSquadre, STIMOLI, stimoli, metriATesta, SOGLIA_MINUTI,
-  apertureFisiche, COMPENSATIVI, garaPrima, gruppi, lavoroPortieri, righeNumeri, materiale, riprese, testoScheda, aFile
+  apertureFisiche, COMPENSATIVI, garaPrima, gruppi, lavoroPortieri, righeNumeri, materiale, riprese, testoScheda, aFile, SCUOLE, scuola
 } from '../lib/lavagna';
 import Gps from '../components/Gps';
 import CampoEsercizio from '../components/CampoEsercizio';
@@ -515,7 +515,7 @@ function Scheda({ d, g, voce, sq, nomi, byId, tutti, fav, esito, giorni, chi, sp
   return (
     <Sheet title={d.t} onClose={onClose}>
       <div className="lv-scheda">
-        <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{BLOCCHI[m.b]}{ty ? `, ${ty[0].toLowerCase()}` : ''}{m.f.length ? `. ${m.f.map((f) => OBIETTIVI[f][0]).join(', ')}` : ''}</p>
+        <p style={{ color: 'var(--muted)', fontSize: 13.5 }}>{BLOCCHI[m.b]}{ty ? `, ${ty[0].toLowerCase()}` : ''}{m.f.length ? `. ${m.f.map((f) => OBIETTIVI[f][0]).join(', ')}` : ''}{scuola(d) ? `. Scuola: ${SCUOLE[scuola(d)]}` : ''}</p>
         <CampoEsercizio d={d} nomi={sul} avvio={avvio} grande />
         {d.g && <p style={{ color: 'var(--muted)', fontSize: 12.5, margin: '6px 0 10px' }}>{d.c === 'por' || d.c === 'fis' ? '' : treSquadre(d) ? 'Arancio, bianco e giallo: le tre squadre.' : 'Arancio: noi. Bianco: avversari. Giallo: jolly.'} Linea continua: palla. Tratteggio: corsa.</p>}
         <div className="btnrow">
@@ -600,6 +600,7 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
   const [q, setQ] = useState('');
   const [tipo, setTipo] = useState('');
   const [stimolo, setStimolo] = useState('');
+  const [paese, setPaese] = useState('');
   const [quanti, setQuanti] = useState(24);
   const [ob, setOb] = useState('');
   const [n, setN] = useState('');
@@ -617,7 +618,7 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
   const scelti = { ...(n !== '' && { n: +n }), ...(gk !== '' && { gk: +gk }) };
   const lista = tutti.filter((d) => {
     const m = metaDi(d);
-    return (!tipo || d.c === tipo) && (!stimolo || stimoli(d)[stimolo] >= (stimolo === 'sprint' ? 2 : 3)) && (!ob || m.f.includes(ob)) && adatto(d) && (!soloFav || fav[d.id])
+    return (!tipo || d.c === tipo) && (!paese || scuola(d) === paese) && (!stimolo || stimoli(d)[stimolo] >= (stimolo === 'sprint' ? 2 : 3)) && (!ob || m.f.includes(ob)) && adatto(d) && (!soloFav || fav[d.id])
       && (!t || [d.t, d.set, d.how, d.va, CATEGORIE[d.c], TIPI[m.t]?.[0], ...(d.pt || [])].join(' ').toLowerCase().includes(t));
   });
   const scelte = (vuoto, mappa) => [{ value: '', label: vuoto }, ...Object.entries(mappa).map(([value, v]) => ({ value, label: Array.isArray(v) ? v[0] : v }))];
@@ -629,6 +630,7 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
         <Select aria-label="Portieri" value={gk} onChange={(e) => setGk(e.target.value)} options={[{ value: '', label: 'Portieri' }, ...PORTIERI]} />
         <Select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)} options={scelte('Tipo', CATEGORIE)} />
         <Select aria-label="Obiettivo" value={ob} onChange={(e) => setOb(e.target.value)} options={scelte('Obiettivo', OBIETTIVI)} />
+        <Select aria-label="Scuola" value={paese} onChange={(e) => setPaese(e.target.value)} options={scelte('Scuola', SCUOLE)} />
         <Select aria-label="Stimolo per il GPS" value={stimolo} onChange={(e) => setStimolo(e.target.value)} options={scelte('Stimolo GPS', STIMOLI)} />
       </div>
       <div className="spread">
@@ -637,7 +639,7 @@ function Libreria({ tutti, fav, onApri, onNuovo }) {
       </div>
       {!lista.length && <Empty title="Nessun esercizio">Togli un filtro o una parola.</Empty>}
       <div className="lv-griglia">
-        {lista.slice(0, quanti).map((d) => <button key={d.id} className="lv-apri" onClick={() => onApri(d.id, scelti)}><CampoEsercizio d={d} /><strong>{d.t}</strong><small>{BLOCCHI[metaDi(d).b]}, {d.c === 'por' ? 'portieri' : `da ${d.lo} a ${d.hi * d.s} giocatori`}{fav[d.id] ? ' ★' : ''}</small></button>)}
+        {lista.slice(0, quanti).map((d) => <button key={d.id} className="lv-apri" onClick={() => onApri(d.id, scelti)}><CampoEsercizio d={d} /><strong>{d.t}</strong><small>{BLOCCHI[metaDi(d).b]}, {d.c === 'por' ? 'portieri' : `da ${d.lo} a ${d.hi * d.s} giocatori`}{scuola(d) ? `. ${SCUOLE[scuola(d)]}` : ''}{fav[d.id] ? ' ★' : ''}</small></button>)}
       </div>
       {lista.length > quanti && <div className="btnrow" style={{ margin: '16px 0', justifyContent: 'center' }}><Button variant="secondary" onClick={() => setQuanti((q0) => q0 + 48)}>Mostra altri {Math.min(48, lista.length - quanti)}</Button></div>}
       <Card title="Altre schede FIFA da consultare" className="lv-altre">
