@@ -1,0 +1,43 @@
+/* Lavagna: solo ciò che manca nei componenti comuni. */
+.lv-campo { display: block; width: 100%; border-radius: var(--r-sm); background: #1F7547; }
+.lv-nome { font: 600 2.9px var(--sans); fill: #fff; paint-order: stroke; stroke: #0B2C1A; stroke-width: .8px; stroke-linejoin: round; }
+.lv-settimana { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 10px; }
+.lv-settimana b { text-align: center; }
+.lv-blocco { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 6px; font-family: var(--display); font-size: 19px; font-weight: 700; color: var(--green); }
+.lv-blocco small { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted); }
+.lv-voce { border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--surface); padding: 10px; }
+.lv-voce + .lv-voce { margin-top: 8px; }
+.lv-apri { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lv-apri strong { display: block; font-size: 15px; line-height: 1.25; margin-bottom: 3px; }
+.lv-apri small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.lv-apri small.lv-no { color: var(--red); font-weight: 600; }
+.lv-comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.lv-comandi b { min-width: 2.6ch; text-align: center; }
+.lv-comandi .btn { min-width: 40px; min-height: 40px; padding: 6px 8px; }
+.lv-barra { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line-soft); margin: 10px 0 4px; }
+.lv-barra i { display: block; background: var(--green); border-right: 2px solid var(--surface); }
+.lv-barra i.x { background: #FF6A1A; }
+.lv-griglia { display: grid; gap: 18px 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); margin-top: 12px; }
+.lv-griglia .lv-apri { display: block; }
+.lv-griglia .lv-campo { margin-bottom: 8px; }
+.lv-filtri { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
+.lv-filtri > :first-child { grid-column: 1 / -1; }
+.lv-dati { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.lv-dati small { display: block; color: var(--muted); font-size: 12.5px; }
+.lv-dati b { font-size: 15px; line-height: 1.25; }
+.lv-scheda h3 { margin: 16px 0 4px; }
+.lv-scheda ul { margin: 0; padding-left: 20px; }
+.lv-squadra { margin-top: 8px; }
+.lv-squadra > span { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; margin-bottom: 5px; }
+.lv-squadra i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0B2C1A; flex: none; }
+.lv-squadra div { display: flex; flex-wrap: wrap; gap: 6px; }
+.lv-squadra .chip { min-height: 40px; }
+.lv-stazione { border-top: 1px solid var(--line-soft); padding-top: 10px; margin-top: 12px; }
+.lv-quattro { display: grid; gap: 3px; margin: 10px 0 0; }
+.lv-quattro div { background: #17603B; color: #fff; padding: 12px 14px; }
+.lv-quattro b { display: block; font-family: var(--display); font-size: 20px; }
+@media (min-width: 760px) {
+  .lv-quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lv-filtri { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .lv-filtri > :first-child { grid-column: auto; }
+}

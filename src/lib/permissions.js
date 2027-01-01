@@ -43,6 +43,9 @@ const MATRIX = {
 
   'events.write': ['admin', 'head_coach', 'assistant_coach', 'team_manager'],
   'attendance.write': ['admin', 'head_coach', 'assistant_coach', 'gk_coach'],
+  // Lavagna (esercizi e squadre della seduta): documenti in matchFiles, che legge e
+  // scrive lo staff (isStaff in firestore.rules). I giocatori non la vedono.
+  'training.plan': TEAM_ROLES,
 
   // Carico interno (sRPE): lo compila il preparatore atletico dopo le presenze
   // del mister; lo leggono anche allenatore e amministratore.
@@ -98,7 +101,7 @@ export function playerRedirect(role, pathname = '/', user = null) {
   const senzaScheda = role === 'readonly' && !user?.playerId;
   if (senzaScheda && /^\/io(\/|$)/.test(pathname)) return '/';
   if (/^\/partite\/[^/]+/.test(pathname)) return senzaScheda ? '/' : '/io';
-  if (/^\/(partite|allenamenti|evento)(\/|$)/.test(pathname)) return '/calendario';
+  if (/^\/(partite|allenamenti|lavagna|evento)(\/|$)/.test(pathname)) return '/calendario';
   return null;
 }
 
@@ -180,6 +183,7 @@ const NAV_CLASSIC = [
   { to: '/', label: 'Dashboard', icon: '🏠', all: true },
   { to: '/rosa', label: 'Rosa', icon: '👥', perm: 'players.read' },
   { to: '/allenamenti', label: 'Allenamenti', icon: '🏃', all: true },
+  { to: '/lavagna', label: 'Lavagna', icon: '🧲', perm: 'training.plan' },
   { to: '/convocazioni', label: 'Convocazioni', icon: '📋', all: true },
   { to: '/partite', label: 'Partite', icon: '⚽', all: true },
   { to: '/calendario', label: 'Calendario', icon: '📅', all: true },
@@ -221,6 +225,7 @@ export const SECTIONS = {
     { to: '/calendario', label: 'Agenda', all: true },
     { to: '/partite', label: 'Partite', perm: 'players.read' },
     { to: '/allenamenti', label: 'Allenamenti', perm: 'players.read' },
+    { to: '/lavagna', label: 'Lavagna', perm: 'training.plan' },
     { to: '/convocazioni', label: 'Convocazioni', perm: 'players.read' }
   ],
   // Tutte le statistiche in un posto: dei giocatori, della squadra, il report da condividere.
@@ -244,7 +249,7 @@ export const SECTIONS = {
 
 /** La voce di menu a cui appartiene una pagina (per evidenziarla). */
 const PARENT = [
-  [/^\/(partite|allenamenti|convocazioni|evento|formazioni|orologio)(\/|$)/, '/calendario'],
+  [/^\/(partite|allenamenti|lavagna|convocazioni|evento|formazioni|orologio)(\/|$)/, '/calendario'],
   [/^\/(statistiche|analisi|report|carico)(\/|$)/, '/statistiche'],
   [/^\/(avversari|comunicati)(\/|$)/, '/campionato'],
   [/^\/quote(\/|$)/, '/cassa'],

@@ -42,6 +42,8 @@ La matrice dei permessi vive in un solo file (`permissions.js`) e le regole Fire
 | `availabilityTokens/{token}` | link pubblico | `playerId`, `eventId`, `expiresAt`, `revoked`, `response` |
 | `attendance/{eventId}_{playerId}` | presenza allenamento | `status`: lo staff e il giocatore interessato |
 | `attendance/motivi_{eventId}` | riepilogo di seduta | motivi delle assenze di tutta la rosa: solo staff. Su `events.attendanceSummary` resta «presente/assente» |
+| `matchFiles/{eventId}_lavagna` | piano della seduta (Lavagna) | `slot: lavagna`, obiettivo, esercizi con minuti e squadre, chi manca: solo staff. Se ne va con la seduta |
+| `matchFiles/lavagna_squadra` | dati comuni della Lavagna | stile degli avversari, durata, preferiti, esiti, esercizi aggiunti dallo staff: solo staff |
 | `callups/{id}` | convocazione | `players[]`, `logistics`, `message`, `status`, `version` |
 | `callups/{id}/versions/{v}` | storico | append-only: chi, quando, cosa è cambiato, **motivazione e avvisi forzati**: solo staff |
 | `lineups/{eventId}` | formazione | `module`, `slots`, `captain`, panchina: staff e direttore sportivo |
@@ -406,3 +408,13 @@ rifiuta le richieste automatiche, e si lavora sul testo copiato.
   Testo e schermate si possono caricare in momenti diversi: i dati si sommano,
   e sui numeri in comune vale il testo.
 
+---
+
+## Lavagna
+
+`/lavagna` (permesso `training.plan`, lo staff senza il preparatore atletico) compone le sedute in quattro blocchi secondo gli appunti del corso UEFA C: attivazione, principi, scenari, partita, con il 12% di pause e almeno tre blocchi con avversari.
+
+- **Dati:** legge sedute e gare da `events`, la rosa da `players`, le presenze da `events.attendanceSummary`. Scrive solo in `matchFiles`, che le regole riservano già allo staff: non serve ripubblicare `firestore.rules`. Non scrive mai presenze e non manda notifiche.
+- **Presenti:** se il mister ha segnato le presenze valgono quelle; prima, la rosa attiva senza infortunati e senza chi è stato tolto con «Chi manca».
+- **Codice:** `src/lib/esercizi.js` (libreria), `src/lib/lavagna.js` (composizione, controlli, squadre: funzioni pure), `src/components/CampoEsercizio.jsx` (disegno), `src/pages/Lavagna.jsx`.
+- **Squadre:** numeri nelle proporzioni del disegno, ruoli veri dove servono. Il seme `sd` di ogni voce le rende uguali su tutti i telefoni; dopo uno scambio a mano si salvano in `sq`.

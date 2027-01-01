@@ -19,6 +19,7 @@ import DashboardClassica from './pages/DashboardClassica';
 // call-up editor, the import screen or the match sheet.
 const Rosa = lazyPage(() => import('./pages/Rosa'));
 const Allenamenti = lazyPage(() => import('./pages/Allenamenti'));
+const Lavagna = lazyPage(() => import('./pages/Lavagna'));
 const Partite = lazyPage(() => import('./pages/Partite'));
 const SchedaGara = lazyPage(() => import('./pages/SchedaGara'));
 const Orologio = lazyPage(() => import('./pages/Orologio'));
@@ -139,6 +140,7 @@ function App() {
         <Route index element={<Home />} />
         <Route path="rosa" element={<Protected perm="players.read"><Rosa /></Protected>} />
         <Route path="allenamenti" element={<Protected perm={['players.read', 'load.write']}><Allenamenti /></Protected>} />
+        <Route path="lavagna" element={<Protected perm="training.plan"><Lavagna /></Protected>} />
         <Route path="partite" element={<Protected perm="players.read"><Partite /></Protected>} />
         <Route path="partite/:id" element={<Protected perm="players.read"><SchedaGara /></Protected>} />
         {/* Ci porta il codice QR di Settimo Gara, l'app dell'orologio. */}
